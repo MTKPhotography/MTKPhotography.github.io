@@ -1,0 +1,21 @@
+---
+import { Image } from "astro:assets";
+interface Props { name: string; logo?: ImageMetadata | null; size?: "sm" | "md" }
+const { name, logo, size = "md" } = Astro.props;
+---
+{logo ? (
+  <Image src={logo} alt={name} height={size === "sm" ? 36 : 48} class="logo-img" loading="eager" />
+) : (
+  <span class:list={["logo-text", size]}>{name}</span>
+)}
+<style>
+  .logo-img { width: auto; height: 48px; }
+  .logo-text {
+    font-family: var(--font-display);
+    font-size: 1.55rem;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .logo-text.sm { font-size: 1.3rem; }
+</style>

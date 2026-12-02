@@ -1,0 +1,49 @@
+{
+  "intro": "Giá đã gồm chỉnh màu toàn bộ ảnh và gửi ảnh qua đường link tải về. Giá có thể thay đổi theo địa điểm và mùa cưới, nhắn Zalo để được báo giá chính xác cho ngày của bạn.",
+  "packages": [
+    {
+      "name": "Pre-wedding",
+      "price": "X.XXX.000đ",
+      "subtitle": "Chụp ảnh cưới trước ngày cưới",
+      "featured": false,
+      "features": [
+        "1 buổi chụp, 1 địa điểm (Đồng Nai)",
+        "Tư vấn trang phục, ý tưởng",
+        "Toàn bộ ảnh gốc đã chỉnh màu",
+        "30 ảnh chỉnh sửa kỹ"
+      ],
+      "delivery": "Giao ảnh sau 2–3 tuần"
+    },
+    {
+      "name": "Phóng sự ngày cưới",
+      "price": "X.XXX.000đ",
+      "subtitle": "Ghi lại trọn ngày cưới",
+      "featured": true,
+      "features": [
+        "Chụp lễ gia tiên, rước dâu và tiệc",
+        "Toàn bộ ảnh đã chỉnh màu",
+        "Ảnh xem trước trong 3 ngày",
+        "Album online để chia sẻ người thân"
+      ],
+      "delivery": "Giao ảnh sau 3–4 tuần"
+    },
+    {
+      "name": "Combo trọn gói",
+      "price": "XX.XXX.000đ",
+      "subtitle": "Pre-wedding + Phóng sự ngày cưới",
+      "featured": false,
+      "features": [
+        "Đầy đủ quyền lợi hai gói",
+        "Ưu đãi so với đặt lẻ",
+        "Ưu tiên giữ lịch mùa cưới"
+      ],
+      "delivery": "Giao ảnh theo từng gói"
+    }
+  ],
+  "faq": [
+    { "q": "Cần đặt lịch trước bao lâu?", "a": "Nên đặt trước 2–3 tháng, mùa cưới (tháng 9 đến tháng 1) nên đặt sớm hơn." },
+    { "q": "Đặt cọc thế nào?", "a": "Đặt cọc 30% để giữ lịch, phần còn lại thanh toán sau buổi chụp." },
+    { "q": "Chụp ngoài Đồng Nai được không?", "a": "Được. Chi phí di chuyển sẽ được báo riêng tùy địa điểm." },
+    { "q": "Bao lâu thì nhận được ảnh?", "a": "Thời gian giao ảnh ghi ở từng gói. Ngày cưới sẽ có ảnh xem trước trong vòng 3 ngày." }
+  ]
+}

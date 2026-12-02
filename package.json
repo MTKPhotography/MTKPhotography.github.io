@@ -1,0 +1,9 @@
+{
+  "name": "photo-sites",
+  "private": true,
+  "workspaces": ["packages/*", "sites/*"],
+  "scripts": {
+    "dev:cuoi": "npm run dev -w sites/cuoi",
+    "build:cuoi": "npm run build -w sites/cuoi"
+  }
+}

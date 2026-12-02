@@ -1,0 +1,43 @@
+---
+import { phoneIcon, zaloIcon } from "./icons";
+interface Props { phone: string; zalo: string }
+const { phone, zalo } = Astro.props;
+const tel = phone.replace(/[^\d+]/g, "");
+const zaloNum = zalo.replace(/\D/g, "");
+---
+<div class="contact-bar" role="complementary" aria-label="Liên hệ nhanh">
+  <a class="cb call" href={`tel:${tel}`}><Fragment set:html={phoneIcon} /><span>Gọi ngay</span></a>
+  <a class="cb zalo" href={`https://zalo.me/${zaloNum}`} target="_blank" rel="noopener"><Fragment set:html={zaloIcon} /><span>Nhắn Zalo</span></a>
+</div>
+
+<style>
+  .contact-bar {
+    position: fixed; z-index: 50; left: 0; right: 0; bottom: 0;
+    display: grid; grid-template-columns: 1fr 1fr;
+    padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+    gap: 8px;
+    background: var(--bg); border-top: 1px solid var(--line);
+  }
+  .cb {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 48px; border-radius: var(--pill);
+    font-size: .92rem; font-weight: 500; text-decoration: none;
+  }
+  .call { background: var(--dark); color: var(--on-dark); }
+  .zalo { background: var(--zalo); color: #fff; }
+
+  @media (min-width: 768px) {
+    .contact-bar {
+      left: auto; right: 24px; bottom: 24px; padding: 0; background: none; border: 0;
+      grid-template-columns: auto; gap: 12px;
+    }
+    .cb {
+      width: 56px; height: 56px; border-radius: 50%; padding: 0;
+      box-shadow: 0 6px 20px rgb(0 0 0 / .16);
+      transition: transform .2s;
+    }
+    .cb:hover { transform: translateY(-2px); }
+    .cb span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    .cb :global(svg) { width: 22px; height: 22px; }
+  }
+</style>

@@ -1,0 +1,22 @@
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "@photo/theme/components/BaseLayout.astro";
+import PageIntro from "@photo/theme/components/PageIntro.astro";
+import PostCard from "@photo/theme/components/PostCard.astro";
+import { brand, nav } from "../../lib/site";
+import { img } from "../../lib/images";
+const posts = (await getCollection("posts", (p) => !p.data.draft)).sort((a, b) => +b.data.date - +a.data.date);
+---
+<BaseLayout title="Bài viết" description="Kinh nghiệm, quy trình và lời khuyên cho cô dâu chú rể chuẩn bị chụp ảnh cưới." brand={brand} nav={nav}>
+  <PageIntro eyebrow="dành cho cô dâu chú rể" title="Bài viết" lead="Kinh nghiệm chuẩn bị, quy trình làm việc và những lời khuyên nhỏ cho ngày trọng đại." />
+  <section class="wrap list">
+    {posts.map((p) => (
+      <PostCard href={`/bai-viet/${p.id}/`} cover={img(p.data.cover)} title={p.data.title} excerpt={p.data.excerpt} date={p.data.date} />
+    ))}
+  </section>
+</BaseLayout>
+<style>
+  .list { display: grid; gap: 48px 28px; grid-template-columns: 1fr; padding-bottom: var(--section); }
+  @media (min-width: 700px) { .list { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1000px) { .list { grid-template-columns: repeat(3, 1fr); } }
+</style>

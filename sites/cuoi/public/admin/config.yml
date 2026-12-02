@@ -1,0 +1,83 @@
+# Cấu hình trang quản trị (/admin). Phần "backend" sẽ điền khi đưa website lên mạng.
+backend:
+  name: github
+  repo: TEN-TAI-KHOAN/photo-sites   # sẽ điền khi tạo kho GitHub
+  branch: main
+  # base_url: https://... (địa chỉ dịch vụ đăng nhập, điền khi triển khai)
+
+locale: vi
+media_folder: sites/cuoi/src/assets/uploads
+public_folder: /src/assets/uploads
+site_url: https://example.com
+
+collections:
+  - name: albums
+    label: Album
+    label_singular: album
+    folder: sites/cuoi/src/content/albums
+    create: true
+    slug: "{{slug}}"
+    sortable_fields: [date, title]
+    summary: "{{title}} – {{date | date('DD.MM.YYYY')}}"
+    fields:
+      - { name: title, label: "Tên album (ví dụ: Minh Anh & Hoàng Nam)", widget: string }
+      - { name: date, label: "Ngày chụp", widget: datetime, time_format: false, date_format: "DD.MM.YYYY", format: "YYYY-MM-DD" }
+      - { name: location, label: "Địa điểm", widget: string, required: false }
+      - { name: description, label: "Mô tả ngắn (hiện trên Google)", widget: string, required: false }
+      - { name: cover, label: "Ảnh bìa", widget: image }
+      - { name: featured, label: "Hiện ở trang chủ", widget: boolean, default: false }
+      - { name: images, label: "Ảnh trong album", widget: image, multiple: true }
+      - { name: body, label: "Lời kể (không bắt buộc)", widget: markdown, required: false }
+
+  - name: posts
+    label: Bài viết
+    label_singular: bài viết
+    folder: sites/cuoi/src/content/posts
+    create: true
+    slug: "{{slug}}"
+    fields:
+      - { name: title, label: "Tiêu đề", widget: string }
+      - { name: date, label: "Ngày đăng", widget: datetime, time_format: false, date_format: "DD.MM.YYYY", format: "YYYY-MM-DD" }
+      - { name: excerpt, label: "Tóm tắt 1–2 câu", widget: text, required: false }
+      - { name: cover, label: "Ảnh bìa", widget: image, required: false }
+      - { name: draft, label: "Bản nháp (chưa đăng)", widget: boolean, default: false }
+      - { name: body, label: "Nội dung", widget: markdown }
+
+  - name: settings
+    label: Cài đặt chung
+    files:
+      - name: site
+        label: Thông tin website
+        file: sites/cuoi/src/data/site.json
+        fields:
+          - { name: brandName, label: "Tên thương hiệu", widget: string }
+          - { name: logo, label: "Logo (để trống = hiện tên bằng chữ)", widget: image, required: false }
+          - { name: phone, label: "Số điện thoại hiển thị", widget: string }
+          - { name: zalo, label: "Số Zalo", widget: string }
+          - { name: area, label: "Khu vực phục vụ", widget: string }
+          - { name: seoDescription, label: "Mô tả trên Google", widget: text }
+          - { name: heroImage, label: "Ảnh lớn đầu trang chủ", widget: image }
+          - { name: heroTitle, label: "Tiêu đề lớn (xuống dòng bằng Enter)", widget: text }
+          - { name: heroText, label: "Đoạn giới thiệu ngắn", widget: text }
+          - { name: footerQuote, label: "Câu chào ở chân trang", widget: string }
+      - name: pricing
+        label: Bảng giá
+        file: sites/cuoi/src/data/pricing.json
+        fields:
+          - { name: intro, label: "Đoạn mở đầu", widget: text }
+          - name: packages
+            label: Các gói
+            widget: list
+            fields:
+              - { name: name, label: "Tên gói", widget: string }
+              - { name: subtitle, label: "Mô tả ngắn", widget: string }
+              - { name: price, label: "Giá", widget: string }
+              - { name: featured, label: "Làm nổi bật", widget: boolean, default: false }
+              - { name: features, label: "Quyền lợi", widget: list, field: { name: item, label: "Dòng", widget: string } }
+              - { name: delivery, label: "Thời gian giao ảnh", widget: string }
+          - name: faq
+            label: Câu hỏi thường gặp
+            widget: list
+            fields:
+              - { name: q, label: "Câu hỏi", widget: string }
+              - { name: a, label: "Trả lời", widget: text }

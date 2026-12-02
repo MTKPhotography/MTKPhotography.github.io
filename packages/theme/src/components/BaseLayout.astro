@@ -1,0 +1,55 @@
+---
+import "../styles/global.css";
+import Header from "./Header.astro";
+import Footer from "./Footer.astro";
+import ContactBar from "./ContactBar.astro";
+
+export interface NavItem { label: string; href: string }
+export interface Brand {
+  name: string;
+  logo?: ImageMetadata | null;
+  phone: string;
+  zalo: string;
+  area?: string;
+  footerQuote?: string;
+}
+interface Props {
+  title: string;
+  description?: string;
+  brand: Brand;
+  nav: NavItem[];
+  ogImage?: string;
+  jsonLd?: object;
+  /** true: menu nằm đè lên ảnh lớn đầu trang (trang chủ) */
+  overlayHeader?: boolean;
+}
+const { title, description = "", brand, nav, ogImage, jsonLd, overlayHeader = false } = Astro.props;
+const fullTitle = title === brand.name ? title : `${title} | ${brand.name}`;
+const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
+---
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    {description && <meta name="description" content={description} />}
+    {canonical && <link rel="canonical" href={canonical} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="vi_VN" />
+    <meta property="og:title" content={fullTitle} />
+    {description && <meta property="og:description" content={description} />}
+    {ogImage && <meta property="og:image" content={ogImage} />}
+    <meta name="theme-color" content="#ece7de" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+  </head>
+  <body>
+    <Header brand={brand} nav={nav} overlay={overlayHeader} />
+    <main id="noi-dung">
+      <slot />
+    </main>
+    <Footer brand={brand} />
+    <ContactBar phone={brand.phone} zalo={brand.zalo} />
+  </body>
+</html>

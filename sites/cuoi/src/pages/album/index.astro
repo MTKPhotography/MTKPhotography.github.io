@@ -1,0 +1,23 @@
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "@photo/theme/components/BaseLayout.astro";
+import PageIntro from "@photo/theme/components/PageIntro.astro";
+import AlbumCard from "@photo/theme/components/AlbumCard.astro";
+import { brand, nav, formatDate } from "../../lib/site";
+import { mustImg } from "../../lib/images";
+const albums = (await getCollection("albums")).sort((a, b) => +b.data.date - +a.data.date);
+---
+<BaseLayout title="Album ảnh cưới" description="Album ảnh cưới, pre-wedding và phóng sự ngày cưới tại Đồng Nai." brand={brand} nav={nav}>
+  <PageIntro eyebrow="những câu chuyện" title="Album" lead="Mỗi album là một ngày cưới, một câu chuyện riêng. Bấm vào để xem trọn bộ ảnh." />
+  <section class="wrap list">
+    {albums.map((a) => (
+      <AlbumCard href={`/album/${a.id}/`} cover={mustImg(a.data.cover)} title={a.data.title}
+        meta={[a.data.location, formatDate(a.data.date)].filter(Boolean).join(", ")} />
+    ))}
+  </section>
+</BaseLayout>
+<style>
+  .list { display: grid; gap: 40px 24px; grid-template-columns: 1fr; padding-bottom: var(--section); }
+  @media (min-width: 600px) { .list { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 900px) { .list { grid-template-columns: repeat(3, 1fr); } }
+</style>

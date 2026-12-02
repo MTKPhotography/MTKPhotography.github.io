@@ -1,0 +1,47 @@
+---
+import { getCollection, render } from "astro:content";
+import BaseLayout from "@photo/theme/components/BaseLayout.astro";
+import Gallery from "@photo/theme/components/Gallery.astro";
+import { brand, nav, formatDate, site } from "../../lib/site";
+import { mustImg } from "../../lib/images";
+
+export async function getStaticPaths() {
+  const albums = (await getCollection("albums")).sort((a, b) => +b.data.date - +a.data.date);
+  return albums.map((album, i) => ({ params: { slug: album.id }, props: { album, next: albums[i + 1] ?? albums[0] } }));
+}
+const { album, next } = Astro.props;
+const { Content } = await render(album);
+const d = album.data;
+const items = (d.images.length ? d.images : [d.cover]).map((p, i) => ({ src: mustImg(p), alt: `${d.title} – ảnh ${i + 1}` }));
+const meta = [d.location, formatDate(d.date)].filter(Boolean).join(", ");
+const zaloNum = site.zalo.replace(/\D/g, "");
+---
+<BaseLayout title={d.title} description={d.description ?? `Album cưới ${d.title}${d.location ? " tại " + d.location : ""}.`} brand={brand} nav={nav}>
+  <header class="wrap head">
+    <a class="back" href="/album/">← Tất cả album</a>
+    <h1>{d.title}</h1>
+    <p class="meta">{meta}</p>
+    <div class="body"><Content /></div>
+  </header>
+  <section class="wrap">
+    <Gallery items={items} title={d.title} />
+  </section>
+  <nav class="wrap foot" aria-label="Album tiếp theo">
+    {next && next.id !== album.id && (
+      <a href={`/album/${next.id}/`}><span class="script">album tiếp theo</span><strong>{next.data.title}</strong></a>
+    )}
+    <a class="btn btn-solid" href={`https://zalo.me/${zaloNum}`} target="_blank" rel="noopener">Nhắn Zalo hỏi lịch</a>
+  </nav>
+</BaseLayout>
+<style>
+  .head { padding-top: clamp(40px, 6vw, 80px); padding-bottom: clamp(28px, 4vw, 48px); }
+  .back { font-size: .88rem; text-decoration: none; color: var(--muted); display: inline-block; margin-bottom: 24px; }
+  .back:hover { color: var(--text); }
+  h1 { margin-bottom: .2em; }
+  .meta { color: var(--muted); }
+  .body { max-width: 40em; color: var(--muted); }
+  .foot { display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap; padding-block: clamp(48px, 7vw, 96px); }
+  .foot a:first-child { text-decoration: none; display: flex; flex-direction: column; }
+  .foot .script { font-size: 1.2rem; color: var(--muted); }
+  .foot strong { font-weight: 500; text-transform: uppercase; letter-spacing: .04em; font-size: 1.1rem; }
+</style>

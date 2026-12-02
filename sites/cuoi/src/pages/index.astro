@@ -1,0 +1,124 @@
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "@photo/theme/components/BaseLayout.astro";
+import Hero from "@photo/theme/components/Hero.astro";
+import AlbumCard from "@photo/theme/components/AlbumCard.astro";
+import PostCard from "@photo/theme/components/PostCard.astro";
+import { brand, nav, site, formatDate, localBusiness } from "../lib/site";
+import { mustImg, img } from "../lib/images";
+import pricing from "../data/pricing.json";
+
+const albums = (await getCollection("albums")).sort((a, b) => +b.data.date - +a.data.date);
+const featured = (albums.filter((a) => a.data.featured).length ? albums.filter((a) => a.data.featured) : albums).slice(0, 3);
+const latest = albums[0];
+const posts = (await getCollection("posts", (p) => !p.data.draft)).sort((a, b) => +b.data.date - +a.data.date).slice(0, 3);
+const zaloNum = site.zalo.replace(/\D/g, "");
+---
+<BaseLayout title={brand.name} description={site.seoDescription} brand={brand} nav={nav} overlayHeader jsonLd={localBusiness}>
+  <Hero
+    image={mustImg(site.heroImage)}
+    alt="Ảnh cưới"
+    title={site.heroTitle}
+    text={site.heroText}
+    latest={latest && {
+      label: "Mới nhất",
+      title: latest.data.title,
+      meta: [latest.data.location, formatDate(latest.data.date)].filter(Boolean).join(", "),
+      href: `/album/${latest.id}/`,
+    }}
+  />
+
+  <section class="section wrap">
+    <div class="head">
+      <div>
+        <p class="eyebrow">những câu chuyện</p>
+        <h2>Album</h2>
+      </div>
+      <a class="link-more" href="/album/">Xem tất cả album</a>
+    </div>
+    <div class="grid3">
+      {featured.map((a) => (
+        <AlbumCard href={`/album/${a.id}/`} cover={mustImg(a.data.cover)} title={a.data.title}
+          meta={[a.data.location, formatDate(a.data.date)].filter(Boolean).join(", ")} />
+      ))}
+    </div>
+  </section>
+
+  <section class="section section-alt">
+    <div class="wrap">
+      <div class="head">
+        <div>
+          <p class="eyebrow">các gói chụp</p>
+          <h2>Bảng giá</h2>
+        </div>
+        <a class="link-more" href="/bang-gia/">Xem chi tiết</a>
+      </div>
+      <ul class="price-list">
+        {pricing.packages.map((p) => (
+          <li>
+            <a href="/bang-gia/">
+              <span class="pname">{p.name}</span>
+              <span class="psub">{p.subtitle}</span>
+              <span class="pprice">{p.price}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  {posts.length > 0 && (
+    <section class="section wrap">
+      <div class="head">
+        <div>
+          <p class="eyebrow">dành cho cô dâu chú rể</p>
+          <h2>Bài viết</h2>
+        </div>
+        <a class="link-more" href="/bai-viet/">Tất cả bài viết</a>
+      </div>
+      <div class="grid3">
+        {posts.map((p) => (
+          <PostCard href={`/bai-viet/${p.id}/`} cover={img(p.data.cover)} title={p.data.title} excerpt={p.data.excerpt} date={p.data.date} />
+        ))}
+      </div>
+    </section>
+  )}
+
+  <section class="cta-final">
+    <div class="wrap center">
+      <p class="eyebrow">còn chờ gì nữa</p>
+      <h2>Kể mình nghe về ngày cưới của hai bạn</h2>
+      <p class="lead">Nhắn ngày cưới và địa điểm, mình sẽ báo lịch trống và tư vấn gói phù hợp.</p>
+      <div class="actions">
+        <a class="btn btn-solid" href={`https://zalo.me/${zaloNum}`} target="_blank" rel="noopener">Nhắn Zalo</a>
+        <a class="btn" href={`tel:${site.phone.replace(/[^\d+]/g, "")}`}>Gọi {site.phone}</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; margin-bottom: clamp(28px, 4vw, 48px); }
+  .head h2 { margin: 0; }
+  .grid3 { display: grid; gap: clamp(28px, 3vw, 40px) clamp(16px, 2vw, 28px); grid-template-columns: 1fr; }
+  @media (min-width: 600px) { .grid3 { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 900px) { .grid3 { grid-template-columns: repeat(3, 1fr); } }
+
+  .price-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+  .price-list a {
+    display: grid; grid-template-columns: 1fr auto; gap: 4px 24px; align-items: baseline;
+    padding: 24px 0; border-bottom: 1px solid var(--line); text-decoration: none;
+  }
+  .pname { font-family: var(--font-display); font-size: clamp(1.6rem, 3.4vw, 2.3rem); line-height: 1.1; }
+  .psub { grid-row: 2; color: var(--muted); font-size: .92rem; }
+  .pprice { grid-row: 1 / span 2; grid-column: 2; align-self: center; font-weight: 500; white-space: nowrap; }
+  .price-list a:hover .pname { font-style: italic; }
+  @media (max-width: 520px) {
+    .price-list a { grid-template-columns: 1fr; }
+    .pprice { grid-row: auto; grid-column: 1; margin-top: 6px; }
+  }
+
+  .cta-final { padding-block: var(--section); border-top: 1px solid var(--line); }
+  .cta-final h2 { max-width: 14em; margin-inline: auto; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 28px; }
+</style>

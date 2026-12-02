@@ -1,0 +1,16 @@
+{
+  "name": "@photo/theme",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./components/*": "./src/components/*",
+    "./styles/*": "./src/styles/*",
+    "./scripts/*": "./src/scripts/*"
+  },
+  "dependencies": {
+    "@fontsource/be-vietnam-pro": "^5.3.0",
+    "@fontsource/cormorant-garamond": "^5.3.0"
+  },
+  "peerDependencies": { "astro": "*" }
+}

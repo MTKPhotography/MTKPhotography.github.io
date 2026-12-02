@@ -1,0 +1,103 @@
+---
+import Logo from "./Logo.astro";
+import type { Brand, NavItem } from "./BaseLayout.astro";
+interface Props { brand: Brand; nav: NavItem[]; overlay?: boolean }
+const { brand, nav, overlay = false } = Astro.props;
+const path = Astro.url.pathname;
+const isActive = (href: string) => href !== "/" && path.startsWith(href);
+const zaloNum = brand.zalo.replace(/\D/g, "");
+---
+<header class:list={["site-header", { overlay }]} data-overlay={overlay ? "" : undefined}>
+  <div class="wrap bar">
+    <div class="left">
+      <a href="/" class="home" aria-label={`${brand.name} – Trang chủ`}>
+        <Logo name={brand.name} logo={brand.logo} />
+      </a>
+      <nav id="menu-chinh" class="nav" aria-label="Menu chính">
+        {nav.map((item) => (
+          <a href={item.href} aria-current={isActive(item.href) ? "page" : undefined}>{item.label}</a>
+        ))}
+      </nav>
+    </div>
+    <a class="cta" href={`https://zalo.me/${zaloNum}`} target="_blank" rel="noopener">Nhắn Zalo</a>
+    <button class="menu-toggle" aria-expanded="false" aria-controls="menu-chinh">
+      <span class="visually-hidden">Mở menu</span>
+      <span class="bars" aria-hidden="true"></span>
+    </button>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky; top: 0; z-index: 40;
+    background: var(--bg);
+    border-bottom: 1px solid var(--line);
+    color: var(--text);
+    transition: background .3s, color .3s, border-color .3s;
+  }
+  /* Trang chủ: menu trong suốt đè lên ảnh, cuộn xuống thì hiện nền */
+  .site-header.overlay { position: fixed; left: 0; right: 0; background: transparent; border-color: transparent; color: #fff; }
+  .site-header.overlay.scrolled, .site-header.overlay.menu-open { background: var(--bg); border-color: var(--line); color: var(--text); }
+
+  .bar { display: flex; align-items: center; justify-content: space-between; min-height: 72px; gap: 24px; }
+  .left { display: flex; align-items: center; gap: clamp(24px, 3vw, 40px); }
+  .home { text-decoration: none; display: flex; align-items: center; }
+  .nav { display: flex; gap: clamp(18px, 2.4vw, 28px); }
+  .nav a {
+    font-size: .8rem; font-weight: 500; letter-spacing: .06em; text-transform: uppercase;
+    text-decoration: none; padding-block: 6px; border-bottom: 1px solid transparent;
+  }
+  .nav a:hover, .nav a[aria-current="page"] { border-color: currentColor; }
+  .cta {
+    display: inline-flex; align-items: center; min-height: 44px; padding: 0 22px;
+    border-radius: var(--pill); border: 1px solid currentColor;
+    font-size: .9rem; font-weight: 500; text-decoration: none;
+    background: var(--text); color: var(--bg); border-color: var(--text);
+  }
+  .overlay:not(.scrolled):not(.menu-open) .cta { background: transparent; color: #fff; border-color: #fff; }
+  .menu-toggle { display: none; }
+
+  @media (max-width: 767px) {
+    .bar { min-height: 60px; }
+    .cta { display: none; }
+    .menu-toggle {
+      display: grid; place-items: center; width: 44px; height: 44px; margin-right: -10px;
+      background: none; border: 0; cursor: pointer; color: inherit;
+    }
+    .bars, .bars::before, .bars::after {
+      display: block; width: 22px; height: 1.5px; background: currentColor; position: relative; transition: transform .25s;
+    }
+    .bars::before, .bars::after { content: ""; position: absolute; left: 0; }
+    .bars::before { top: -7px; }
+    .bars::after { top: 7px; }
+    .menu-toggle[aria-expanded="true"] .bars { background: transparent; }
+    .menu-toggle[aria-expanded="true"] .bars::before { transform: translateY(7px) rotate(45deg); }
+    .menu-toggle[aria-expanded="true"] .bars::after { transform: translateY(-7px) rotate(-45deg); }
+    .nav {
+      position: absolute; left: 0; right: 0; top: 100%;
+      flex-direction: column; gap: 0; padding: 8px var(--gutter) 24px;
+      background: var(--bg); color: var(--text); border-bottom: 1px solid var(--line);
+      display: none;
+    }
+    .nav.open { display: flex; }
+    .nav a { padding-block: 16px; border-bottom: 1px solid var(--line); font-size: .9rem; }
+    .nav a[aria-current="page"] { color: var(--accent); }
+  }
+</style>
+
+<script>
+  const header = document.querySelector<HTMLElement>(".site-header");
+  const btn = document.querySelector<HTMLButtonElement>(".menu-toggle");
+  const nav = document.getElementById("menu-chinh");
+  btn?.addEventListener("click", () => {
+    const open = btn.getAttribute("aria-expanded") === "true";
+    btn.setAttribute("aria-expanded", String(!open));
+    nav?.classList.toggle("open", !open);
+    header?.classList.toggle("menu-open", !open);
+  });
+  if (header?.hasAttribute("data-overlay")) {
+    const onScroll = () => header.classList.toggle("scrolled", window.scrollY > 40);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+  }
+</script>
