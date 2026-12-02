@@ -19,7 +19,7 @@ const zaloNum = brand.zalo.replace(/\D/g, "");
         ))}
       </nav>
     </div>
-    <a class="cta" href={`https://zalo.me/${zaloNum}`} target="_blank" rel="noopener">Nhắn Zalo</a>
+    <a class="cta" href={`https://zalo.me/${zaloNum}`} target="_blank" rel="noopener">Nhắn cho studio</a>
     <button class="menu-toggle" aria-expanded="false" aria-controls="menu-chinh">
       <span class="visually-hidden">Mở menu</span>
       <span class="bars" aria-hidden="true"></span>
@@ -36,7 +36,7 @@ const zaloNum = brand.zalo.replace(/\D/g, "");
     transition: background .3s, color .3s, border-color .3s;
   }
   /* Trang chủ: menu trong suốt đè lên ảnh, cuộn xuống thì hiện nền */
-  .site-header.overlay { position: fixed; left: 0; right: 0; background: transparent; border-color: transparent; color: #fff; }
+  .site-header.overlay { position: fixed; left: 0; right: 0; background: linear-gradient(180deg, rgb(0 0 0 / .55), transparent); border-color: transparent; color: #fff; }
   .site-header.overlay.scrolled, .site-header.overlay.menu-open { background: var(--bg); border-color: var(--line); color: var(--text); }
 
   .bar { display: flex; align-items: center; justify-content: space-between; min-height: 72px; gap: 24px; }
@@ -44,14 +44,14 @@ const zaloNum = brand.zalo.replace(/\D/g, "");
   .home { text-decoration: none; display: flex; align-items: center; }
   .nav { display: flex; gap: clamp(18px, 2.4vw, 28px); }
   .nav a {
-    font-size: .8rem; font-weight: 500; letter-spacing: .06em; text-transform: uppercase;
+    font-size: .8rem; font-weight: 600; letter-spacing: .03em; text-transform: uppercase;
     text-decoration: none; padding-block: 6px; border-bottom: 1px solid transparent;
   }
   .nav a:hover, .nav a[aria-current="page"] { border-color: currentColor; }
   .cta {
     display: inline-flex; align-items: center; min-height: 44px; padding: 0 22px;
     border-radius: var(--pill); border: 1px solid currentColor;
-    font-size: .9rem; font-weight: 500; text-decoration: none;
+    font-size: .9rem; font-weight: 600; text-decoration: none;
     background: var(--text); color: var(--bg); border-color: var(--text);
   }
   .overlay:not(.scrolled):not(.menu-open) .cta { background: transparent; color: #fff; border-color: #fff; }

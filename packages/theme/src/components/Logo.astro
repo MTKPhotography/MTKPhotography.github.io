@@ -11,11 +11,12 @@ const { name, logo, size = "md" } = Astro.props;
 <style>
   .logo-img { width: auto; height: 48px; }
   .logo-text {
-    font-family: var(--font-display);
-    font-size: 1.55rem;
-    letter-spacing: .14em;
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 1.5rem;
+    letter-spacing: .04em;
     text-transform: uppercase;
     white-space: nowrap;
   }
-  .logo-text.sm { font-size: 1.3rem; }
+  .logo-text.sm { font-size: 1.25rem; }
 </style>
