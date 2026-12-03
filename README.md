@@ -22,8 +22,12 @@ sites/cuoi/         Website cưới
 - Xem thử khi đang sửa: `npm run dev:cuoi`
 - Dựng bản hoàn chỉnh: `npm run build:cuoi` (kết quả trong `sites/cuoi/dist`)
 
-## Việc còn lại trước khi đưa lên mạng
-1. Tạo kho GitHub, điền `repo` trong `sites/cuoi/public/admin/config.yml`.
-2. Triển khai lên Cloudflare Pages (thư mục gốc: `sites/cuoi`, lệnh: `npm run build`, thư mục kết quả: `dist`).
-3. Cài dịch vụ đăng nhập cho trang quản trị (Sveltia CMS auth) và điền `base_url`.
-4. Khi có tên miền: sửa `site` trong `sites/cuoi/astro.config.mjs` và `site_url` trong config.yml.
+## Đưa lên mạng (Cloudflare Pages, miễn phí)
+1. Đưa mã lên GitHub (kho riêng tư cũng được).
+2. Cloudflare → Workers & Pages → Create → Pages → Connect to Git, chọn kho đó.
+   - Root directory: để trống (thư mục gốc)
+   - Build command: `npm install && npm run build:cuoi`
+   - Build output directory: `sites/cuoi/dist`
+   - Biến môi trường: `NODE_VERSION` = `22`
+3. Trang quản trị `/admin`: điền `repo` trong `sites/cuoi/public/admin/config.yml`, đăng nhập bằng GitHub (Sveltia CMS cho phép đăng nhập bằng token cá nhân, không cần dịch vụ phụ).
+4. Khi có tên miền: sửa `site` trong `sites/cuoi/astro.config.mjs` và `site_url` trong config.yml, rồi gắn tên miền trong Cloudflare Pages.
