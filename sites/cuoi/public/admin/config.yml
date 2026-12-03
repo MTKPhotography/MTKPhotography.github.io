@@ -1,14 +1,14 @@
 # Cấu hình trang quản trị (/admin). Phần "backend" sẽ điền khi đưa website lên mạng.
 backend:
   name: github
-  repo: kienartfoto-boop/kienartfoto-boop.github.io
+  repo: kienartfoto-boop/mtkphotography.github.io
   branch: main
   # base_url: https://... (địa chỉ dịch vụ đăng nhập, điền khi triển khai)
 
 locale: vi
 media_folder: sites/cuoi/src/assets/uploads
 public_folder: /src/assets/uploads
-site_url: https://kienartfoto-boop.github.io
+site_url: https://mtkphotography.github.io
 
 collections:
   - name: albums
