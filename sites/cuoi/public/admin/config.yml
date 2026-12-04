@@ -8,7 +8,7 @@ backend:
 locale: vi
 media_folder: sites/cuoi/src/assets/uploads
 public_folder: /src/assets/uploads
-site_url: https://mtkphotography.github.io
+site_url: https://mtkphotography.io.vn
 
 collections:
   - name: albums
