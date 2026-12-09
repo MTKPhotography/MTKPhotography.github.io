@@ -1,0 +1,21 @@
+---
+// mtkphotography.io.vn/crm → chuyển sang app quản lý MTK CRM.
+import { site } from "../lib/site";
+const target = site.taskUrl || "/";
+---
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta http-equiv="refresh" content={`0; url=${target}`} />
+    <link rel="canonical" href={target} />
+    <title>MTK CRM</title>
+    <script is:inline define:vars={{ target }}>location.replace(target);</script>
+    <style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#141312;color:#f1ece4;font:16px system-ui,sans-serif}a{color:inherit}</style>
+  </head>
+  <body>
+    <p>Đang mở MTK CRM… <a href={target}>Bấm vào đây</a> nếu trang không tự chuyển.</p>
+  </body>
+</html>

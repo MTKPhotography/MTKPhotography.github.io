@@ -19,7 +19,7 @@ export const nav: NavItem[] = [
   { label: "Bài viết", href: "/bai-viet/" },
   { label: "Chọn ảnh", href: "/chon-anh/" },
   // Lối vào app quản lý khách hàng (MTK CRM) cho studio
-  ...(site.taskUrl ? [{ label: "CRM", href: site.taskUrl }] : []),
+  ...(site.taskUrl ? [{ label: "CRM", href: "/crm/" }] : []),
 ];
 
 /** Nút nổi bật trên menu */
