@@ -340,3 +340,29 @@ export async function deleteAlbum(id: string) {
   revalidateAll();
   redirect("/album");
 }
+
+// ---------------- Đăng nhập bằng mật khẩu Admin ----------------
+
+export type AdminPwState = { ok?: string; error?: string } | undefined;
+
+export async function saveAdminLogin(_prev: AdminPwState, fd: FormData): Promise<AdminPwState> {
+  await requireUser();
+  const username = String(fd.get("username") ?? "").trim();
+  const password = String(fd.get("password") ?? "");
+  const confirm = String(fd.get("confirm") ?? "");
+  if (username.length < 3 || username.length > 40) return { error: "Tên đăng nhập cần 3–40 ký tự." };
+  if (password.length < 8) return { error: "Mật khẩu cần ít nhất 8 ký tự." };
+  if (password.length > 200) return { error: "Mật khẩu quá dài." };
+  if (password !== confirm) return { error: "Hai lần nhập mật khẩu chưa khớp." };
+  const { hashPassword } = await import("@/lib/password");
+  await setSetting("admin", { username, hash: await hashPassword(password), updatedAt: new Date().toISOString() });
+  await deleteSetting("loginFails");
+  revalidatePath("/cai-dat");
+  return { ok: "Đã lưu. Từ giờ bạn đăng nhập được bằng tên và mật khẩu này." };
+}
+
+export async function removeAdminLogin() {
+  await requireUser();
+  await deleteSetting("admin");
+  revalidatePath("/cai-dat");
+}

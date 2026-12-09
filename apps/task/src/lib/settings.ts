@@ -25,7 +25,14 @@ export type SyncState = {
   lastError?: string;
 };
 
+/** Tài khoản Admin đăng nhập bằng mật khẩu (song song với Google). */
+export type AdminLogin = { username: string; hash: string; updatedAt: string };
+/** Đếm số lần nhập sai để tạm khoá khi bị dò mật khẩu. */
+export type LoginFails = { count: number; since: number };
+
 type SettingMap = {
+  admin: AdminLogin;
+  loginFails: LoginFails;
   google: GoogleTokens;
   calendar: CalendarSettings;
   sync: SyncState;

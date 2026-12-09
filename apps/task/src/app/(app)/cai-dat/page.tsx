@@ -10,6 +10,7 @@ import {
   updateGroup,
   updatePerson,
 } from "@/app/actions";
+import { AdminLoginForm } from "@/components/admin-login-form";
 import { IconGoogleCal, IconTrash } from "@/components/icons";
 import { PageHeader, SectionTitle } from "@/components/page-header";
 import { SyncButton } from "@/components/sync-button";
@@ -23,12 +24,13 @@ export const metadata: Metadata = { title: "Cài đặt" };
 const fmt = new Intl.DateTimeFormat("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", dateStyle: "short", timeStyle: "short" });
 
 export default async function SettingsPage() {
-  const [user, { groups, people }, google, calSettings, sync] = await Promise.all([
+  const [user, { groups, people }, google, calSettings, sync, admin] = await Promise.all([
     getUser(),
     getLookups(),
     getSetting("google"),
     getCalendarSettings(),
     getSetting("sync"),
+    getSetting("admin"),
   ]);
   const configured = googleConfigured();
   const connected = Boolean(google?.refreshToken);
@@ -167,6 +169,12 @@ export default async function SettingsPage() {
             <button className="btn btn-primary btn-sm">Thêm</button>
           </form>
         </div>
+      </section>
+
+      {/* ---------- Đăng nhập bằng mật khẩu ---------- */}
+      <section>
+        <SectionTitle>Đăng nhập bằng mật khẩu</SectionTitle>
+        <AdminLoginForm username={admin?.username ?? null} updatedAt={admin?.updatedAt ?? null} />
       </section>
 
       {/* ---------- Tài khoản ---------- */}
