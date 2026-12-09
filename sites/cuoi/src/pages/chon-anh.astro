@@ -9,15 +9,15 @@ const zaloNum = site.zalo.replace(/\D/g, "");
     <h1>Chọn ảnh</h1>
     <p class="lead">Sau buổi chụp, studio gửi bạn <strong>mã album</strong>. Nhập mã để xem toàn bộ ảnh và đánh dấu những tấm bạn muốn chỉnh sửa kỹ.</p>
 
-    <form class="code" data-gallery={site.galleryUrl}>
+    <form class="code" action="/xem-anh/" method="get">
       <label for="ma" class="visually-hidden">Mã album</label>
-      <input id="ma" name="ma" required autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Nhập mã album, ví dụ: LANMINH24" maxlength="40" />
+      <input id="ma" name="k" required autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Nhập mã album, ví dụ: MTK-7KQ4XP" maxlength="40" />
       <button class="btn btn-solid" type="submit">Xem ảnh</button>
     </form>
-    <p class="msg" role="status" hidden>
-      Phần chọn ảnh online đang được hoàn thiện. Bạn{" "}
+    <p class="msg">
+      Không tìm thấy mã? Bạn{" "}
       <a href={`https://zalo.me/${zaloNum}`} target="_blank" rel="noopener">nhắn Zalo cho studio</a>{" "}
-      để nhận link xem ảnh nhé.
+      để nhận lại link xem ảnh nhé.
     </p>
 
     <ol class="how">
@@ -46,13 +46,13 @@ const zaloNum = site.zalo.replace(/\D/g, "");
   @media (max-width: 520px) { .code { flex-direction: column; } }
 </style>
 <script>
+  // Chuẩn hoá mã khách gõ: "mtk 7kq4xp" -> "MTK-7KQ4XP"
   const form = document.querySelector<HTMLFormElement>("form.code");
   form?.addEventListener("submit", (e) => {
     e.preventDefault();
-    const code = (new FormData(form).get("ma") as string).trim().toUpperCase().replace(/[^A-Z0-9-]/g, "");
+    let code = (new FormData(form).get("k") as string).toUpperCase().replace(/[^A-Z0-9]/g, "");
     if (!code) return;
-    const base = form.dataset.gallery?.replace(/\/$/, "");
-    if (base) location.href = `${base}/${encodeURIComponent(code)}`;
-    else document.querySelector<HTMLElement>(".msg")!.hidden = false;
+    if (code.startsWith("MTK")) code = `MTK-${code.slice(3)}`;
+    location.href = `/xem-anh/?k=${encodeURIComponent(code)}`;
   });
 </script>

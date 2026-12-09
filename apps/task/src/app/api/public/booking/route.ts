@@ -4,6 +4,7 @@ import { z } from "zod";
 import { getDb } from "@/db";
 import { taskGroups, tasks } from "@/db/schema";
 import { isValidYmd, shortDate, todayYmd } from "@/lib/dates";
+import { cors } from "@/lib/cors";
 import { pushTask } from "@/lib/sync";
 import { extractPhone, guessGroupId } from "@/lib/text";
 
@@ -12,25 +13,6 @@ import { extractPhone, guessGroupId } from "@/lib/text";
  * "Gọi lại khách" hạn hôm nay, mức Gấp, để bạn liên hệ xác nhận.
  * Ngày khách muốn chụp ghi trong tên việc và ghi chú (chưa đưa lên lịch vì chưa chốt).
  */
-
-function allowedOrigins() {
-  return (process.env.SITE_ORIGINS ?? "https://mtkphotography.io.vn")
-    .split(",")
-    .map((s) => s.trim().replace(/\/$/, ""))
-    .filter(Boolean);
-}
-
-function cors(req: NextRequest) {
-  const origin = req.headers.get("origin") ?? "";
-  const headers: Record<string, string> = { Vary: "Origin" };
-  if (allowedOrigins().includes(origin)) {
-    headers["Access-Control-Allow-Origin"] = origin;
-    headers["Access-Control-Allow-Methods"] = "POST, OPTIONS";
-    headers["Access-Control-Allow-Headers"] = "Content-Type";
-    headers["Access-Control-Max-Age"] = "86400";
-  }
-  return headers;
-}
 
 export function OPTIONS(req: NextRequest) {
   return new NextResponse(null, { status: 204, headers: cors(req) });

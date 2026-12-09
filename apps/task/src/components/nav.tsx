@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { IconCalendar, IconHome, IconList, IconPlus, IconSettings, IconSparkle } from "./icons";
+import { IconCalendar, IconHome, IconImage, IconList, IconPlus, IconSettings, IconSparkle } from "./icons";
 
 const ITEMS = [
   { href: "/", label: "Tổng quan", icon: IconHome },
   { href: "/viec", label: "Công việc", icon: IconList },
   { href: "/lich", label: "Lịch", icon: IconCalendar },
+  { href: "/album", label: "Album", icon: IconImage },
   { href: "/nhap-nhanh", label: "Nhập nhanh", icon: IconSparkle },
   { href: "/cai-dat", label: "Cài đặt", icon: IconSettings },
 ];
@@ -80,7 +81,7 @@ export function BottomNav({ ai }: { ai: boolean }) {
       </Link>
       )}
       <nav
-        className={`fixed inset-x-0 bottom-0 z-30 grid ${ai ? "grid-cols-5" : "grid-cols-4"} border-t border-line bg-surface/95 backdrop-blur lg:hidden`}
+        className={`fixed inset-x-0 bottom-0 z-30 grid ${ai ? "grid-cols-6" : "grid-cols-5"} border-t border-line bg-surface/95 backdrop-blur lg:hidden`}
         style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
       >
         {navItems(ai).map(({ href, label, icon: Icon }) => {

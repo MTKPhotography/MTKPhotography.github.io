@@ -6,7 +6,9 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { getDb } from "@/db";
-import { people, taskGroups, tasks, TASK_STATUSES, type NewTask } from "@/db/schema";
+import { albums, people, taskGroups, tasks, TASK_STATUSES, type NewTask } from "@/db/schema";
+import { newAlbumCode, parseDriveFolderId } from "@/lib/album";
+import { checkDriveFolder } from "@/lib/drive";
 import { endSession, requireUser } from "@/lib/auth";
 import { isValidHm, isValidYmd, todayYmd } from "@/lib/dates";
 import { deleteSetting, getCalendarSettings, getSetting, setSetting } from "@/lib/settings";
@@ -272,4 +274,68 @@ export async function disconnectGoogle() {
 export async function logout() {
   await endSession();
   redirect("/login");
+}
+
+// ---------------- Album giao ảnh ----------------
+
+const AlbumForm = z.object({
+  title: z.string().trim().min(1, "Cần nhập tên album").max(160),
+  subtitle: optText,
+  drive: z.string().trim().min(1, "Cần dán link thư mục Google Drive"),
+  customerName: optText,
+  phone: optText,
+  keepDays: z.coerce.number().int().min(1, "Số ngày lưu trữ tối thiểu là 1").max(3650),
+  maxSelect: optInt,
+  allowSelect: z.string().optional().transform((v) => v === "on"),
+  allowDownload: z.string().optional().transform((v) => v === "on"),
+  active: z.string().optional().transform((v) => v === "on"),
+});
+
+export type AlbumSaveState = { error?: string; values?: Record<string, string> } | undefined;
+
+export async function saveAlbum(_prev: AlbumSaveState, fd: FormData): Promise<AlbumSaveState> {
+  await requireUser();
+  const raw = formObject(fd);
+  // Trả lại chữ đã nhập để form không bị xoá trắng khi báo lỗi.
+  const fail = (error: string) => ({ error, values: raw });
+  const parsed = AlbumForm.safeParse(raw);
+  if (!parsed.success) return fail(parsed.error.issues[0]?.message ?? "Dữ liệu chưa hợp lệ");
+  const { drive, ...data } = parsed.data;
+  const driveFolderId = parseDriveFolderId(drive);
+  if (!driveFolderId) return fail("Link Google Drive chưa đúng. Dán link thư mục dạng drive.google.com/drive/folders/…");
+  const check = await checkDriveFolder(driveFolderId);
+  if (check && !check.ok) return fail(check.error);
+
+  const db = await getDb();
+  const id = String(fd.get("id") ?? "");
+  const values = { ...data, maxSelect: data.maxSelect || null, driveFolderId, updatedAt: new Date() };
+  let albumId: string;
+  if (id) {
+    const [row] = await db.update(albums).set(values).where(eq(albums.id, id)).returning({ id: albums.id });
+    if (!row) return fail("Không tìm thấy album này");
+    albumId = row.id;
+  } else {
+    let row: { id: string } | undefined;
+    for (let i = 0; i < 5 && !row; i++) {
+      [row] = await db
+        .insert(albums)
+        .values({ ...values, code: newAlbumCode() })
+        .onConflictDoNothing({ target: albums.code })
+        .returning({ id: albums.id });
+    }
+    if (!row) return fail("Chưa tạo được mã album, bạn bấm lưu lại nhé");
+    albumId = row.id;
+  }
+  await flash(id ? "Đã lưu album" : "Đã tạo album. Copy link gửi khách nhé!");
+  revalidateAll();
+  redirect(`/album/${albumId}`);
+}
+
+export async function deleteAlbum(id: string) {
+  await requireUser();
+  const db = await getDb();
+  await db.delete(albums).where(eq(albums.id, id));
+  await flash("Đã xoá album (ảnh trên Google Drive vẫn còn nguyên)");
+  revalidateAll();
+  redirect("/album");
 }

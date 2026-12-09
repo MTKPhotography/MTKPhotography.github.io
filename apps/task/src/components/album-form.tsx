@@ -1,0 +1,97 @@
+"use client";
+
+import { useActionState, useTransition } from "react";
+import { deleteAlbum, saveAlbum } from "@/app/actions";
+import type { Album } from "@/db/schema";
+import { IconTrash } from "./icons";
+
+export function AlbumForm({ album }: { album?: Album | null }) {
+  const [state, action, saving] = useActionState(saveAlbum, undefined);
+  const [deleting, startDelete] = useTransition();
+  const v = state?.values;
+  // Sau khi báo lỗi: hiện lại đúng chữ đã nhập (key đổi để ô nhập nhận giá trị mới).
+  const val = (name: string, fallback: string | number | null | undefined) => v?.[name] ?? (fallback == null ? "" : String(fallback));
+  const checked = (name: string, fallback: boolean) => (v ? v[name] === "on" : fallback);
+  const driveLink = album ? `https://drive.google.com/drive/folders/${album.driveFolderId}` : "";
+
+  return (
+    <form key={v ? JSON.stringify(v) : "init"} action={action} className="flex flex-col gap-5">
+      {album && <input type="hidden" name="id" value={album.id} />}
+
+      <div>
+        <label className="label" htmlFor="title">Tên album *</label>
+        <input id="title" name="title" required defaultValue={val("title", album?.title)} placeholder="VD: Lễ ăn hỏi Lan & Minh" className="field text-base font-medium" autoFocus={!album} />
+      </div>
+
+      <div>
+        <label className="label" htmlFor="subtitle">Dòng phụ (không bắt buộc)</label>
+        <input id="subtitle" name="subtitle" defaultValue={val("subtitle", album?.subtitle)} placeholder="VD: 12.12.2026 · Biên Hoà" className="field" />
+      </div>
+
+      <div>
+        <label className="label" htmlFor="drive">Link thư mục Google Drive *</label>
+        <input id="drive" name="drive" required defaultValue={val("drive", driveLink)} placeholder="https://drive.google.com/drive/folders/…" className="field" inputMode="url" />
+        <p className="mt-1.5 text-xs text-muted">
+          Trên Drive: bấm chuột phải vào thư mục → <b>Chia sẻ</b> → Quyền truy cập chung: <b>Bất kỳ ai có đường liên kết</b> (Người xem) → <b>Sao chép đường liên kết</b>.
+        </p>
+      </div>
+
+      <div className="grid gap-5 sm:grid-cols-2">
+        <div>
+          <label className="label" htmlFor="customerName">Tên khách</label>
+          <input id="customerName" name="customerName" defaultValue={val("customerName", album?.customerName)} className="field" />
+        </div>
+        <div>
+          <label className="label" htmlFor="phone">Số điện thoại</label>
+          <input id="phone" name="phone" defaultValue={val("phone", album?.phone)} className="field" inputMode="tel" />
+        </div>
+        <div>
+          <label className="label" htmlFor="keepDays">Lưu trữ (số ngày)</label>
+          <input id="keepDays" name="keepDays" type="number" min={1} max={3650} required defaultValue={val("keepDays", album?.keepDays ?? 60)} className="field" />
+          <p className="mt-1.5 text-xs text-muted">Tính từ ngày tạo album. Hết hạn thì link tự đóng.</p>
+        </div>
+        <div>
+          <label className="label" htmlFor="maxSelect">Số ảnh khách được chọn</label>
+          <input id="maxSelect" name="maxSelect" type="number" min={1} defaultValue={val("maxSelect", album?.maxSelect)} placeholder="Để trống = không giới hạn" className="field" />
+        </div>
+      </div>
+
+      <fieldset className="flex flex-col gap-3">
+        <label className="flex items-center gap-3 text-sm">
+          <input type="checkbox" name="allowSelect" defaultChecked={checked("allowSelect", album?.allowSelect ?? true)} className="size-5 accent-[var(--color-dark)]" />
+          Cho khách chọn ảnh gửi studio
+        </label>
+        <label className="flex items-center gap-3 text-sm">
+          <input type="checkbox" name="allowDownload" defaultChecked={checked("allowDownload", album?.allowDownload ?? true)} className="size-5 accent-[var(--color-dark)]" />
+          Cho khách tải ảnh về
+        </label>
+        <label className="flex items-center gap-3 text-sm">
+          <input type="checkbox" name="active" defaultChecked={checked("active", album?.active ?? true)} className="size-5 accent-[var(--color-dark)]" />
+          Đang mở (bỏ chọn để khoá link tạm thời)
+        </label>
+      </fieldset>
+
+      {state?.error && <p className="rounded-md bg-danger/10 px-3 py-2 text-sm text-danger">{state.error}</p>}
+
+      <div className="flex flex-wrap items-center gap-3">
+        <button className="btn btn-primary" disabled={saving}>
+          {saving ? "Đang kiểm tra thư mục…" : album ? "Lưu thay đổi" : "Tạo album"}
+        </button>
+        {album && (
+          <button
+            type="button"
+            className="btn btn-danger ml-auto"
+            disabled={deleting}
+            onClick={() => {
+              if (confirm("Xoá album này? Link gửi khách sẽ không mở được nữa. Ảnh trên Google Drive vẫn giữ nguyên.")) {
+                startDelete(() => deleteAlbum(album.id));
+              }
+            }}
+          >
+            <IconTrash size={17} /> Xoá album
+          </button>
+        )}
+      </div>
+    </form>
+  );
+}

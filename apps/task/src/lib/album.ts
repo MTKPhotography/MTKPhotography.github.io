@@ -1,0 +1,46 @@
+import { randomInt } from "node:crypto";
+import type { Album } from "@/db/schema";
+
+// Bỏ 0/O, 1/I/L để khách gõ không nhầm.
+const ALPHABET = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
+
+/** Mã album gửi khách, vd: MTK-7KQ4XP (~887 triệu khả năng, khó đoán). */
+export function newAlbumCode() {
+  let s = "";
+  for (let i = 0; i < 6; i++) s += ALPHABET[randomInt(ALPHABET.length)];
+  return `MTK-${s}`;
+}
+
+/** Chuẩn hoá mã khách gõ: chữ hoa, bỏ khoảng trắng; "mtk7kq4xp" -> "MTK-7KQ4XP". */
+export function normalizeCode(raw: string) {
+  const s = raw.trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+  if (!s) return "";
+  return s.startsWith("MTK") ? `MTK-${s.slice(3)}` : s;
+}
+
+/** Lấy ID thư mục từ link Google Drive (hoặc chính ID nếu dán ID). */
+export function parseDriveFolderId(input: string): string | null {
+  const v = input.trim();
+  const m = v.match(/\/folders\/([\w-]{10,})/) ?? v.match(/[?&]id=([\w-]{10,})/);
+  if (m) return m[1];
+  return /^[\w-]{10,}$/.test(v) ? v : null;
+}
+
+export function albumExpiresAt(a: Pick<Album, "createdAt" | "keepDays">) {
+  return new Date(a.createdAt.getTime() + a.keepDays * 86_400_000);
+}
+
+export function isAlbumOpen(a: Pick<Album, "createdAt" | "keepDays" | "active">) {
+  return a.active && albumExpiresAt(a).getTime() > Date.now();
+}
+
+/** Địa chỉ trang xem ảnh trên website để gửi khách. */
+export function albumLink(code: string) {
+  const site = (process.env.SITE_ORIGINS ?? "https://mtkphotography.io.vn").split(",")[0].trim().replace(/\/$/, "");
+  return `${site}/xem-anh/?k=${encodeURIComponent(code)}`;
+}
+
+/** Danh sách tên ảnh (bỏ đuôi) cách nhau dấu phẩy: dán vào Lightroom → Library Filter → Text → Filename → Contains. */
+export function lightroomList(files: string[]) {
+  return files.map((f) => f.replace(/\.[^.]+$/, "")).join(",");
+}

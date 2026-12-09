@@ -77,7 +77,52 @@ export const settings = pgTable("settings", {
   value: jsonb("value").notNull(),
 });
 
+/**
+ * Album giao ảnh cho khách: ảnh nằm trong một thư mục Google Drive chia sẻ công khai.
+ * Khách mở mtkphotography.io.vn/xem-anh/?k=<code> để xem, tải và chọn ảnh.
+ */
+export const albums = pgTable("albums", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  /** Mã gửi khách, vd: MTK-7KQ4XP */
+  code: text("code").notNull().unique(),
+  title: text("title").notNull(),
+  /** Dòng phụ dưới tên album, vd: ngày chụp/địa điểm */
+  subtitle: text("subtitle"),
+  driveFolderId: text("drive_folder_id").notNull(),
+  customerName: text("customer_name"),
+  phone: text("phone"),
+  /** Số ngày lưu trữ tính từ lúc tạo. Hết hạn thì khách không mở được nữa. */
+  keepDays: integer("keep_days").notNull().default(60),
+  /** Số ảnh khách được chọn. Không có = không giới hạn. */
+  maxSelect: integer("max_select"),
+  /** Cho khách chọn ảnh gửi studio hay không */
+  allowSelect: boolean("allow_select").notNull().default(true),
+  allowDownload: boolean("allow_download").notNull().default(true),
+  active: boolean("active").notNull().default(true),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** Mỗi lần khách bấm "Gửi studio" là một dòng. */
+export const albumSelections = pgTable(
+  "album_selections",
+  {
+    id: serial("id").primaryKey(),
+    albumId: uuid("album_id")
+      .notNull()
+      .references(() => albums.id, { onDelete: "cascade" }),
+    /** Tên file ảnh khách chọn (đủ đuôi), theo thứ tự trong album */
+    files: jsonb("files").$type<string[]>().notNull(),
+    note: text("note"),
+    taskId: uuid("task_id").references(() => tasks.id, { onDelete: "set null" }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("album_selections_album_idx").on(t.albumId)],
+);
+
 export type Task = typeof tasks.$inferSelect;
 export type NewTask = typeof tasks.$inferInsert;
 export type TaskGroup = typeof taskGroups.$inferSelect;
 export type Person = typeof people.$inferSelect;
+export type Album = typeof albums.$inferSelect;
+export type AlbumSelection = typeof albumSelections.$inferSelect;
