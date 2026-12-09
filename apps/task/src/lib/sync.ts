@@ -235,6 +235,8 @@ export async function syncCalendar(): Promise<SyncResult> {
           phone: extractPhone(text),
           groupId: guessGroupId(text, groups),
           source: "calendar",
+          // Sự kiện đã qua (buổi chụp cũ) thì coi như đã xong, không báo quá hạn.
+          status: timing.dueDate < today ? "done" : "todo",
           gcalEventId: ev.id,
           gcalSyncedAt: evUpdated,
           updatedAt: evUpdated,

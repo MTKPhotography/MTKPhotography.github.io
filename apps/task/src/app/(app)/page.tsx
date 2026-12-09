@@ -4,6 +4,8 @@ import { PageHeader, SectionTitle } from "@/components/page-header";
 import { IconChat, IconChevron } from "@/components/icons";
 import { getLookups, listTasks } from "@/lib/data";
 import { addDays, friendlyDate, shortDate, todayYmd, weekdayLong } from "@/lib/dates";
+import { ConfirmButton } from "@/components/confirm-button";
+import { markOverdueDone } from "@/app/actions";
 
 export default async function Dashboard() {
   const today = todayYmd();
@@ -63,7 +65,17 @@ export default async function Dashboard() {
       <div className="flex flex-col gap-8">
         {overdue.length > 0 && (
           <section>
-            <SectionTitle count={overdue.length} tone="danger">Quá hạn</SectionTitle>
+            <div className="flex flex-wrap items-start justify-between gap-x-4">
+              <SectionTitle count={overdue.length} tone="danger">Quá hạn</SectionTitle>
+              <form action={markOverdueDone}>
+                <ConfirmButton
+                  message={`Đánh dấu "Xong" cả ${overdue.length} việc quá hạn?`}
+                  className="text-sm font-semibold text-muted underline underline-offset-4 hover:text-ink"
+                >
+                  Đánh dấu tất cả là đã xong
+                </ConfirmButton>
+              </form>
+            </div>
             <div className="flex flex-col gap-2.5">
               {overdue.map((t) => (
                 <TaskCard key={t.id} task={t} groups={groups} people={people} />

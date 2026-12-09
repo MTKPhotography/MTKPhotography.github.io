@@ -1,6 +1,6 @@
 "use server";
 
-import { eq } from "drizzle-orm";
+import { and, eq, inArray, lt } from "drizzle-orm";
 import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -8,7 +8,7 @@ import { z } from "zod";
 import { getDb } from "@/db";
 import { people, taskGroups, tasks, TASK_STATUSES, type NewTask } from "@/db/schema";
 import { endSession, requireUser } from "@/lib/auth";
-import { isValidHm, isValidYmd } from "@/lib/dates";
+import { isValidHm, isValidYmd, todayYmd } from "@/lib/dates";
 import { deleteSetting, getCalendarSettings, getSetting, setSetting } from "@/lib/settings";
 import { pushTask, removeTaskEvent, syncCalendar } from "@/lib/sync";
 import { GoogleNotConnectedError, listCalendars } from "@/lib/google";
@@ -116,6 +116,19 @@ export async function setTaskStatus(id: string, status: (typeof TASK_STATUSES)[n
   const db = await getDb();
   await db.update(tasks).set({ status, updatedAt: new Date() }).where(eq(tasks.id, id));
   await pushTask(id);
+  revalidateAll();
+}
+
+/** Đánh dấu "Xong" mọi việc quá hạn còn mở (vd: buổi chụp cũ kéo về từ lịch). */
+export async function markOverdueDone() {
+  await requireUser();
+  const db = await getDb();
+  const rows = await db
+    .update(tasks)
+    .set({ status: "done", updatedAt: new Date() })
+    .where(and(lt(tasks.dueDate, todayYmd()), inArray(tasks.status, ["todo", "doing"])))
+    .returning({ id: tasks.id });
+  await flash(`Đã đánh dấu xong ${rows.length} việc quá hạn`);
   revalidateAll();
 }
 
