@@ -82,8 +82,6 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
               <button className="h-11 w-full rounded-full border border-white/20 text-sm text-on-dark/80 hover:bg-white/5">Vào thử (chế độ chạy trên máy)</button>
             </form>
           )}
-
-          <p className="mt-7 font-serif text-[13px] italic text-on-dark/55">Lưu giữ từng khoảnh khắc</p>
         </div>
       </div>
     </main>
