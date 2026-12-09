@@ -45,7 +45,10 @@ const year = new Date().getFullYear();
   </div>
 
   <div class="bottom">
-    <span>© {year} {brand.name}</span>
+    <span class="copy">
+      <span>© {year} {brand.name}</span>
+      {brand.crmUrl && <a class="crm" href={brand.crmUrl} rel="nofollow">Đăng nhập studio</a>}
+    </span>
     {nav.length > 0 && (
       <nav class="links" aria-label="Liên kết cuối trang">
         {nav.map((item) => <a href={item.href}>{item.label}</a>)}
@@ -88,7 +91,10 @@ const year = new Date().getFullYear();
     padding-block: 24px 28px; border-top: 1px solid rgb(255 255 255 / .12);
     font-size: .8rem;
   }
-  .bottom > span { opacity: .6; }
+  .copy { display: inline-flex; flex-wrap: wrap; gap: 6px 18px; }
+  .copy > span { opacity: .6; }
+  .crm { opacity: .45; text-decoration: none; }
+  .crm:hover { opacity: .9; text-decoration: underline; text-underline-offset: 3px; }
   .links { display: flex; flex-wrap: wrap; gap: 8px 24px; }
   .links a { opacity: .75; text-decoration: none; letter-spacing: .03em; text-transform: uppercase; font-weight: 600; font-size: .74rem; }
   .links a:hover { opacity: 1; }

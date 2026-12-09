@@ -11,6 +11,7 @@ export const brand: Brand = {
   zalo: site.zalo,
   area: site.area,
   footerQuote: site.footerQuote,
+  crmUrl: site.taskUrl || undefined,
 };
 
 export const nav: NavItem[] = [
