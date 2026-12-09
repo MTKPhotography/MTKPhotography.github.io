@@ -2,7 +2,7 @@
 import { getCollection, render } from "astro:content";
 import { Image } from "astro:assets";
 import BaseLayout from "@photo/theme/components/BaseLayout.astro";
-import { brand, nav, formatDate, site } from "../../lib/site";
+import { brand, nav, cta, formatDate, site } from "../../lib/site";
 import { img } from "../../lib/images";
 
 export async function getStaticPaths() {
@@ -14,7 +14,7 @@ const { Content } = await render(post);
 const cover = img(post.data.cover);
 const zaloNum = site.zalo.replace(/\D/g, "");
 ---
-<BaseLayout title={post.data.title} description={post.data.excerpt} brand={brand} nav={nav}>
+<BaseLayout title={post.data.title} description={post.data.excerpt} brand={brand} nav={nav} cta={cta}>
   <article>
     <header class="wrap wrap-narrow head">
       <a class="back" href="/bai-viet/">← Bài viết</a>

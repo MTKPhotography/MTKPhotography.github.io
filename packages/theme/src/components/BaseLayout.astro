@@ -22,8 +22,10 @@ interface Props {
   jsonLd?: object;
   /** true: menu nằm đè lên ảnh lớn đầu trang (trang chủ) */
   overlayHeader?: boolean;
+  /** Nút nổi bật trên menu. Không có thì là nút "Nhắn cho studio" mở Zalo. */
+  cta?: NavItem;
 }
-const { title, description = "", brand, nav, ogImage, jsonLd, overlayHeader = false } = Astro.props;
+const { title, description = "", brand, nav, ogImage, jsonLd, overlayHeader = false, cta } = Astro.props;
 const fullTitle = title === brand.name ? title : `${title} | ${brand.name}`;
 const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
 ---
@@ -45,7 +47,7 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : un
     {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
   </head>
   <body>
-    <Header brand={brand} nav={nav} overlay={overlayHeader} />
+    <Header brand={brand} nav={nav} overlay={overlayHeader} cta={cta} />
     <main id="noi-dung">
       <slot />
     </main>

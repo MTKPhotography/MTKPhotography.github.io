@@ -1,0 +1,172 @@
+---
+/**
+ * Form đặt lịch. Có `endpoint` (MTK TASK) thì gửi thẳng vào app quản lý công việc;
+ * chưa có thì chép nội dung để khách dán vào Zalo.
+ */
+interface Props {
+  endpoint?: string;
+  packages: string[];
+  zalo: string;
+  phone: string;
+}
+const { endpoint = "", packages, zalo, phone } = Astro.props;
+const zaloNum = zalo.replace(/\D/g, "");
+const tel = phone.replace(/[^\d+]/g, "");
+---
+<form class="booking" data-endpoint={endpoint} data-zalo={`https://zalo.me/${zaloNum}`} novalidate>
+  <div class="row2">
+    <label>
+      <span>Tên của bạn *</span>
+      <input name="name" required autocomplete="name" maxlength="120" />
+    </label>
+    <label>
+      <span>Số điện thoại / Zalo *</span>
+      <input name="phone" type="tel" inputmode="tel" required autocomplete="tel" maxlength="30" />
+    </label>
+  </div>
+  <div class="row2">
+    <label>
+      <span>Gói quan tâm</span>
+      <select name="package">
+        <option value="">Chưa chọn, cần tư vấn</option>
+        {packages.map((p) => <option value={p}>{p}</option>)}
+      </select>
+    </label>
+    <label>
+      <span>Ngày dự kiến</span>
+      <input name="date" type="date" />
+    </label>
+  </div>
+  <label>
+    <span>Địa điểm</span>
+    <input name="location" maxlength="300" placeholder="Nơi tổ chức tiệc, nơi muốn chụp..." />
+  </label>
+  <label>
+    <span>Lời nhắn</span>
+    <textarea name="message" rows="4" maxlength="3000" placeholder="Phong cách hai bạn thích, số khách mời, câu hỏi cho studio..."></textarea>
+  </label>
+  <!-- ô ẩn chống spam -->
+  <label class="hp" aria-hidden="true">Website <input name="website" tabindex="-1" autocomplete="off" /></label>
+
+  <p class="error" role="alert" hidden></p>
+  <button class="btn btn-solid submit" type="submit">Gửi yêu cầu đặt lịch</button>
+  <p class="note">Studio sẽ gọi hoặc nhắn Zalo cho bạn trong ngày. Cần gấp: <a href={`tel:${tel}`}>{phone}</a>.</p>
+</form>
+
+<div class="done" hidden>
+  <p class="eyebrow">đã nhận</p>
+  <h2>Cảm ơn bạn!</h2>
+  <p class="lead">Studio đã nhận yêu cầu và sẽ liên hệ với bạn trong ngày để báo lịch trống và tư vấn gói.</p>
+  <a class="btn" href={`https://zalo.me/${zaloNum}`} target="_blank" rel="noopener">Nhắn Zalo cho studio</a>
+</div>
+
+<div class="copied" hidden>
+  <p class="eyebrow">gần xong rồi</p>
+  <h2>Gửi qua Zalo nhé</h2>
+  <p class="lead">Mình đã chép sẵn thông tin của bạn. Bấm nút dưới để mở Zalo của studio, rồi <strong>dán</strong> vào ô tin nhắn và gửi.</p>
+  <pre class="preview"></pre>
+  <a class="btn btn-solid" href={`https://zalo.me/${zaloNum}`} target="_blank" rel="noopener">Mở Zalo của studio</a>
+</div>
+
+<style>
+  .booking { display: grid; gap: 20px; }
+  .row2 { display: grid; gap: 20px; }
+  @media (min-width: 640px) { .row2 { grid-template-columns: 1fr 1fr; } }
+  label { display: grid; gap: 8px; }
+  label span { font-size: .85rem; font-weight: 500; color: var(--muted); }
+  input, select, textarea {
+    width: 100%; min-height: 52px; padding: 12px 16px;
+    font: inherit; color: var(--text);
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+    transition: border-color .2s;
+  }
+  textarea { resize: vertical; min-height: 120px; }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--text); }
+  input[aria-invalid="true"] { border-color: #a33a2c; }
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .error { margin: 0; padding: 12px 16px; background: #f0dcd7; color: #8a2f23; font-size: .92rem; }
+  .submit { justify-self: start; min-width: 240px; }
+  .submit[disabled] { opacity: .6; cursor: progress; }
+  .note { font-size: .88rem; color: var(--muted); margin: 0; }
+  .done h2, .copied h2 { margin-bottom: .3em; }
+  .preview {
+    white-space: pre-wrap; font: .9rem/1.6 var(--font-body); color: var(--muted);
+    background: var(--surface); border: 1px solid var(--line); padding: 16px; margin: 0 0 24px;
+  }
+  @media (max-width: 639px) { .submit { width: 100%; } }
+</style>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>("form.booking");
+  if (form) {
+    const endpoint = form.dataset.endpoint ?? "";
+    const done = document.querySelector<HTMLElement>(".done");
+    const copied = document.querySelector<HTMLElement>(".copied");
+    const errorBox = form.querySelector<HTMLElement>(".error")!;
+    const submit = form.querySelector<HTMLButtonElement>(".submit")!;
+    const dateInput = form.querySelector<HTMLInputElement>('input[name="date"]')!;
+    dateInput.min = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
+
+    // Đến từ nút "Đặt gói này" ở bảng giá: chọn sẵn gói.
+    const goi = new URLSearchParams(location.search).get("goi");
+    const select = form.querySelector<HTMLSelectElement>('select[name="package"]')!;
+    if (goi && [...select.options].some((o) => o.value === goi)) select.value = goi;
+
+    const showError = (msg: string) => {
+      errorBox.textContent = msg;
+      errorBox.hidden = false;
+    };
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      errorBox.hidden = true;
+      const data = Object.fromEntries(new FormData(form)) as Record<string, string>;
+      const nameEl = form.querySelector<HTMLInputElement>('input[name="name"]')!;
+      const phoneEl = form.querySelector<HTMLInputElement>('input[name="phone"]')!;
+      nameEl.setAttribute("aria-invalid", String(!data.name.trim()));
+      const digits = data.phone.replace(/\D/g, "");
+      phoneEl.setAttribute("aria-invalid", String(digits.length < 9));
+      if (!data.name.trim()) return showError("Bạn cho studio xin tên nhé.");
+      if (digits.length < 9) return showError("Số điện thoại chưa đúng, bạn kiểm tra lại giúp mình nhé.");
+
+      if (!endpoint) {
+        // Chưa nối MTK TASK: chép nội dung để dán vào Zalo.
+        const lines = [
+          "Chào studio, mình muốn đặt lịch:",
+          `- Tên: ${data.name}`,
+          `- SĐT: ${data.phone}`,
+          data.package && `- Gói: ${data.package}`,
+          data.date && `- Ngày dự kiến: ${data.date.split("-").reverse().join("/")}`,
+          data.location && `- Địa điểm: ${data.location}`,
+          data.message && `- Lời nhắn: ${data.message}`,
+        ].filter(Boolean).join("\n");
+        try { await navigator.clipboard.writeText(lines); } catch { /* vẫn hiện nội dung để chép tay */ }
+        form.hidden = true;
+        copied!.querySelector(".preview")!.textContent = lines;
+        copied!.hidden = false;
+        copied!.scrollIntoView({ behavior: "smooth", block: "start" });
+        return;
+      }
+
+      submit.disabled = true;
+      submit.textContent = "Đang gửi...";
+      try {
+        const res = await fetch(endpoint.replace(/\/$/, "") + "/api/public/booking", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data),
+        });
+        const body = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(body.error || "Chưa gửi được.");
+        form.hidden = true;
+        done!.hidden = false;
+        done!.scrollIntoView({ behavior: "smooth", block: "start" });
+      } catch (err) {
+        showError(`${err instanceof Error ? err.message : "Chưa gửi được."} Bạn có thể nhắn Zalo trực tiếp cho studio.`);
+      } finally {
+        submit.disabled = false;
+        submit.textContent = "Gửi yêu cầu đặt lịch";
+      }
+    });
+  }
+</script>

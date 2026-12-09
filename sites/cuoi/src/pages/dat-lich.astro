@@ -1,0 +1,41 @@
+---
+import BaseLayout from "@photo/theme/components/BaseLayout.astro";
+import BookingForm from "@photo/theme/components/BookingForm.astro";
+import { brand, nav, cta, site } from "../lib/site";
+import pricing from "../data/pricing.json";
+
+const steps = [
+  ["Gửi yêu cầu", "Điền vài thông tin cơ bản, hoặc nhắn Zalo cho studio."],
+  ["Tư vấn & giữ lịch", "Studio gọi lại báo lịch trống, tư vấn gói, đặt cọc 30% để giữ ngày."],
+  ["Ngày chụp", "Hai bạn cứ tận hưởng, phần lưu giữ khoảnh khắc để studio lo."],
+  ["Chọn ảnh & nhận ảnh", "Xem và chọn ảnh yêu thích online, nhận ảnh đã chỉnh qua link tải về."],
+];
+---
+<BaseLayout title="Đặt lịch chụp" description="Gửi yêu cầu đặt lịch chụp ảnh cưới, pre-wedding với MTK Photography. Studio sẽ liên hệ trong ngày." brand={brand} nav={nav} cta={cta}>
+  <section class="wrap page">
+    <div class="intro">
+      <p class="eyebrow">giữ ngày của hai bạn</p>
+      <h1>Đặt lịch</h1>
+      <p class="lead">Cho studio biết ngày dự kiến và địa điểm, mình sẽ báo lịch trống và tư vấn gói phù hợp trong ngày.</p>
+      <ol class="steps">
+        {steps.map(([t, d], i) => (
+          <li><span class="n">{String(i + 1).padStart(2, "0")}</span><div><strong>{t}</strong><p>{d}</p></div></li>
+        ))}
+      </ol>
+    </div>
+    <div class="form-wrap">
+      <BookingForm endpoint={site.taskUrl} packages={pricing.packages.map((p) => p.name)} zalo={site.zalo} phone={site.phone} />
+    </div>
+  </section>
+</BaseLayout>
+<style>
+  .page { display: grid; gap: clamp(40px, 6vw, 96px); padding-block: clamp(56px, 9vw, 112px) var(--section); }
+  @media (min-width: 960px) { .page { grid-template-columns: 5fr 7fr; align-items: start; } .intro { position: sticky; top: 112px; } }
+  h1 { font-size: clamp(2.2rem, 6vw, 4.2rem); }
+  .steps { list-style: none; padding: 0; margin: 40px 0 0; border-top: 1px solid var(--line); }
+  .steps li { display: flex; gap: 20px; padding: 18px 0; border-bottom: 1px solid var(--line); }
+  .n { font-family: var(--font-serif); font-style: italic; font-size: 1.15rem; color: var(--accent); min-width: 1.6em; }
+  .steps strong { font-weight: 600; }
+  .steps p { margin: 2px 0 0; color: var(--muted); font-size: .94rem; }
+  .form-wrap { background: var(--bg-alt); padding: clamp(24px, 4vw, 48px); }
+</style>

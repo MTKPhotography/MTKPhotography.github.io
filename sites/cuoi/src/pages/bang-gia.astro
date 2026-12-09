@@ -1,11 +1,11 @@
 ---
 import BaseLayout from "@photo/theme/components/BaseLayout.astro";
 import PageIntro from "@photo/theme/components/PageIntro.astro";
-import { brand, nav, site } from "../lib/site";
+import { brand, nav, cta, site } from "../lib/site";
 import pricing from "../data/pricing.json";
 const zaloNum = site.zalo.replace(/\D/g, "");
 ---
-<BaseLayout title="Bảng giá chụp ảnh cưới" description="Bảng giá chụp ảnh cưới, pre-wedding và phóng sự ngày cưới tại Đồng Nai." brand={brand} nav={nav}>
+<BaseLayout title="Bảng giá chụp ảnh cưới" description="Bảng giá chụp ảnh cưới, pre-wedding và phóng sự ngày cưới tại Đồng Nai." brand={brand} nav={nav} cta={cta}>
   <PageIntro eyebrow="các gói chụp" title="Bảng giá" lead={pricing.intro} />
 
   <section class="wrap packages">
@@ -17,7 +17,8 @@ const zaloNum = site.zalo.replace(/\D/g, "");
         <p class="price">{p.price}</p>
         <ul>{p.features.map((f) => <li>{f}</li>)}</ul>
         <p class="delivery">{p.delivery}</p>
-        <a class:list={["btn", { "btn-solid": p.featured }]} href={`https://zalo.me/${zaloNum}`} target="_blank" rel="noopener">Nhắn Zalo đặt lịch</a>
+        <a class:list={["btn", { "btn-solid": p.featured }]} href={`/dat-lich/?goi=${encodeURIComponent(p.name)}`}>Đặt gói này</a>
+        <a class="zalo-link" href={`https://zalo.me/${zaloNum}`} target="_blank" rel="noopener">hoặc nhắn Zalo hỏi thêm</a>
       </article>
     ))}
   </section>
@@ -48,6 +49,7 @@ const zaloNum = site.zalo.replace(/\D/g, "");
   li { padding: 12px 0; border-bottom: 1px solid color-mix(in srgb, currentColor 20%, transparent); font-size: .95rem; }
   .delivery { font-size: .88rem; color: var(--muted); margin-top: auto; }
   .btn { margin-top: 8px; }
+  .zalo-link { display: block; text-align: center; margin-top: 14px; font-size: .86rem; color: inherit; opacity: .75; text-underline-offset: 4px; }
 
   .faq details { border-bottom: 1px solid var(--line); }
   .faq details:first-of-type { border-top: 1px solid var(--line); margin-top: 32px; }

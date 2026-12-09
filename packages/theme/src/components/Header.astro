@@ -1,8 +1,8 @@
 ---
 import Logo from "./Logo.astro";
 import type { Brand, NavItem } from "./BaseLayout.astro";
-interface Props { brand: Brand; nav: NavItem[]; overlay?: boolean }
-const { brand, nav, overlay = false } = Astro.props;
+interface Props { brand: Brand; nav: NavItem[]; overlay?: boolean; cta?: NavItem }
+const { brand, nav, overlay = false, cta } = Astro.props;
 const path = Astro.url.pathname;
 const isActive = (href: string) => href !== "/" && path.startsWith(href);
 const zaloNum = brand.zalo.replace(/\D/g, "");
@@ -17,9 +17,14 @@ const zaloNum = brand.zalo.replace(/\D/g, "");
         {nav.map((item) => (
           <a href={item.href} aria-current={isActive(item.href) ? "page" : undefined}>{item.label}</a>
         ))}
+        {cta && <a class="nav-cta" href={cta.href}>{cta.label}</a>}
       </nav>
     </div>
-    <a class="cta" href={`https://zalo.me/${zaloNum}`} target="_blank" rel="noopener">Nhắn cho studio</a>
+    {cta ? (
+      <a class="cta" href={cta.href} aria-current={isActive(cta.href) ? "page" : undefined}>{cta.label}</a>
+    ) : (
+      <a class="cta" href={`https://zalo.me/${zaloNum}`} target="_blank" rel="noopener">Nhắn cho studio</a>
+    )}
     <button class="menu-toggle" aria-expanded="false" aria-controls="menu-chinh">
       <span class="visually-hidden">Mở menu</span>
       <span class="bars" aria-hidden="true"></span>
@@ -56,6 +61,7 @@ const zaloNum = brand.zalo.replace(/\D/g, "");
   }
   .overlay:not(.scrolled):not(.menu-open) .cta { background: transparent; color: #fff; border-color: #fff; }
   .menu-toggle { display: none; }
+  .nav-cta { display: none; }
 
   @media (max-width: 767px) {
     .bar { min-height: 60px; }
@@ -82,6 +88,10 @@ const zaloNum = brand.zalo.replace(/\D/g, "");
     .nav.open { display: flex; }
     .nav a { padding-block: 16px; border-bottom: 1px solid var(--line); font-size: .9rem; }
     .nav a[aria-current="page"] { color: var(--accent); }
+    .nav .nav-cta {
+      display: flex; justify-content: center; margin-top: 20px; padding: 14px; border: 0;
+      border-radius: var(--pill); background: var(--text); color: var(--bg);
+    }
   }
 </style>
 

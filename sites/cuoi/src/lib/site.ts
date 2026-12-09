@@ -15,7 +15,11 @@ export const nav: NavItem[] = [
   { label: "Album", href: "/album/" },
   { label: "Bảng giá", href: "/bang-gia/" },
   { label: "Bài viết", href: "/bai-viet/" },
+  { label: "Chọn ảnh", href: "/chon-anh/" },
 ];
+
+/** Nút nổi bật trên menu */
+export const cta: NavItem = { label: "Đặt lịch", href: "/dat-lich/" };
 
 export { site };
 

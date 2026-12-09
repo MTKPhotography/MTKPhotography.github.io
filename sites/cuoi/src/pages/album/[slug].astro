@@ -2,7 +2,7 @@
 import { getCollection, render } from "astro:content";
 import BaseLayout from "@photo/theme/components/BaseLayout.astro";
 import Gallery from "@photo/theme/components/Gallery.astro";
-import { brand, nav, formatDate, site } from "../../lib/site";
+import { brand, nav, cta, formatDate, site } from "../../lib/site";
 import { mustImg } from "../../lib/images";
 
 export async function getStaticPaths() {
@@ -16,7 +16,7 @@ const items = (d.images.length ? d.images : [d.cover]).map((p, i) => ({ src: mus
 const meta = [d.location, formatDate(d.date)].filter(Boolean).join(", ");
 const zaloNum = site.zalo.replace(/\D/g, "");
 ---
-<BaseLayout title={d.title} description={d.description ?? `Album cưới ${d.title}${d.location ? " tại " + d.location : ""}.`} brand={brand} nav={nav}>
+<BaseLayout title={d.title} description={d.description ?? `Album cưới ${d.title}${d.location ? " tại " + d.location : ""}.`} brand={brand} nav={nav} cta={cta}>
   <header class="wrap head">
     <a class="back" href="/album/">← Tất cả album</a>
     <h1>{d.title}</h1>

@@ -31,7 +31,7 @@ export const people = pgTable("people", {
 export const TASK_STATUSES = ["todo", "doing", "done", "cancelled"] as const;
 export type TaskStatus = (typeof TASK_STATUSES)[number];
 
-export const TASK_SOURCES = ["manual", "calendar", "ai"] as const;
+export const TASK_SOURCES = ["manual", "calendar", "ai", "web"] as const;
 export type TaskSource = (typeof TASK_SOURCES)[number];
 
 export const tasks = pgTable(

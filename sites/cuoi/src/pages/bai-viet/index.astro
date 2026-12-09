@@ -3,11 +3,11 @@ import { getCollection } from "astro:content";
 import BaseLayout from "@photo/theme/components/BaseLayout.astro";
 import PageIntro from "@photo/theme/components/PageIntro.astro";
 import PostCard from "@photo/theme/components/PostCard.astro";
-import { brand, nav } from "../../lib/site";
+import { brand, nav, cta } from "../../lib/site";
 import { img } from "../../lib/images";
 const posts = (await getCollection("posts", (p) => !p.data.draft)).sort((a, b) => +b.data.date - +a.data.date);
 ---
-<BaseLayout title="Bài viết" description="Kinh nghiệm, quy trình và lời khuyên cho cô dâu chú rể chuẩn bị chụp ảnh cưới." brand={brand} nav={nav}>
+<BaseLayout title="Bài viết" description="Kinh nghiệm, quy trình và lời khuyên cho cô dâu chú rể chuẩn bị chụp ảnh cưới." brand={brand} nav={nav} cta={cta}>
   <PageIntro eyebrow="dành cho cô dâu chú rể" title="Bài viết" lead="Kinh nghiệm chuẩn bị, quy trình làm việc và những lời khuyên nhỏ cho ngày trọng đại." />
   <section class="wrap list">
     {posts.map((p) => (

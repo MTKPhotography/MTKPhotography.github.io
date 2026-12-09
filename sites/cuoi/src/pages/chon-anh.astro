@@ -1,0 +1,58 @@
+---
+import BaseLayout from "@photo/theme/components/BaseLayout.astro";
+import { brand, nav, cta, site } from "../lib/site";
+const zaloNum = site.zalo.replace(/\D/g, "");
+---
+<BaseLayout title="Chọn ảnh" description="Khách hàng của MTK Photography nhập mã album để xem và chọn ảnh yêu thích." brand={brand} nav={nav} cta={cta}>
+  <section class="wrap wrap-narrow page center">
+    <p class="eyebrow">dành cho khách hàng của studio</p>
+    <h1>Chọn ảnh</h1>
+    <p class="lead">Sau buổi chụp, studio gửi bạn <strong>mã album</strong>. Nhập mã để xem toàn bộ ảnh và đánh dấu những tấm bạn muốn chỉnh sửa kỹ.</p>
+
+    <form class="code" data-gallery={site.galleryUrl}>
+      <label for="ma" class="visually-hidden">Mã album</label>
+      <input id="ma" name="ma" required autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Nhập mã album, ví dụ: LANMINH24" maxlength="40" />
+      <button class="btn btn-solid" type="submit">Xem ảnh</button>
+    </form>
+    <p class="msg" role="status" hidden>
+      Phần chọn ảnh online đang được hoàn thiện. Bạn{" "}
+      <a href={`https://zalo.me/${zaloNum}`} target="_blank" rel="noopener">nhắn Zalo cho studio</a>{" "}
+      để nhận link xem ảnh nhé.
+    </p>
+
+    <ol class="how">
+      <li><span>01</span>Mở album bằng mã studio gửi</li>
+      <li><span>02</span>Thả tim những tấm bạn thích</li>
+      <li><span>03</span>Bấm gửi, studio bắt tay chỉnh sửa</li>
+    </ol>
+  </section>
+</BaseLayout>
+<style>
+  .page { padding-block: clamp(56px, 9vw, 112px) var(--section); }
+  h1 { font-size: clamp(2.2rem, 6vw, 4.2rem); }
+  .code { display: flex; gap: 12px; margin: 40px auto 0; max-width: 520px; }
+  .code input {
+    flex: 1; min-width: 0; min-height: 52px; padding: 12px 20px;
+    font: 500 1rem var(--font-body); letter-spacing: .08em; text-transform: uppercase; text-align: center;
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--pill); color: var(--text);
+  }
+  .code input::placeholder { text-transform: none; letter-spacing: 0; color: var(--muted); }
+  .code input:focus { outline: none; border-color: var(--text); }
+  .msg { margin-top: 20px; color: var(--muted); }
+  .how { list-style: none; padding: 0; margin: clamp(48px, 7vw, 80px) 0 0; display: grid; gap: 16px; text-align: left; }
+  @media (min-width: 640px) { .how { grid-template-columns: repeat(3, 1fr); text-align: center; } }
+  .how li { padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: .95rem; }
+  .how span { display: block; font-family: var(--font-serif); font-style: italic; color: var(--accent); font-size: 1.2rem; margin-bottom: 4px; }
+  @media (max-width: 520px) { .code { flex-direction: column; } }
+</style>
+<script>
+  const form = document.querySelector<HTMLFormElement>("form.code");
+  form?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const code = (new FormData(form).get("ma") as string).trim().toUpperCase().replace(/[^A-Z0-9-]/g, "");
+    if (!code) return;
+    const base = form.dataset.gallery?.replace(/\/$/, "");
+    if (base) location.href = `${base}/${encodeURIComponent(code)}`;
+    else document.querySelector<HTMLElement>(".msg")!.hidden = false;
+  });
+</script>

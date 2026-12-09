@@ -4,7 +4,7 @@ import BaseLayout from "@photo/theme/components/BaseLayout.astro";
 import Hero from "@photo/theme/components/Hero.astro";
 import AlbumCard from "@photo/theme/components/AlbumCard.astro";
 import PostCard from "@photo/theme/components/PostCard.astro";
-import { brand, nav, site, formatDate, localBusiness } from "../lib/site";
+import { brand, nav, cta, site, formatDate, localBusiness } from "../lib/site";
 import { mustImg, img } from "../lib/images";
 import pricing from "../data/pricing.json";
 
@@ -19,7 +19,7 @@ const slides = [
 ];
 const zaloNum = site.zalo.replace(/\D/g, "");
 ---
-<BaseLayout title={brand.name} description={site.seoDescription} brand={brand} nav={nav} overlayHeader jsonLd={localBusiness}>
+<BaseLayout title={brand.name} description={site.seoDescription} brand={brand} nav={nav} cta={cta} overlayHeader jsonLd={localBusiness}>
   <Hero
     title={site.heroTitle}
     text={site.heroText}
@@ -86,10 +86,10 @@ const zaloNum = site.zalo.replace(/\D/g, "");
     <div class="wrap center">
       <p class="eyebrow">còn chờ gì nữa</p>
       <h2>Kể mình nghe về ngày cưới của hai bạn</h2>
-      <p class="lead">Nhắn ngày cưới và địa điểm, mình sẽ báo lịch trống và tư vấn gói phù hợp.</p>
+      <p class="lead">Gửi ngày cưới và địa điểm, studio sẽ báo lịch trống và tư vấn gói phù hợp ngay trong ngày.</p>
       <div class="actions">
-        <a class="btn btn-solid" href={`https://zalo.me/${zaloNum}`} target="_blank" rel="noopener">Nhắn cho studio</a>
-        <a class="btn" href={`tel:${site.phone.replace(/[^\d+]/g, "")}`}>Gọi {site.phone}</a>
+        <a class="btn btn-solid" href="/dat-lich/">Đặt lịch</a>
+        <a class="btn" href={`https://zalo.me/${zaloNum}`} target="_blank" rel="noopener">Nhắn Zalo cho studio</a>
       </div>
     </div>
   </section>

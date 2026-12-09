@@ -19,7 +19,7 @@ export const STATUS_STYLE: Record<TaskStatus, string> = {
   cancelled: "bg-[#ecd9d5] text-danger",
 };
 
-export const SOURCE_LABEL = { manual: "Tự nhập", calendar: "Google Calendar", ai: "AI" } as const;
+export const SOURCE_LABEL = { manual: "Tự nhập", calendar: "Google Calendar", ai: "AI", web: "Form đặt lịch trên website" } as const;
 
 export function GroupChip({ group }: { group?: TaskGroup | null }) {
   if (!group) return null;
