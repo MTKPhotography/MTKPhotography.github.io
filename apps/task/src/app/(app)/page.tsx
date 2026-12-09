@@ -48,6 +48,7 @@ export default async function Dashboard() {
         ))}
       </div>
 
+      {process.env.ANTHROPIC_API_KEY && (
       <Link
         href="/nhap-nhanh"
         className="mb-8 flex items-center gap-4 rounded-lg bg-dark p-4 text-on-dark transition-opacity hover:opacity-95 sm:p-5"
@@ -61,6 +62,7 @@ export default async function Dashboard() {
         </span>
         <IconChevron size={20} />
       </Link>
+      )}
 
       <div className="flex flex-col gap-8">
         {overdue.length > 0 && (

@@ -6,9 +6,10 @@ export const dynamic = "force-dynamic";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   await requireUser();
+  const ai = Boolean(process.env.ANTHROPIC_API_KEY);
   return (
     <>
-      <Sidebar />
+      <Sidebar ai={ai} />
       <header
         className="sticky top-0 z-20 flex items-center justify-between border-b border-line bg-bg/90 px-4 py-3 backdrop-blur lg:hidden"
         style={{ paddingTop: "calc(env(safe-area-inset-top) + 0.75rem)" }}
@@ -19,7 +20,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <main className="pb-safe lg:pl-60">
         <div className="mx-auto w-full max-w-5xl px-4 pt-5 sm:px-6 lg:px-10 lg:pt-10">{children}</div>
       </main>
-      <BottomNav />
+      <BottomNav ai={ai} />
       <AutoSync />
     </>
   );

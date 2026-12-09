@@ -12,6 +12,9 @@ const ITEMS = [
   { href: "/cai-dat", label: "Cài đặt", icon: IconSettings },
 ];
 
+/** Ẩn "Nhập nhanh" khi chưa bật AI (chưa có ANTHROPIC_API_KEY). */
+const navItems = (ai: boolean) => ITEMS.filter((i) => ai || i.href !== "/nhap-nhanh");
+
 function isActive(pathname: string, href: string) {
   if (href === "/") return pathname === "/";
   return pathname === href || pathname.startsWith(href + "/");
@@ -28,7 +31,7 @@ export function Logo({ dark = false }: { dark?: boolean }) {
   );
 }
 
-export function Sidebar() {
+export function Sidebar({ ai }: { ai: boolean }) {
   const pathname = usePathname();
   return (
     <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col bg-dark px-4 py-6 text-on-dark lg:flex">
@@ -40,7 +43,7 @@ export function Sidebar() {
         <IconPlus size={18} /> Thêm công việc
       </Link>
       <nav className="mt-6 flex flex-col gap-1">
-        {ITEMS.map(({ href, label, icon: Icon }) => {
+        {navItems(ai).map(({ href, label, icon: Icon }) => {
           const active = isActive(pathname, href);
           return (
             <Link
@@ -60,7 +63,7 @@ export function Sidebar() {
   );
 }
 
-export function BottomNav() {
+export function BottomNav({ ai }: { ai: boolean }) {
   const pathname = usePathname();
   // Ẩn nút "+" khi đang ở trang thêm/sửa việc để không che ô nhập.
   const showFab = !pathname.startsWith("/viec/");
@@ -77,10 +80,10 @@ export function BottomNav() {
       </Link>
       )}
       <nav
-        className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-line bg-surface/95 backdrop-blur lg:hidden"
+        className={`fixed inset-x-0 bottom-0 z-30 grid ${ai ? "grid-cols-5" : "grid-cols-4"} border-t border-line bg-surface/95 backdrop-blur lg:hidden`}
         style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
       >
-        {ITEMS.map(({ href, label, icon: Icon }) => {
+        {navItems(ai).map(({ href, label, icon: Icon }) => {
           const active = isActive(pathname, href);
           return (
             <Link

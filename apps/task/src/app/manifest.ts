@@ -18,7 +18,7 @@ export default function manifest(): MetadataRoute.Manifest {
     ],
     shortcuts: [
       { name: "Thêm công việc", url: "/viec/moi" },
-      { name: "Nhập nhanh", url: "/nhap-nhanh" },
+      ...(process.env.ANTHROPIC_API_KEY ? [{ name: "Nhập nhanh", url: "/nhap-nhanh" }] : []),
       { name: "Lịch", url: "/lich" },
     ],
   };
