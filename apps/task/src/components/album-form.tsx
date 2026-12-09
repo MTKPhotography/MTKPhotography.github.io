@@ -68,10 +68,6 @@ export function AlbumForm({ album }: { album?: Album | null }) {
           <input id="keepDays" name="keepDays" type="number" min={1} max={3650} required defaultValue={val("keepDays", album?.keepDays ?? 60)} className="field" />
           <p className="mt-1.5 text-xs text-muted">Tính từ ngày tạo album. Hết hạn thì link tự đóng.</p>
         </div>
-        <div>
-          <label className="label" htmlFor="maxSelect">Số ảnh khách được chọn</label>
-          <input id="maxSelect" name="maxSelect" type="number" min={1} defaultValue={val("maxSelect", album?.maxSelect)} placeholder="Để trống = không giới hạn" className="field" />
-        </div>
       </div>
 
       <fieldset className="flex flex-col gap-3">

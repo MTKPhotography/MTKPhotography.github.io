@@ -17,7 +17,7 @@ export function OPTIONS(req: NextRequest) {
 }
 
 const Body = z.object({
-  files: z.array(z.string().trim().min(1).max(200)).min(1, "Bạn chưa chọn ảnh nào").max(3000),
+  files: z.array(z.string().trim().min(1).max(200)).min(1, "Bạn chưa chọn ảnh nào").max(10000),
   note: z.string().trim().max(2000).optional().default(""),
 });
 
@@ -41,9 +41,6 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ cod
   const [album] = await db.select().from(albums).where(eq(albums.code, code)).limit(1);
   if (!album || !isAlbumOpen(album)) return reply({ error: "Album không còn mở. Bạn nhắn studio giúp mình nhé." }, 404);
   if (!album.allowSelect) return reply({ error: "Album này không dùng chức năng chọn ảnh." }, 400);
-  if (album.maxSelect && files.length > album.maxSelect) {
-    return reply({ error: `Bạn chỉ được chọn tối đa ${album.maxSelect} ảnh (đang chọn ${files.length}).` }, 400);
-  }
 
   const since = new Date(Date.now() - 60 * 60_000);
   const [{ recent }] = await db
@@ -55,7 +52,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ cod
   const title = `Khách chọn ảnh: ${album.title} · ${files.length} ảnh`;
   const description = [
     `Album ${album.code}`,
-    `Khách đã chọn ${files.length} ảnh${album.maxSelect ? ` (tối đa ${album.maxSelect})` : ""}.`,
+    `Khách đã chọn ${files.length} ảnh.`,
     data.note && `\nLời nhắn của khách:\n${data.note}`,
     `\nDanh sách để lọc trong Lightroom (Library Filter → Text → Filename → Contains):\n${lightroomList(files)}`,
   ]

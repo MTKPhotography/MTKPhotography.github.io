@@ -287,7 +287,6 @@ const AlbumForm = z.object({
   customerName: optText,
   phone: optText,
   keepDays: z.coerce.number().int().min(1, "Số ngày lưu trữ tối thiểu là 1").max(3650),
-  maxSelect: optInt,
   allowSelect: z.string().optional().transform((v) => v === "on"),
   allowDownload: z.string().optional().transform((v) => v === "on"),
   active: z.string().optional().transform((v) => v === "on"),
@@ -310,7 +309,7 @@ export async function saveAlbum(_prev: AlbumSaveState, fd: FormData): Promise<Al
 
   const db = await getDb();
   const id = String(fd.get("id") ?? "");
-  const values = { ...data, maxSelect: data.maxSelect || null, driveFolderId, updatedAt: new Date() };
+  const values = { ...data, maxSelect: null, driveFolderId, updatedAt: new Date() };
   let albumId: string;
   if (id) {
     const [row] = await db.update(albums).set(values).where(eq(albums.id, id)).returning({ id: albums.id });

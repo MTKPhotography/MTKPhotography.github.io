@@ -31,7 +31,7 @@ export default async function AlbumPage({ params }: { params: Promise<{ id: stri
   const zaloMsg = [
     `MTK Fotography gửi ${album.customerName ? `${album.customerName} ` : ""}album "${album.title}" ạ.`,
     `Xem${album.allowDownload ? ", tải" : ""}${album.allowSelect ? " và chọn" : ""} ảnh tại: ${link}`,
-    album.allowSelect && album.maxSelect ? `Mình chọn tối đa ${album.maxSelect} ảnh rồi bấm “Gửi studio” nhé.` : album.allowSelect ? "Chọn xong mình bấm “Gửi studio” nhé." : "",
+    album.allowSelect ? "Chọn xong mình bấm “Gửi studio” nhé." : "",
     `Album được lưu đến ngày ${expires}, mình nhớ tải ảnh về máy trước thời gian này nha.`,
   ]
     .filter(Boolean)

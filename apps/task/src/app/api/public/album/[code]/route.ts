@@ -50,7 +50,6 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ code
     expiresAt: albumExpiresAt(album).toISOString(),
     allowSelect: album.allowSelect,
     allowDownload: album.allowDownload,
-    maxSelect: album.maxSelect,
     lastSelection: last ? { files: last.files, at: last.createdAt.toISOString() } : null,
   });
 }

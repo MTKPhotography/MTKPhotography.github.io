@@ -209,10 +209,6 @@ function heartBtn(p) {
 function toggleFav(id) {
   if (favs.has(id)) favs.delete(id);
   else {
-    if (album.maxSelect && nSel() >= album.maxSelect) {
-      toast(`Bạn đã chọn đủ ${album.maxSelect} ảnh. Bỏ tim bớt để chọn ảnh khác nhé.`, true);
-      return;
-    }
     favs.add(id);
   }
   saveFavs();
@@ -227,7 +223,7 @@ function toggleFav(id) {
 function renderTabs() {
   const n = nSel();
   $("tabAll").textContent = `Tất cả (${photos.length})`;
-  $("tabFav").replaceChildren(el("span", { class: "heart" }, "♥"), ` Đã chọn (${n}${album.maxSelect ? "/" + album.maxSelect : ""})`);
+  $("tabFav").replaceChildren(el("span", { class: "heart" }, "♥"), ` Đã chọn (${n})`);
   $("tabAll").classList.toggle("on", view === "all");
   $("tabFav").classList.toggle("on", view === "fav");
   const list = view === "fav" ? photos.filter((p) => favs.has(p.id)) : photos;
@@ -248,7 +244,7 @@ function renderGrid() {
     return;
   }
   if (album.allowSelect && view === "all") {
-    main.append(el("p", { class: "hint" }, `Bấm ♡ trên ảnh để chọn${album.maxSelect ? ` (tối đa ${album.maxSelect} ảnh)` : ""}, rồi bấm “Gửi studio”.`));
+    main.append(el("p", { class: "hint" }, `Bấm ♡ trên ảnh để chọn, rồi bấm “Gửi studio”.`));
   }
   // Mỗi thư mục con trên Drive là một nhóm có tiêu đề riêng
   const groups = [];
@@ -507,7 +503,7 @@ function shareAlbum() {
 function sendToStudio() {
   const list = photos.filter((p) => favs.has(p.id));
   if (!list.length) {
-    openModal([el("h3", {}, "Chưa chọn ảnh nào"), el("p", {}, `Bấm ♡ trên những ảnh bạn thích${album.maxSelect ? ` (tối đa ${album.maxSelect} ảnh)` : ""}, rồi bấm “Gửi studio” để studio bắt đầu chỉnh sửa.`), el("div", { class: "row" }, closeBtn())]);
+    openModal([el("h3", {}, "Chưa chọn ảnh nào"), el("p", {}, `Bấm ♡ trên những ảnh bạn thích, rồi bấm “Gửi studio” để studio bắt đầu chỉnh sửa.`), el("div", { class: "row" }, closeBtn())]);
     return;
   }
   const last = album.lastSelection;
@@ -728,7 +724,7 @@ function showWelcome() {
   const key = "mtk-note:" + album.code;
   try { if (localStorage.getItem(key)) return; } catch (e) { return; }
   const items = [
-    album.allowSelect && el("li", { html: `Bấm <b>♡</b> trên ảnh để chọn ảnh${album.maxSelect ? ` (tối đa <b>${album.maxSelect} ảnh</b>)` : ""}, rồi bấm <b>Gửi studio</b>. Danh sách tự lưu trên máy, bạn chọn dần cũng được.` }),
+    album.allowSelect && el("li", { html: `Bấm <b>♡</b> trên những ảnh bạn thích (chọn bao nhiêu cũng được), rồi bấm <b>Gửi studio</b>. Danh sách tự lưu trên máy nên bạn có thể chọn dần.` }),
     album.allowDownload && el("li", { html: "Bấm <b>Tải toàn bộ album</b> để lưu ảnh về máy. Album nhiều ảnh nên tải bằng máy tính và mạng Wi-Fi." }),
     el("li", { html: `Link ảnh hết hạn vào ngày <b>${fmtDate(album.expires_at)}</b>. Bạn nhớ tải ảnh về và sao lưu ở ít nhất 2 nơi nhé.` }),
   ].filter(Boolean);
