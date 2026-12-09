@@ -4,7 +4,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: { default: "MTK TASK", template: "%s · MTK TASK" },
-  description: "Quản lý công việc studio MTK Photography",
+  description: "Quản lý công việc studio MTK Fotography",
   applicationName: "MTK TASK",
   appleWebApp: { capable: true, title: "MTK TASK", statusBarStyle: "black-translucent" },
   robots: { index: false, follow: false },

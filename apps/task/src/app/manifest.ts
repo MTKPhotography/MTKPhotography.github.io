@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "MTK TASK",
     short_name: "MTK TASK",
-    description: "Quản lý công việc studio MTK Photography",
+    description: "Quản lý công việc studio MTK Fotography",
     start_url: "/",
     scope: "/",
     display: "standalone",

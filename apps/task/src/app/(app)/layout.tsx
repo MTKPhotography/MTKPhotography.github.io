@@ -14,7 +14,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         style={{ paddingTop: "calc(env(safe-area-inset-top) + 0.75rem)" }}
       >
         <Logo />
-        <span className="eyebrow text-sm">MTK Photography</span>
+        <span className="eyebrow text-sm">MTK Fotography</span>
       </header>
       <main className="pb-safe lg:pl-60">
         <div className="mx-auto w-full max-w-5xl px-4 pt-5 sm:px-6 lg:px-10 lg:pt-10">{children}</div>

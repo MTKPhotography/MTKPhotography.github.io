@@ -47,7 +47,7 @@ function getClient() {
 
 function systemPrompt(groups: string[], peopleNames: string[]) {
   const today = todayYmd();
-  return `Bạn là trợ lý của MTK Photography, một studio chụp ảnh (cưới, pre-wedding, kỷ yếu, sự kiện) ở Việt Nam.
+  return `Bạn là trợ lý của MTK Fotography, một studio chụp ảnh (cưới, pre-wedding, kỷ yếu, sự kiện) ở Việt Nam.
 Chủ studio dán vào đây đoạn hội thoại với khách (Zalo, Messenger, tin nhắn...) hoặc ảnh chụp màn hình hội thoại, lịch hẹn, phiếu đặt lịch.
 Nhiệm vụ: trích ra các công việc cần làm để đưa vào app quản lý công việc của studio.
 

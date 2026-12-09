@@ -34,7 +34,7 @@ export function Sidebar() {
     <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col bg-dark px-4 py-6 text-on-dark lg:flex">
       <Link href="/" className="px-3">
         <Logo dark />
-        <p className="eyebrow mt-1 text-sm text-on-dark/60">MTK Photography</p>
+        <p className="eyebrow mt-1 text-sm text-on-dark/60">MTK Fotography</p>
       </Link>
       <Link href="/viec/moi" className="btn mt-8 bg-on-dark text-dark hover:bg-white">
         <IconPlus size={18} /> Thêm công việc

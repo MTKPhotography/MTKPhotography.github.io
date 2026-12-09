@@ -22,7 +22,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
     <main className="flex min-h-dvh items-center justify-center bg-dark px-6 text-on-dark">
       <div className="w-full max-w-sm text-center">
         <div className="flex justify-center"><span className="scale-150"><Logo dark /></span></div>
-        <p className="eyebrow mt-4 text-on-dark/60">Quản lý công việc · MTK Photography</p>
+        <p className="eyebrow mt-4 text-on-dark/60">Quản lý công việc · MTK Fotography</p>
         {loi && ERRORS[loi] && (
           <p className="mt-6 rounded-md bg-white/10 px-3 py-2 text-sm">{ERRORS[loi]}</p>
         )}

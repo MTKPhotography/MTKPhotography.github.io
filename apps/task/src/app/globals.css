@@ -5,7 +5,7 @@
 @import "@fontsource/be-vietnam-pro/600.css";
 @import "@fontsource/playfair-display/400-italic.css";
 
-/* Bảng màu lấy từ website MTK Photography (packages/theme/src/styles/global.css) */
+/* Bảng màu lấy từ website MTK Fotography (packages/theme/src/styles/global.css) */
 @theme {
   --color-bg: #ece7de;
   --color-bg-alt: #e3dccf;

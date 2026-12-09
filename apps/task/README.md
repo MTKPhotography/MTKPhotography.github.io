@@ -1,6 +1,6 @@
 # MTK TASK
 
-App quản lý công việc của studio MTK Photography. Một người dùng, cài được thành app trên máy tính và điện thoại.
+App quản lý công việc của studio MTK Fotography. Một người dùng, cài được thành app trên máy tính và điện thoại.
 
 - Mỗi việc có: tên, **nhóm việc**, **hạn** (ngày, có thể kèm giờ và thời lượng), **địa chỉ**, **số điện thoại**, khách hàng, **người phụ trách**, trạng thái, mức độ, ghi chú.
 - **Đồng bộ 2 chiều với Google Calendar**: sự kiện trên lịch thành công việc; việc có hạn được đẩy lên lịch. Xoá sự kiện trên lịch thì việc chuyển sang "Đã huỷ" (không mất thông tin khách).
