@@ -8,6 +8,8 @@ export interface NavItem { label: string; href: string }
 export interface Brand {
   name: string;
   logo?: ImageMetadata | null;
+  /** Logo màu sáng, dùng trên nền tối (ảnh đầu trang chủ, chân trang) */
+  logoLight?: ImageMetadata | null;
   phone: string;
   zalo: string;
   area?: string;
@@ -51,7 +53,7 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : un
     <main id="noi-dung">
       <slot />
     </main>
-    <Footer brand={brand} />
+    <Footer brand={brand} nav={nav} cta={cta} />
     <ContactBar phone={brand.phone} zalo={brand.zalo} />
   </body>
 </html>

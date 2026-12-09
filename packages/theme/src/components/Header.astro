@@ -11,7 +11,7 @@ const zaloNum = brand.zalo.replace(/\D/g, "");
   <div class="wrap bar">
     <div class="left">
       <a href="/" class="home" aria-label={`${brand.name} – Trang chủ`}>
-        <Logo name={brand.name} logo={brand.logo} />
+        <Logo name={brand.name} logo={brand.logo} logoLight={brand.logoLight} tone={overlay ? "auto" : "dark"} />
       </a>
       <nav id="menu-chinh" class="nav" aria-label="Menu chính">
         {nav.map((item) => (
@@ -44,19 +44,23 @@ const zaloNum = brand.zalo.replace(/\D/g, "");
   .site-header.overlay { position: fixed; left: 0; right: 0; background: linear-gradient(180deg, rgb(0 0 0 / .55), transparent); border-color: transparent; color: #fff; }
   .site-header.overlay.scrolled, .site-header.overlay.menu-open { background: var(--bg); border-color: var(--line); color: var(--text); }
 
-  .bar { display: flex; align-items: center; justify-content: space-between; min-height: 72px; gap: 24px; }
-  .left { display: flex; align-items: center; gap: clamp(24px, 3vw, 40px); }
+  .bar { display: flex; align-items: center; justify-content: space-between; min-height: 92px; gap: 24px; }
+  /* Logo: trên ảnh đầu trang dùng bản chữ sáng, cuộn xuống dùng bản chữ tối */
+  .home :global(.logo-light) { display: none; }
+  .overlay:not(.scrolled):not(.menu-open) .home :global(.logo-dark) { display: none; }
+  .overlay:not(.scrolled):not(.menu-open) .home :global(.logo-light) { display: block; }
+  .left { display: flex; align-items: center; gap: clamp(28px, 3.6vw, 52px); }
   .home { text-decoration: none; display: flex; align-items: center; }
-  .nav { display: flex; gap: clamp(18px, 2.4vw, 28px); }
+  .nav { display: flex; gap: clamp(20px, 2.6vw, 34px); }
   .nav a {
-    font-size: .8rem; font-weight: 600; letter-spacing: .03em; text-transform: uppercase;
+    font-size: .9rem; font-weight: 600; letter-spacing: .03em; text-transform: uppercase;
     text-decoration: none; padding-block: 6px; border-bottom: 1px solid transparent;
   }
   .nav a:hover, .nav a[aria-current="page"] { border-color: currentColor; }
   .cta {
-    display: inline-flex; align-items: center; min-height: 44px; padding: 0 22px;
+    display: inline-flex; align-items: center; min-height: 50px; padding: 0 28px;
     border-radius: var(--pill); border: 1px solid currentColor;
-    font-size: .9rem; font-weight: 600; text-decoration: none;
+    font-size: .98rem; font-weight: 600; text-decoration: none;
     background: var(--text); color: var(--bg); border-color: var(--text);
   }
   .overlay:not(.scrolled):not(.menu-open) .cta { background: transparent; color: #fff; border-color: #fff; }
@@ -64,7 +68,7 @@ const zaloNum = brand.zalo.replace(/\D/g, "");
   .nav-cta { display: none; }
 
   @media (max-width: 767px) {
-    .bar { min-height: 60px; }
+    .bar { min-height: 68px; }
     .cta { display: none; }
     .menu-toggle {
       display: grid; place-items: center; width: 44px; height: 44px; margin-right: -10px;
@@ -86,7 +90,7 @@ const zaloNum = brand.zalo.replace(/\D/g, "");
       display: none;
     }
     .nav.open { display: flex; }
-    .nav a { padding-block: 16px; border-bottom: 1px solid var(--line); font-size: .9rem; }
+    .nav a { padding-block: 16px; border-bottom: 1px solid var(--line); font-size: .95rem; }
     .nav a[aria-current="page"] { color: var(--accent); }
     .nav .nav-cta {
       display: flex; justify-content: center; margin-top: 20px; padding: 14px; border: 0;

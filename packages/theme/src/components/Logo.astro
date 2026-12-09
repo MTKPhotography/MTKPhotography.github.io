@@ -1,15 +1,37 @@
 ---
 import { Image } from "astro:assets";
-interface Props { name: string; logo?: ImageMetadata | null; size?: "sm" | "md" }
-const { name, logo, size = "md" } = Astro.props;
+/**
+ * tone: "dark" = chữ tối (trên nền sáng), "light" = chữ sáng (trên nền tối),
+ * "auto" = in cả hai, CSS của nơi dùng tự chọn hiện bản nào (.logo-dark / .logo-light).
+ */
+interface Props {
+  name: string;
+  logo?: ImageMetadata | null;
+  logoLight?: ImageMetadata | null;
+  size?: "sm" | "md";
+  tone?: "dark" | "light" | "auto";
+}
+const { name, logo, logoLight, size = "md", tone = "dark" } = Astro.props;
+const h = size === "sm" ? 24 : 30;
+const dark = logo;
+const light = logoLight ?? logo;
 ---
-{logo ? (
-  <Image src={logo} alt={name} height={size === "sm" ? 36 : 48} class="logo-img" loading="eager" />
+{dark ? (
+  <>
+    {(tone === "dark" || tone === "auto") && (
+      <Image src={dark} alt={name} height={h} densities={[1, 2]} class:list={["logo-img logo-dark", size]} loading="eager" />
+    )}
+    {(tone === "light" || tone === "auto") && light && (
+      <Image src={light} alt={tone === "auto" ? "" : name} height={h} densities={[1, 2]} class:list={["logo-img logo-light", size]} loading="eager" />
+    )}
+  </>
 ) : (
   <span class:list={["logo-text", size]}>{name}</span>
 )}
 <style>
-  .logo-img { width: auto; height: 48px; }
+  .logo-img { display: block; width: auto; height: 30px; }
+  .logo-img.sm { height: 24px; }
+  @media (max-width: 767px) { .logo-img.md { height: 20px; } }
   .logo-text {
     font-family: var(--font-serif);
     font-style: italic;

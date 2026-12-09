@@ -5,6 +5,7 @@ import type { Brand, NavItem } from "@photo/theme/components/BaseLayout.astro";
 export const brand: Brand = {
   name: site.brandName,
   logo: img(site.logo),
+  logoLight: img(site.logoLight),
   phone: site.phone,
   zalo: site.zalo,
   area: site.area,

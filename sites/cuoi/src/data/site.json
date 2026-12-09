@@ -1,6 +1,7 @@
 {
   "brandName": "MTK Photography",
-  "logo": "",
+  "logo": "/src/assets/uploads/logo-dark.png",
+  "logoLight": "/src/assets/uploads/logo-light.png",
   "phone": "0933 281 455",
   "zalo": "0933281455",
   "area": "Phường Bình Phước, Đồng Nai và các tỉnh lân cận",

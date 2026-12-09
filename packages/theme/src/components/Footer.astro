@@ -1,19 +1,33 @@
 ---
 import Logo from "./Logo.astro";
 import { phoneIcon, zaloIcon, pinIcon } from "./icons";
-import type { Brand } from "./BaseLayout.astro";
-interface Props { brand: Brand }
-const { brand } = Astro.props;
+import type { Brand, NavItem } from "./BaseLayout.astro";
+interface Props { brand: Brand; nav?: NavItem[]; cta?: NavItem }
+const { brand, nav = [], cta } = Astro.props;
 const tel = brand.phone.replace(/[^\d+]/g, "");
 const zaloNum = brand.zalo.replace(/\D/g, "");
+const zaloUrl = `https://zalo.me/${zaloNum}`;
 const year = new Date().getFullYear();
 ---
 <footer class="site-footer">
-  <div class="wrap grid">
-    <div class="brand">
-      {brand.footerQuote && <p class="quote script">“{brand.footerQuote}”</p>}
-      <Logo name={brand.name} logo={brand.logo} size="sm" />
+  <div class="wrap">
+  <div class="top">
+    <a href="/" class="home" aria-label={`${brand.name} – Trang chủ`}>
+      <Logo name={brand.name} logo={brand.logoLight ?? brand.logo} />
+    </a>
+    <div class="actions">
+      {cta && <a class="btn-light" href={cta.href}>{cta.label}</a>}
+      <a class="btn-line" href={zaloUrl} target="_blank" rel="noopener">Nhắn Zalo</a>
     </div>
+  </div>
+
+  <div class="grid">
+    {brand.footerQuote && (
+      <div>
+        <p class="label script">lời nhắn</p>
+        <p class="quote script">“{brand.footerQuote}”</p>
+      </div>
+    )}
     {brand.area && (
       <div>
         <p class="label script">khu vực</p>
@@ -23,26 +37,58 @@ const year = new Date().getFullYear();
     <div>
       <p class="label script">liên hệ</p>
       <p class="row"><Fragment set:html={phoneIcon} /><a href={`tel:${tel}`}>{brand.phone}</a></p>
-      <p class="row"><Fragment set:html={zaloIcon} /><a href={`https://zalo.me/${zaloNum}`} target="_blank" rel="noopener">Zalo</a></p>
-      <a class="btn-light" href={`https://zalo.me/${zaloNum}`} target="_blank" rel="noopener">Nhắn cho studio</a>
+      <p class="row"><Fragment set:html={zaloIcon} /><a href={zaloUrl} target="_blank" rel="noopener">Zalo</a></p>
     </div>
   </div>
-  <div class="wrap copy">© {year} {brand.name}</div>
+
+  <div class="bottom">
+    <span>© {year} {brand.name}</span>
+    {nav.length > 0 && (
+      <nav class="links" aria-label="Liên kết cuối trang">
+        {nav.map((item) => <a href={item.href}>{item.label}</a>)}
+      </nav>
+    )}
+  </div>
+  </div>
 </footer>
 
 <style>
-  .site-footer { background: var(--dark); color: var(--on-dark); padding-top: clamp(56px, 8vw, 96px); }
-  .grid { display: grid; gap: 40px; grid-template-columns: 1fr; }
-  @media (min-width: 768px) { .grid { grid-template-columns: 1.4fr 1fr 1fr; } }
-  .quote { font-size: clamp(1.8rem, 3.4vw, 2.6rem); line-height: 1.2; margin-bottom: 28px; max-width: 11em; }
-  .label { font-size: 1.15rem; opacity: .7; margin-bottom: 12px; }
+  .site-footer { background: var(--dark); color: var(--on-dark); padding-top: clamp(48px, 7vw, 80px); }
+
+  .top {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px;
+    padding-bottom: clamp(32px, 4vw, 44px); border-bottom: 1px solid rgb(255 255 255 / .12);
+  }
+  .home { display: flex; text-decoration: none; color: inherit; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; }
+  .btn-light, .btn-line {
+    display: inline-flex; align-items: center; min-height: 48px; padding: 0 26px;
+    border-radius: var(--pill); font-size: .92rem; font-weight: 600; text-decoration: none;
+    border: 1px solid var(--on-dark);
+  }
+  .btn-light { background: var(--on-dark); color: var(--dark); }
+  .btn-line { color: var(--on-dark); }
+  .btn-line:hover { background: rgb(255 255 255 / .08); }
+
+  .grid { display: grid; gap: 36px; grid-template-columns: 1fr; padding-block: clamp(36px, 5vw, 56px); }
+  @media (min-width: 768px) { .grid { grid-template-columns: repeat(3, 1fr); gap: clamp(32px, 5vw, 72px); } }
+  .label { font-size: 1.15rem; opacity: .7; margin: 0 0 14px; }
+  .quote { font-size: clamp(1.35rem, 2vw, 1.6rem); line-height: 1.3; margin: 0; max-width: 14em; }
   .row { display: flex; align-items: flex-start; gap: 12px; margin: 0 0 12px; }
   .row :global(svg) { width: 17px; height: 17px; flex: none; margin-top: 4px; opacity: .8; }
   .row a { font-weight: 400; text-underline-offset: 4px; }
-  .btn-light {
-    display: inline-flex; align-items: center; min-height: 46px; padding: 0 24px; margin-top: 12px;
-    border-radius: var(--pill); background: var(--on-dark); color: var(--dark);
-    font-size: .9rem; font-weight: 600; text-decoration: none;
+
+  .bottom {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px;
+    padding-block: 24px 28px; border-top: 1px solid rgb(255 255 255 / .12);
+    font-size: .8rem;
   }
-  .copy { padding-block: 28px; margin-top: 56px; border-top: 1px solid rgb(255 255 255 / .12); font-size: .78rem; opacity: .6; }
+  .bottom > span { opacity: .6; }
+  .links { display: flex; flex-wrap: wrap; gap: 8px 24px; }
+  .links a { opacity: .75; text-decoration: none; letter-spacing: .03em; text-transform: uppercase; font-weight: 600; font-size: .74rem; }
+  .links a:hover { opacity: 1; }
+
+  @media (max-width: 767px) {
+    .bottom { flex-direction: column-reverse; align-items: flex-start; }
+  }
 </style>
