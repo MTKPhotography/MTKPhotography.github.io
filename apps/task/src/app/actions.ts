@@ -1,0 +1,262 @@
+"use server";
+
+import { eq } from "drizzle-orm";
+import { cookies } from "next/headers";
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { z } from "zod";
+import { getDb } from "@/db";
+import { people, taskGroups, tasks, TASK_STATUSES, type NewTask } from "@/db/schema";
+import { endSession, requireUser } from "@/lib/auth";
+import { isValidHm, isValidYmd } from "@/lib/dates";
+import { deleteSetting, getCalendarSettings, getSetting, setSetting } from "@/lib/settings";
+import { pushTask, removeTaskEvent, syncCalendar } from "@/lib/sync";
+import { GoogleNotConnectedError, listCalendars } from "@/lib/google";
+
+// ---------------- tiện ích ----------------
+
+/** Thông báo ngắn hiển thị sau khi chuyển trang (đọc bởi <Flash />). */
+async function flash(message: string) {
+  const store = await cookies();
+  store.set("mtk_flash", encodeURIComponent(message), { path: "/", maxAge: 30 });
+}
+
+const optText = z
+  .string()
+  .optional()
+  .transform((v) => (v && v.trim() ? v.trim() : null));
+
+const optInt = z
+  .string()
+  .optional()
+  .transform((v) => (v && /^\d+$/.test(v) ? Number(v) : null));
+
+const TaskForm = z.object({
+  title: z.string().trim().min(1, "Cần nhập tên công việc"),
+  description: optText,
+  groupId: optInt,
+  assigneeId: optInt,
+  dueDate: optText.refine((v) => v === null || isValidYmd(v), "Ngày không hợp lệ"),
+  dueTime: optText.refine((v) => v === null || isValidHm(v), "Giờ không hợp lệ"),
+  durationMinutes: optInt,
+  customerName: optText,
+  phone: optText,
+  address: optText,
+  status: z.enum(TASK_STATUSES).default("todo"),
+  priority: z.enum(["normal", "high"]).default("normal"),
+});
+
+function formObject(fd: FormData) {
+  const obj: Record<string, string> = {};
+  for (const [k, v] of fd.entries()) if (typeof v === "string") obj[k] = v;
+  return obj;
+}
+
+function revalidateAll() {
+  revalidatePath("/", "layout");
+}
+
+// ---------------- Công việc ----------------
+
+export type SaveState = { error?: string } | undefined;
+
+export async function saveTask(_prev: SaveState, fd: FormData): Promise<SaveState> {
+  await requireUser();
+  const parsed = TaskForm.safeParse(formObject(fd));
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Dữ liệu chưa hợp lệ" };
+  const data = parsed.data;
+  const values: Partial<NewTask> = {
+    ...data,
+    dueTime: data.dueDate ? data.dueTime : null,
+    updatedAt: new Date(),
+  };
+
+  const db = await getDb();
+  const id = String(fd.get("id") ?? "");
+  let taskId: string;
+  if (id) {
+    const [row] = await db.update(tasks).set(values).where(eq(tasks.id, id)).returning({ id: tasks.id });
+    if (!row) return { error: "Không tìm thấy công việc này" };
+    taskId = row.id;
+  } else {
+    const source = fd.get("source") === "ai" ? "ai" : "manual";
+    const [row] = await db
+      .insert(tasks)
+      .values({ ...(values as NewTask), source })
+      .returning({ id: tasks.id });
+    taskId = row.id;
+  }
+
+  const warning = await pushTask(taskId);
+  await flash(warning ?? (id ? "Đã lưu thay đổi" : "Đã thêm công việc"));
+  revalidateAll();
+  const next = String(fd.get("next") || "");
+  redirect(next.startsWith("/") ? next : "/viec");
+}
+
+/** Lưu một bản nháp do AI tạo ra (từ trang Nhập nhanh). */
+export async function createFromDraft(draft: Record<string, string>): Promise<{ id?: string; error?: string; warning?: string }> {
+  await requireUser();
+  const parsed = TaskForm.safeParse(draft);
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Dữ liệu chưa hợp lệ" };
+  const data = parsed.data;
+  const db = await getDb();
+  const [row] = await db
+    .insert(tasks)
+    .values({ ...data, dueTime: data.dueDate ? data.dueTime : null, source: "ai" })
+    .returning({ id: tasks.id });
+  const warning = await pushTask(row.id);
+  revalidateAll();
+  return { id: row.id, warning: warning ?? undefined };
+}
+
+export async function setTaskStatus(id: string, status: (typeof TASK_STATUSES)[number]) {
+  await requireUser();
+  if (!TASK_STATUSES.includes(status)) return;
+  const db = await getDb();
+  await db.update(tasks).set({ status, updatedAt: new Date() }).where(eq(tasks.id, id));
+  await pushTask(id);
+  revalidateAll();
+}
+
+export async function deleteTask(id: string) {
+  await requireUser();
+  const db = await getDb();
+  const [row] = await db.delete(tasks).where(eq(tasks.id, id)).returning({ gcalEventId: tasks.gcalEventId });
+  if (row) await removeTaskEvent(row.gcalEventId);
+  await flash("Đã xoá công việc");
+  revalidateAll();
+  redirect("/viec");
+}
+
+// ---------------- Nhóm việc ----------------
+
+export async function addGroup(fd: FormData) {
+  await requireUser();
+  const name = String(fd.get("name") ?? "").trim();
+  const color = String(fd.get("color") ?? "#7d6443");
+  if (!name) return;
+  const db = await getDb();
+  const all = await db.select({ id: taskGroups.id }).from(taskGroups);
+  await db.insert(taskGroups).values({ name, color, sortOrder: all.length });
+  revalidateAll();
+}
+
+export async function updateGroup(fd: FormData) {
+  await requireUser();
+  const id = Number(fd.get("id"));
+  const name = String(fd.get("name") ?? "").trim();
+  const color = String(fd.get("color") ?? "#7d6443");
+  if (!id || !name) return;
+  const db = await getDb();
+  await db.update(taskGroups).set({ name, color }).where(eq(taskGroups.id, id));
+  revalidateAll();
+}
+
+export async function deleteGroup(fd: FormData) {
+  await requireUser();
+  const id = Number(fd.get("id"));
+  const db = await getDb();
+  await db.delete(taskGroups).where(eq(taskGroups.id, id));
+  revalidateAll();
+}
+
+// ---------------- Người phụ trách ----------------
+
+export async function addPerson(fd: FormData) {
+  await requireUser();
+  const name = String(fd.get("name") ?? "").trim();
+  if (!name) return;
+  const db = await getDb();
+  await db.insert(people).values({
+    name,
+    role: String(fd.get("role") ?? "").trim() || null,
+    phone: String(fd.get("phone") ?? "").trim() || null,
+  });
+  revalidateAll();
+}
+
+export async function updatePerson(fd: FormData) {
+  await requireUser();
+  const id = Number(fd.get("id"));
+  const name = String(fd.get("name") ?? "").trim();
+  if (!id || !name) return;
+  const db = await getDb();
+  await db
+    .update(people)
+    .set({
+      name,
+      role: String(fd.get("role") ?? "").trim() || null,
+      phone: String(fd.get("phone") ?? "").trim() || null,
+      active: fd.get("active") === "on",
+    })
+    .where(eq(people.id, id));
+  revalidateAll();
+}
+
+export async function deletePerson(fd: FormData) {
+  await requireUser();
+  const id = Number(fd.get("id"));
+  const db = await getDb();
+  await db.delete(people).where(eq(people.id, id));
+  revalidateAll();
+}
+
+// ---------------- Google Calendar ----------------
+
+export async function chooseCalendar(fd: FormData) {
+  await requireUser();
+  const calendarId = String(fd.get("calendarId") ?? "primary");
+  const current = await getCalendarSettings();
+  let calendarName: string | undefined;
+  try {
+    calendarName = (await listCalendars()).find((c) => c.id === calendarId)?.summary;
+  } catch {
+    /* không sao, chỉ để hiển thị tên */
+  }
+  if (calendarId !== current.calendarId) {
+    // Đổi lịch: bỏ liên kết cũ, lần đồng bộ tới sẽ tạo lại trên lịch mới.
+    const db = await getDb();
+    await db.update(tasks).set({ gcalEventId: null, gcalSyncedAt: null });
+    await setSetting("sync", {});
+  }
+  await setSetting("calendar", { calendarId, calendarName, enabled: fd.get("enabled") === "on" });
+  await flash("Đã lưu cài đặt lịch");
+  revalidateAll();
+}
+
+export async function syncNow(): Promise<{ message: string; ok: boolean }> {
+  await requireUser();
+  try {
+    const r = await syncCalendar();
+    revalidateAll();
+    return {
+      ok: true,
+      message: `Đồng bộ xong: thêm ${r.created}, cập nhật ${r.updated}, huỷ ${r.cancelled}, đẩy lên ${r.pushed}.`,
+    };
+  } catch (err) {
+    if (err instanceof GoogleNotConnectedError) {
+      return { ok: false, message: "Chưa kết nối Google Calendar. Vào Cài đặt để kết nối." };
+    }
+    return { ok: false, message: err instanceof Error ? err.message : "Đồng bộ lỗi" };
+  }
+}
+
+export async function disconnectGoogle() {
+  await requireUser();
+  const tokens = await getSetting("google");
+  if (tokens?.refreshToken) {
+    // Thu hồi quyền phía Google (không bắt buộc thành công).
+    await fetch(`https://oauth2.googleapis.com/revoke?token=${encodeURIComponent(tokens.refreshToken)}`, {
+      method: "POST",
+    }).catch(() => {});
+  }
+  await deleteSetting("google");
+  await flash("Đã ngắt kết nối Google Calendar");
+  revalidateAll();
+}
+
+export async function logout() {
+  await endSession();
+  redirect("/login");
+}

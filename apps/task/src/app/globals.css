@@ -1,0 +1,147 @@
+@import "tailwindcss";
+@import "@fontsource-variable/archivo/wdth.css";
+@import "@fontsource/be-vietnam-pro/400.css";
+@import "@fontsource/be-vietnam-pro/500.css";
+@import "@fontsource/be-vietnam-pro/600.css";
+@import "@fontsource/playfair-display/400-italic.css";
+
+/* Bảng màu lấy từ website MTK Photography (packages/theme/src/styles/global.css) */
+@theme {
+  --color-bg: #ece7de;
+  --color-bg-alt: #e3dccf;
+  --color-surface: #f6f3ee;
+  --color-ink: #161412;
+  --color-muted: #625b52;
+  --color-line: #cfc6b8;
+  --color-accent: #7d6443;
+  --color-dark: #141312;
+  --color-on-dark: #f1ece4;
+  --color-zalo: #0068ff;
+  --color-danger: #a33a2c;
+  --color-ok: #3f6b5a;
+
+  --font-display: "Archivo Variable", "Be Vietnam Pro", system-ui, sans-serif;
+  --font-serif: "Playfair Display", Georgia, serif;
+  --font-sans: "Be Vietnam Pro", system-ui, sans-serif;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+body {
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+@layer components {
+  .h-display {
+    font-family: var(--font-display);
+    font-stretch: 118%;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: -0.005em;
+    line-height: 1.05;
+  }
+  .eyebrow {
+    font-family: var(--font-serif);
+    font-style: italic;
+    color: var(--color-muted);
+  }
+  .card {
+    background: var(--color-surface);
+    border: 1px solid var(--color-line);
+    border-radius: 6px;
+  }
+  .field {
+    width: 100%;
+    min-height: 44px;
+    padding: 0.55rem 0.75rem;
+    background: #fffdf9;
+    border: 1px solid var(--color-line);
+    border-radius: 6px;
+    font: inherit;
+    color: inherit;
+  }
+  .field:focus {
+    outline: 2px solid var(--color-accent);
+    outline-offset: -1px;
+    border-color: var(--color-accent);
+  }
+  .label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--color-muted);
+    margin-bottom: 0.3rem;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45em;
+    min-height: 44px;
+    padding: 0.55rem 1.1rem;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    border: 1px solid transparent;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.15s, border-color 0.15s, opacity 0.15s;
+  }
+  .btn:disabled {
+    opacity: 0.55;
+    cursor: default;
+  }
+  .btn-primary {
+    background: var(--color-dark);
+    color: var(--color-on-dark);
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: #2b2825;
+  }
+  .btn-ghost {
+    background: transparent;
+    border-color: var(--color-line);
+    color: var(--color-ink);
+  }
+  .btn-ghost:hover:not(:disabled) {
+    background: var(--color-bg-alt);
+  }
+  .btn-danger {
+    background: transparent;
+    border-color: color-mix(in srgb, var(--color-danger) 40%, transparent);
+    color: var(--color-danger);
+  }
+  .btn-sm {
+    min-height: 34px;
+    padding: 0.3rem 0.8rem;
+    font-size: 0.82rem;
+  }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35em;
+    padding: 0.1rem 0.55rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.6;
+    white-space: nowrap;
+  }
+}
+
+/* Chừa chỗ cho thanh điều hướng dưới trên điện thoại và tai thỏ iPhone */
+.pb-safe {
+  padding-bottom: calc(env(safe-area-inset-bottom) + 5rem);
+}
+@media (min-width: 1024px) {
+  .pb-safe {
+    padding-bottom: 3rem;
+  }
+}

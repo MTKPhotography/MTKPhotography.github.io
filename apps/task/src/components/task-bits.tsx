@@ -1,0 +1,120 @@
+import Link from "next/link";
+import type { Person, Task, TaskGroup, TaskStatus } from "@/db/schema";
+import { friendlyDate, todayYmd } from "@/lib/dates";
+import { formatPhone, mapsUrl, phoneDigits, zaloUrl } from "@/lib/text";
+import { IconClock, IconPhone, IconPin, IconUser } from "./icons";
+import { StatusSelect } from "./status-select";
+
+export const STATUS_LABEL: Record<TaskStatus, string> = {
+  todo: "Chờ làm",
+  doing: "Đang làm",
+  done: "Xong",
+  cancelled: "Đã huỷ",
+};
+
+export const STATUS_STYLE: Record<TaskStatus, string> = {
+  todo: "bg-bg-alt text-ink",
+  doing: "bg-[#f3e3c4] text-[#6d4a12]",
+  done: "bg-[#dbe7df] text-ok",
+  cancelled: "bg-[#ecd9d5] text-danger",
+};
+
+export const SOURCE_LABEL = { manual: "Tự nhập", calendar: "Google Calendar", ai: "AI" } as const;
+
+export function GroupChip({ group }: { group?: TaskGroup | null }) {
+  if (!group) return null;
+  return (
+    <span
+      className="chip"
+      style={{ background: `color-mix(in srgb, ${group.color} 16%, transparent)`, color: group.color }}
+    >
+      <span className="h-1.5 w-1.5 rounded-full" style={{ background: group.color }} />
+      {group.name}
+    </span>
+  );
+}
+
+export function TaskCard({
+  task,
+  groups,
+  people,
+  showDate = true,
+}: {
+  task: Task;
+  groups: TaskGroup[];
+  people: Person[];
+  showDate?: boolean;
+}) {
+  const group = groups.find((g) => g.id === task.groupId);
+  const person = people.find((p) => p.id === task.assigneeId);
+  const today = todayYmd();
+  const overdue = task.dueDate && task.dueDate < today && (task.status === "todo" || task.status === "doing");
+  const finished = task.status === "done" || task.status === "cancelled";
+
+  return (
+    <article
+      className={`card relative flex gap-3 p-3.5 sm:p-4 ${finished ? "opacity-60" : ""}`}
+      style={group ? { borderLeft: `4px solid ${group.color}` } : undefined}
+    >
+      <div className="min-w-0 flex-1">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <GroupChip group={group} />
+          {task.priority === "high" && <span className="chip bg-danger text-white">Gấp</span>}
+          {(showDate || task.dueTime) && (task.dueDate || task.dueTime) && (
+            <span className={`chip gap-1 px-1 font-medium ${overdue ? "text-danger" : "text-muted"}`}>
+              <IconClock size={13} />
+              {showDate && task.dueDate ? friendlyDate(task.dueDate, today) : ""}
+              {task.dueTime ? `${showDate && task.dueDate ? " · " : ""}${task.dueTime}` : ""}
+              {overdue ? " · quá hạn" : ""}
+            </span>
+          )}
+        </div>
+        <Link href={`/viec/${task.id}`} className="mt-1 block after:absolute after:inset-0">
+          <h3 className={`text-[0.98rem] leading-snug font-semibold ${task.status === "done" ? "line-through" : ""}`}>
+            {task.title}
+          </h3>
+        </Link>
+        <div className="mt-1.5 flex flex-col gap-1 text-[0.84rem] text-muted">
+          {(task.customerName || person) && (
+            <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              {task.customerName && <span>Khách: {task.customerName}</span>}
+              {person && (
+                <span className="inline-flex items-center gap-1">
+                  <IconUser size={14} /> {person.name}
+                </span>
+              )}
+            </span>
+          )}
+          {task.address && (
+            <a
+              href={mapsUrl(task.address)}
+              target="_blank"
+              rel="noreferrer"
+              className="relative z-10 inline-flex items-start gap-1 hover:text-ink"
+            >
+              <IconPin size={14} className="mt-0.5 shrink-0" />
+              <span className="line-clamp-2">{task.address}</span>
+            </a>
+          )}
+        </div>
+        {task.phone && (
+          <div className="relative z-10 mt-2.5 flex flex-wrap gap-2">
+            <a href={`tel:${phoneDigits(task.phone)}`} className="btn btn-ghost btn-sm">
+              <IconPhone size={15} /> {formatPhone(task.phone)}
+            </a>
+            <a href={zaloUrl(task.phone)} target="_blank" rel="noreferrer" className="btn btn-sm border-zalo/30 text-zalo">
+              Zalo
+            </a>
+          </div>
+        )}
+      </div>
+      <div className="relative z-10 shrink-0">
+        <StatusSelect id={task.id} status={task.status} />
+      </div>
+    </article>
+  );
+}
+
+export function EmptyState({ children }: { children: React.ReactNode }) {
+  return <p className="card border-dashed bg-transparent px-4 py-6 text-center text-sm text-muted">{children}</p>;
+}

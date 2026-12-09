@@ -1,0 +1,56 @@
+import "server-only";
+import path from "node:path";
+import { drizzle as drizzlePostgres } from "drizzle-orm/postgres-js";
+import postgres from "postgres";
+import * as schema from "./schema";
+import { DEFAULT_GROUPS } from "./defaults";
+
+export type Db = ReturnType<typeof drizzlePostgres<typeof schema>>;
+
+const MIGRATIONS = path.join(process.cwd(), "drizzle");
+
+const globalForDb = globalThis as unknown as { mtkDb?: Promise<Db> };
+
+/**
+ * Có DATABASE_URL -> Postgres (Supabase). Không có -> PGlite lưu trong thư mục .data,
+ * tiện để chạy thử trên máy mà không cần cài gì thêm.
+ */
+async function connect(): Promise<Db> {
+  const url = process.env.DATABASE_URL;
+  if (url) {
+    // prepare: false vì Supabase dùng pooler ở chế độ transaction.
+    const client = postgres(url, { prepare: false, max: 5 });
+    return drizzlePostgres(client, { schema });
+  }
+
+  const { PGlite } = await import("@electric-sql/pglite");
+  const { drizzle } = await import("drizzle-orm/pglite");
+  const { migrate } = await import("drizzle-orm/pglite/migrator");
+  const { mkdirSync } = await import("node:fs");
+  const dir = path.join(process.cwd(), ".data");
+  mkdirSync(dir, { recursive: true });
+  const client = new PGlite(path.join(dir, "pglite"));
+  const db = drizzle(client, { schema });
+  await migrate(db, { migrationsFolder: MIGRATIONS });
+  await seedDefaults(db as unknown as Db);
+  return db as unknown as Db;
+}
+
+export function getDb(): Promise<Db> {
+  if (!globalForDb.mtkDb) {
+    globalForDb.mtkDb = connect().catch((err) => {
+      globalForDb.mtkDb = undefined;
+      throw err;
+    });
+  }
+  return globalForDb.mtkDb;
+}
+
+export async function seedDefaults(db: Db) {
+  const existing = await db.select({ id: schema.taskGroups.id }).from(schema.taskGroups).limit(1);
+  if (existing.length === 0) {
+    await db
+      .insert(schema.taskGroups)
+      .values(DEFAULT_GROUPS.map((g, i) => ({ ...g, sortOrder: i })));
+  }
+}

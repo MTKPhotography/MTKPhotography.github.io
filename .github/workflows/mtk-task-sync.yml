@@ -1,0 +1,25 @@
+name: MTK TASK - đồng bộ Google Calendar
+
+# Gọi MTK TASK mỗi 15 phút để lấy lịch mới từ Google Calendar, kể cả khi bạn không mở app.
+# Cần 2 secret trong GitHub (Settings -> Secrets and variables -> Actions):
+#   MTK_TASK_URL     ví dụ https://task.mtkphotography.io.vn
+#   MTK_CRON_SECRET  giống biến CRON_SECRET trên Vercel
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Gọi /api/cron/sync
+        env:
+          URL: ${{ secrets.MTK_TASK_URL }}
+          SECRET: ${{ secrets.MTK_CRON_SECRET }}
+        run: |
+          if [ -z "$URL" ] || [ -z "$SECRET" ]; then
+            echo "Chưa cấu hình MTK_TASK_URL / MTK_CRON_SECRET, bỏ qua."
+            exit 0
+          fi
+          curl -fsS -X POST -H "Authorization: Bearer $SECRET" "$URL/api/cron/sync"
