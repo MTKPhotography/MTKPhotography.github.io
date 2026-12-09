@@ -1,5 +1,14 @@
 import { randomInt } from "node:crypto";
-import type { Album } from "@/db/schema";
+import type { Album, AlbumCategory } from "@/db/schema";
+
+export const CATEGORY_LABEL: Record<AlbumCategory, string> = {
+  cuoi: "Cưới / ăn hỏi",
+  prewedding: "Pre-wedding",
+  "gia-dinh": "Gia đình",
+  "chan-dung": "Chân dung / cá nhân",
+  "su-kien": "Sự kiện",
+  khac: "Khác",
+};
 
 // Bỏ 0/O, 1/I/L để khách gõ không nhầm.
 const ALPHABET = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";

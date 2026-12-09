@@ -77,6 +77,9 @@ export const settings = pgTable("settings", {
   value: jsonb("value").notNull(),
 });
 
+export const ALBUM_CATEGORIES = ["cuoi", "prewedding", "gia-dinh", "chan-dung", "su-kien", "khac"] as const;
+export type AlbumCategory = (typeof ALBUM_CATEGORIES)[number];
+
 /**
  * Album giao ảnh cho khách: ảnh nằm trong một thư mục Google Drive chia sẻ công khai.
  * Khách mở mtkphotography.io.vn/xem-anh/?k=<code> để xem, tải và chọn ảnh.
@@ -86,8 +89,12 @@ export const albums = pgTable("albums", {
   /** Mã gửi khách, vd: MTK-7KQ4XP */
   code: text("code").notNull().unique(),
   title: text("title").notNull(),
-  /** Dòng phụ dưới tên album, vd: ngày chụp/địa điểm */
+  /** Lời nhắn ngắn hiện dưới tên album (không bắt buộc) */
   subtitle: text("subtitle"),
+  /** Loại album: quyết định dòng chữ nghiêng và lời cảm ơn cuối trang */
+  category: text("category").$type<AlbumCategory>().notNull().default("cuoi"),
+  /** Ngày chụp YYYY-MM-DD; trống thì lấy theo ảnh chụp sớm nhất */
+  shootDate: date("shoot_date", { mode: "string" }),
   driveFolderId: text("drive_folder_id").notNull(),
   customerName: text("customer_name"),
   phone: text("phone"),

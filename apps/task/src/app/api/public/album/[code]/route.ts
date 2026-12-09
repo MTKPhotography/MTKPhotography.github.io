@@ -41,7 +41,9 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ code
   return reply({
     code: album.code,
     title: album.title,
-    subtitle: album.subtitle,
+    note: album.subtitle,
+    category: album.category,
+    shootDate: album.shootDate,
     folderId: album.driveFolderId,
     apiKey,
     keepDays: album.keepDays,

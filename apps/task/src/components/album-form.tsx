@@ -2,7 +2,8 @@
 
 import { useActionState, useTransition } from "react";
 import { deleteAlbum, saveAlbum } from "@/app/actions";
-import type { Album } from "@/db/schema";
+import { ALBUM_CATEGORIES, type Album } from "@/db/schema";
+import { CATEGORY_LABEL } from "@/lib/album";
 import { IconTrash } from "./icons";
 
 export function AlbumForm({ album }: { album?: Album | null }) {
@@ -20,12 +21,29 @@ export function AlbumForm({ album }: { album?: Album | null }) {
 
       <div>
         <label className="label" htmlFor="title">Tên album *</label>
-        <input id="title" name="title" required defaultValue={val("title", album?.title)} placeholder="VD: Lễ ăn hỏi Lan & Minh" className="field text-base font-medium" autoFocus={!album} />
+        <input id="title" name="title" required defaultValue={val("title", album?.title)} placeholder="VD: Thắm & Phước" className="field text-base font-medium" autoFocus={!album} />
+      </div>
+
+      <div className="grid gap-5 sm:grid-cols-2">
+        <div>
+          <label className="label" htmlFor="category">Loại album</label>
+          <select id="category" name="category" defaultValue={val("category", album?.category ?? "cuoi")} className="field">
+            {ALBUM_CATEGORIES.map((c) => (
+              <option key={c} value={c}>{CATEGORY_LABEL[c]}</option>
+            ))}
+          </select>
+          <p className="mt-1.5 text-xs text-muted">Quyết định dòng chữ nghiêng đầu album và lời cảm ơn cuối trang.</p>
+        </div>
+        <div>
+          <label className="label" htmlFor="shootDate">Ngày chụp</label>
+          <input id="shootDate" name="shootDate" type="date" defaultValue={val("shootDate", album?.shootDate)} className="field" />
+          <p className="mt-1.5 text-xs text-muted">Để trống thì lấy theo ngày trong ảnh.</p>
+        </div>
       </div>
 
       <div>
-        <label className="label" htmlFor="subtitle">Dòng phụ (không bắt buộc)</label>
-        <input id="subtitle" name="subtitle" defaultValue={val("subtitle", album?.subtitle)} placeholder="VD: 12.12.2026 · Biên Hoà" className="field" />
+        <label className="label" htmlFor="subtitle">Lời nhắn cho khách (không bắt buộc)</label>
+        <input id="subtitle" name="subtitle" defaultValue={val("subtitle", album?.subtitle)} placeholder="VD: Chúc hai bạn trăm năm hạnh phúc!" className="field" />
       </div>
 
       <div>

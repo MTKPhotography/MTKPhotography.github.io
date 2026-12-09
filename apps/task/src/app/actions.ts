@@ -6,7 +6,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { getDb } from "@/db";
-import { albums, people, taskGroups, tasks, TASK_STATUSES, type NewTask } from "@/db/schema";
+import { ALBUM_CATEGORIES, albums, people, taskGroups, tasks, TASK_STATUSES, type NewTask } from "@/db/schema";
 import { newAlbumCode, parseDriveFolderId } from "@/lib/album";
 import { checkDriveFolder } from "@/lib/drive";
 import { endSession, requireUser } from "@/lib/auth";
@@ -281,6 +281,8 @@ export async function logout() {
 const AlbumForm = z.object({
   title: z.string().trim().min(1, "Cần nhập tên album").max(160),
   subtitle: optText,
+  category: z.enum(ALBUM_CATEGORIES).default("cuoi"),
+  shootDate: optText.refine((v) => v === null || isValidYmd(v), "Ngày chụp không hợp lệ"),
   drive: z.string().trim().min(1, "Cần dán link thư mục Google Drive"),
   customerName: optText,
   phone: optText,

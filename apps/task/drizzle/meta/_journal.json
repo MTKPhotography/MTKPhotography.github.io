@@ -15,6 +15,13 @@
       "when": 1796812975639,
       "tag": "0001_albums",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796814788027,
+      "tag": "0002_album_category",
+      "breakpoints": true
     }
   ]
 }
