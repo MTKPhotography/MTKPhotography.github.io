@@ -1,4 +1,4 @@
-# MTK TASK
+# MTK CRM
 
 App quản lý công việc của studio MTK Fotography. Một người dùng, cài được thành app trên máy tính và điện thoại.
 
@@ -26,7 +26,7 @@ Mở http://localhost:3000 → bấm "Vào thử". Dữ liệu lưu trong thư m
 3. Đây là `DATABASE_URL`. Bảng sẽ được tạo tự động khi deploy.
 
 ### 2. Đăng nhập Google + quyền Calendar: Google Cloud
-1. console.cloud.google.com → tạo project "MTK TASK".
+1. console.cloud.google.com → tạo project "MTK CRM".
 2. **APIs & Services → Library** → bật **Google Calendar API**.
 3. **OAuth consent screen**: loại *External*, điền tên app, email; thêm email của bạn vào **Test users**. (Chỉ mình bạn dùng nên để chế độ Testing là được. Lưu ý: ở chế độ Testing Google bắt đăng nhập lại mỗi 7 ngày; muốn hết hạn chế này thì bấm *Publish app*.)
 4. **Credentials → Create credentials → OAuth client ID** → *Web application*.
@@ -41,12 +41,12 @@ console.anthropic.com → **API Keys** → tạo key. Đây là `ANTHROPIC_API_K
 2. **Root Directory**: `apps/task`. Framework: Next.js (tự nhận).
 3. **Environment Variables** (xem `.env.example`):
    `AUTH_SECRET`, `ALLOWED_EMAILS` (email Google của bạn), `APP_URL`, `DATABASE_URL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `ANTHROPIC_API_KEY`, `CRON_SECRET`.
-4. Deploy. Sau đó gắn tên miền phụ, ví dụ `task.mtkphotography.io.vn` (Settings → Domains), và cập nhật `APP_URL` + redirect URI bên Google cho khớp.
+4. Deploy. Sau đó gắn tên miền phụ, ví dụ `crm.mtkphotography.io.vn` (Settings → Domains), và cập nhật `APP_URL` + redirect URI bên Google cho khớp.
 
 ### 5. Đồng bộ lịch tự động mỗi 15 phút
 Trong GitHub repo: **Settings → Secrets and variables → Actions** → thêm
-`MTK_TASK_URL` (địa chỉ app) và `MTK_CRON_SECRET` (giống `CRON_SECRET`).
-Workflow `.github/workflows/mtk-task-sync.yml` sẽ tự gọi. Ngoài ra app tự đồng bộ mỗi khi bạn mở app.
+`MTK_CRM_URL` (địa chỉ app) và `MTK_CRON_SECRET` (giống `CRON_SECRET`).
+Workflow `.github/workflows/mtk-crm-sync.yml` sẽ tự gọi. Ngoài ra app tự đồng bộ mỗi khi bạn mở app.
 
 ### 6. Cài thành app
 - Máy tính: mở app bằng Chrome/Edge → biểu tượng "Cài đặt" trên thanh địa chỉ.

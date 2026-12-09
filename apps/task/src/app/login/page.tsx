@@ -8,7 +8,7 @@ import { devLoginEnabled } from "@/lib/session";
 export const metadata: Metadata = { title: "Đăng nhập" };
 
 const ERRORS: Record<string, string> = {
-  "khong-duoc-phep": "Email này không có quyền vào MTK TASK.",
+  "khong-duoc-phep": "Email này không có quyền vào MTK CRM.",
   huy: "Bạn đã huỷ đăng nhập.",
   phien: "Phiên đăng nhập hết hạn, thử lại nhé.",
   google: "Google báo lỗi khi đăng nhập, thử lại nhé.",

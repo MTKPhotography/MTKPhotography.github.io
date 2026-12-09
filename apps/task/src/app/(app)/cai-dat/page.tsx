@@ -179,7 +179,7 @@ export default async function SettingsPage() {
           </form>
         </div>
         <p className="mt-3 text-xs text-muted">
-          Cài app lên máy: mở trang này bằng Chrome/Edge, bấm biểu tượng cài đặt trên thanh địa chỉ (hoặc menu ⋮ → “Cài đặt MTK TASK”).
+          Cài app lên máy: mở trang này bằng Chrome/Edge, bấm biểu tượng cài đặt trên thanh địa chỉ (hoặc menu ⋮ → “Cài đặt MTK CRM”).
           Trên iPhone: Safari → Chia sẻ → “Thêm vào MH chính”.
         </p>
       </section>

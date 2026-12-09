@@ -22,7 +22,7 @@ export function Logo({ dark = false }: { dark?: boolean }) {
     <span className="flex items-baseline gap-2">
       <span className={`h-display text-xl ${dark ? "text-on-dark" : ""}`}>MTK</span>
       <span className={`h-display text-[0.7rem] tracking-[0.2em] ${dark ? "text-on-dark/70" : "text-muted"}`}>
-        TASK
+        CRM
       </span>
     </span>
   );

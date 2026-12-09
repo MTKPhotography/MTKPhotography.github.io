@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "MTK TASK",
-    short_name: "MTK TASK",
+    name: "MTK CRM",
+    short_name: "MTK CRM",
     description: "Quản lý công việc studio MTK Fotography",
     start_url: "/",
     scope: "/",

@@ -50,7 +50,7 @@ async function eventBodyFor(task: Task): Promise<GCalEventInput> {
   if (person) lines.push(`Phụ trách: ${person.name}`);
   if (group) lines.push(`Nhóm: ${group.name}`);
   if (task.description) lines.push("", task.description);
-  lines.push("", "— MTK TASK");
+  lines.push("", "— MTK CRM");
 
   const date = task.dueDate!;
   let start: GCalEventInput["start"];

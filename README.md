@@ -12,7 +12,7 @@ sites/cuoi/         Website cưới
   src/assets/uploads/     Ảnh (tự động nén khi dựng web)
   public/admin/           Trang quản trị (/admin)
 (sau này) sites/studio/   Website studio chân dung, dùng lại packages/theme
-apps/task/           MTK TASK: app quản lý công việc studio (xem apps/task/README.md)
+apps/task/           MTK CRM: app quản lý công việc studio (xem apps/task/README.md)
 ```
 
 - Đổi màu, font cho cả website: `packages/theme/src/styles/global.css` (phần `:root`).

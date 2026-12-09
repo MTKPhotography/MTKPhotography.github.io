@@ -3,10 +3,10 @@ import { Flash, RegisterSW } from "@/components/client-helpers";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: { default: "MTK TASK", template: "%s · MTK TASK" },
+  title: { default: "MTK CRM", template: "%s · MTK CRM" },
   description: "Quản lý công việc studio MTK Fotography",
-  applicationName: "MTK TASK",
-  appleWebApp: { capable: true, title: "MTK TASK", statusBarStyle: "black-translucent" },
+  applicationName: "MTK CRM",
+  appleWebApp: { capable: true, title: "MTK CRM", statusBarStyle: "black-translucent" },
   robots: { index: false, follow: false },
 };
 

@@ -1,6 +1,6 @@
 ---
 /**
- * Form đặt lịch. Có `endpoint` (MTK TASK) thì gửi thẳng vào app quản lý công việc;
+ * Form đặt lịch. Có `endpoint` (MTK CRM) thì gửi thẳng vào app quản lý công việc;
  * chưa có thì chép nội dung để khách dán vào Zalo.
  */
 interface Props {
@@ -130,7 +130,7 @@ const tel = phone.replace(/[^\d+]/g, "");
       if (digits.length < 9) return showError("Số điện thoại chưa đúng, bạn kiểm tra lại giúp mình nhé.");
 
       if (!endpoint) {
-        // Chưa nối MTK TASK: chép nội dung để dán vào Zalo.
+        // Chưa nối MTK CRM: chép nội dung để dán vào Zalo.
         const lines = [
           "Chào studio, mình muốn đặt lịch:",
           `- Tên: ${data.name}`,

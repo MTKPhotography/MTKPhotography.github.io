@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { GoogleNotConnectedError } from "@/lib/google";
 import { syncCalendar } from "@/lib/sync";
 
-/** Được GitHub Actions gọi mỗi 15 phút (xem .github/workflows/mtk-task-sync.yml). */
+/** Được GitHub Actions gọi mỗi 15 phút (xem .github/workflows/mtk-crm-sync.yml). */
 export async function POST(req: NextRequest) {
   const secret = process.env.CRON_SECRET;
   if (!secret || req.headers.get("authorization") !== `Bearer ${secret}`) {

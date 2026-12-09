@@ -1,5 +1,5 @@
-/* Service worker của MTK TASK: cho phép cài app và hiện trang báo mất mạng. */
-const CACHE = "mtk-task-v1";
+/* Service worker của MTK CRM: cho phép cài app và hiện trang báo mất mạng. */
+const CACHE = "mtk-crm-v1";
 const OFFLINE_URL = "/offline";
 
 self.addEventListener("install", (event) => {
