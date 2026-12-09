@@ -12,7 +12,7 @@ interface Props {
   tone?: "dark" | "light" | "auto";
 }
 const { name, logo, logoLight, size = "md", tone = "dark" } = Astro.props;
-const h = size === "sm" ? 24 : 30;
+const h = size === "sm" ? 24 : 44;
 const dark = logo;
 const light = logoLight ?? logo;
 ---
@@ -29,9 +29,9 @@ const light = logoLight ?? logo;
   <span class:list={["logo-text", size]}>{name}</span>
 )}
 <style>
-  .logo-img { display: block; width: auto; height: 30px; }
+  .logo-img { display: block; width: auto; height: 44px; }
   .logo-img.sm { height: 24px; }
-  @media (max-width: 767px) { .logo-img.md { height: 20px; } }
+  @media (max-width: 767px) { .logo-img.md { height: 34px; } }
   .logo-text {
     font-family: var(--font-serif);
     font-style: italic;

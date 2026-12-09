@@ -53,6 +53,7 @@ collections:
           - { name: brandName, label: "Tên thương hiệu", widget: string }
           - { name: logo, label: "Logo chữ tối, nền trong suốt (để trống = hiện tên bằng chữ)", widget: image, required: false }
           - { name: logoLight, label: "Logo chữ sáng, dùng trên nền tối", widget: image, required: false }
+          - { name: logoStack, label: "Logo dọc chữ sáng (chân trang)", widget: image, required: false }
           - { name: phone, label: "Số điện thoại hiển thị", widget: string }
           - { name: zalo, label: "Số Zalo", widget: string }
           - { name: area, label: "Khu vực phục vụ", widget: string }

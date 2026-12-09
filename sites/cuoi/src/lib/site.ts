@@ -6,6 +6,7 @@ export const brand: Brand = {
   name: site.brandName,
   logo: img(site.logo),
   logoLight: img(site.logoLight),
+  logoStack: img(site.logoStack),
   phone: site.phone,
   zalo: site.zalo,
   area: site.area,

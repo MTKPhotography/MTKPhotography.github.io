@@ -10,6 +10,8 @@ export interface Brand {
   logo?: ImageMetadata | null;
   /** Logo màu sáng, dùng trên nền tối (ảnh đầu trang chủ, chân trang) */
   logoLight?: ImageMetadata | null;
+  /** Logo dọc (biểu tượng + chữ), bản sáng, dùng ở chân trang */
+  logoStack?: ImageMetadata | null;
   phone: string;
   zalo: string;
   area?: string;
@@ -46,6 +48,7 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : un
     {ogImage && <meta property="og:image" content={ogImage} />}
     <meta name="theme-color" content="#ece7de" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
   </head>
   <body>
