@@ -11,7 +11,6 @@ export const brand: Brand = {
   zalo: site.zalo,
   area: site.area,
   footerQuote: site.footerQuote,
-  crmUrl: site.taskUrl || undefined,
 };
 
 export const nav: NavItem[] = [
@@ -19,6 +18,8 @@ export const nav: NavItem[] = [
   { label: "Bảng giá", href: "/bang-gia/" },
   { label: "Bài viết", href: "/bai-viet/" },
   { label: "Chọn ảnh", href: "/chon-anh/" },
+  // Lối vào app quản lý khách hàng (MTK CRM) cho studio
+  ...(site.taskUrl ? [{ label: "CRM", href: site.taskUrl }] : []),
 ];
 
 /** Nút nổi bật trên menu */
