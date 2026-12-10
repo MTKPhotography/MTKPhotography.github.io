@@ -37,9 +37,9 @@ collections:
       - { name: date, label: "Ngày chụp", widget: datetime, time_format: false, date_format: "DD.MM.YYYY", format: "YYYY-MM-DD" }
       - { name: location, label: "Địa điểm", widget: string, required: false }
       - { name: description, label: "Mô tả ngắn (hiện trên Google)", widget: string, required: false }
-      - { name: cover, label: "Ảnh bìa", widget: image }
+      - { name: cover, label: "Ảnh bìa (chỉ 1 ảnh)", widget: image }
       - { name: featured, label: "Hiện ở trang chủ", widget: boolean, default: false }
-      - { name: images, label: "Ảnh trong album", widget: image, multiple: true, hint: "Chọn hoặc kéo thả nhiều ảnh cùng lúc. Kéo để đổi thứ tự." }
+      - { name: images, label: "Ảnh trong album (chọn được nhiều ảnh cùng lúc)", widget: image, multiple: true, hint: "Bấm Browse ở ô này, rồi bấm Upload và chọn nhiều ảnh, hoặc tích nhiều ảnh có sẵn rồi bấm Insert. Kéo thả để đổi thứ tự." }
       - { name: body, label: "Lời kể (không bắt buộc)", widget: markdown, required: false }
 
   - name: posts
