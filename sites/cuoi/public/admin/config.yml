@@ -41,7 +41,7 @@ collections:
       - { name: location, label: "Địa điểm", widget: string, required: false }
       - { name: description, label: "Mô tả ngắn (hiện trên Google)", widget: string, required: false }
       - { name: cover, label: "Ảnh bìa (chỉ 1 ảnh)", widget: image }
-      - { name: featured, label: "Hiện ở trang chủ", widget: boolean, default: false }
+      - { name: featured, label: "Ghim lên đầu danh sách", widget: boolean, default: false, hint: "Tất cả album đều hiện trên trang chủ. Bật mục này để album nằm ở đầu." }
       - { name: images, label: "Ảnh trong album (chọn được nhiều ảnh cùng lúc)", widget: image, multiple: true, hint: "Bấm Browse ở ô này, rồi bấm Upload và chọn nhiều ảnh, hoặc tích nhiều ảnh có sẵn rồi bấm Insert. Kéo thả để đổi thứ tự." }
       - { name: body, label: "Lời kể (không bắt buộc)", widget: markdown, required: false }
 

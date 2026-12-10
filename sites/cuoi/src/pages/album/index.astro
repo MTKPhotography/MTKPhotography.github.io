@@ -5,7 +5,7 @@ import PageIntro from "@photo/theme/components/PageIntro.astro";
 import AlbumCard from "@photo/theme/components/AlbumCard.astro";
 import { brand, nav, cta, formatDate } from "../../lib/site";
 import { albumCover } from "../../lib/images";
-const albums = (await getCollection("albums")).sort((a, b) => +b.data.date - +a.data.date);
+const albums = (await getCollection("albums")).sort((a, b) => Number(b.data.featured) - Number(a.data.featured) || +b.data.date - +a.data.date);
 ---
 <BaseLayout title="Hình ảnh" description="Album ảnh cưới, pre-wedding và phóng sự ngày cưới tại Đồng Nai." brand={brand} nav={nav} cta={cta}>
   <PageIntro eyebrow="những câu chuyện" title="Hình ảnh" lead="Mỗi album là một ngày cưới, một câu chuyện riêng. Bấm vào để xem trọn bộ ảnh." />

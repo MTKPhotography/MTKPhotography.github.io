@@ -8,7 +8,8 @@ import { brand, nav, cta, site, formatDate, localBusiness } from "../lib/site";
 import { mustImg, img, albumCover } from "../lib/images";
 
 const albums = (await getCollection("albums")).sort((a, b) => +b.data.date - +a.data.date);
-const featured = (albums.filter((a) => a.data.featured).length ? albums.filter((a) => a.data.featured) : albums).slice(0, 3);
+// Hiện tất cả album: album được ghim lên trước, sau đó mới nhất trước.
+const shown = [...albums].sort((a, b) => Number(b.data.featured) - Number(a.data.featured) || +b.data.date - +a.data.date);
 const latest = albums[0];
 const posts = (await getCollection("posts", (p) => !p.data.draft)).sort((a, b) => +b.data.date - +a.data.date).slice(0, 3);
 // Ảnh lớn đầu trang: ảnh chính + ảnh bìa của các album mới nhất (mỗi ảnh kèm tên album)
@@ -31,10 +32,9 @@ const zaloNum = site.zalo.replace(/\D/g, "");
         <p class="eyebrow">những câu chuyện</p>
         <h2>Hình ảnh</h2>
       </div>
-      <a class="link-more" href="/album/">Xem tất cả</a>
     </div>
     <div class="grid3">
-      {featured.map((a) => (
+      {shown.map((a) => (
         <AlbumCard href={`/album/${a.id}/`} cover={albumCover(a.data)} title={a.data.title}
           meta={[a.data.location, formatDate(a.data.date)].filter(Boolean).join(", ")} />
       ))}
