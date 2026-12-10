@@ -1,5 +1,5 @@
 ---
-title: Minh Anh & Nguyễn Hương
+title: MINH ANH & NGUYỄN HƯƠNG
 date: 2026-07-11
 location: Đồng Nai
 description: ''
