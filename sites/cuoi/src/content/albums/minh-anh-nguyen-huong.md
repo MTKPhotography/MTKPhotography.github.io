@@ -1,7 +1,7 @@
 ---
 title: MINH ANH & NGUYỄN HƯƠNG
-date: 2026-07-11
-location: Đồng Nai
+date: 2026-11-07
+location: Đồng Nai , Bình Phước
 description: ''
 cover: /src/assets/uploads/mtk00444.webp
 featured: false
