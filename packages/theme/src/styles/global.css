@@ -6,13 +6,15 @@
 @import "@fontsource/be-vietnam-pro/500.css";
 
 :root {
-  --bg: #ece7de;          /* nền be ấm */
-  --bg-alt: #e3dccf;
-  --surface: #f6f3ee;
+  --bg: #f4f3ef;          /* nền trắng ngà */
+  --bg-alt: #ebe9e3;
+  --surface: #fbfaf8;
+  --header-bg: #ffffff;   /* thanh menu trên cùng */
+  --header-h: 84px;
   --text: #161412;
-  --muted: #625b52;
-  --line: #cfc6b8;
-  --accent: #7d6443;
+  --muted: #66625b;
+  --line: #dcd8d0;
+  --accent: #6f685d;
   --dark: #141312;        /* chân trang, phần nền tối */
   --on-dark: #f1ece4;
   --zalo: #0068ff;

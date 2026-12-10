@@ -25,7 +25,7 @@ site_url: https://mtkphotography.io.vn
 
 collections:
   - name: albums
-    label: Album
+    label: Hình ảnh (album)
     label_singular: album
     folder: sites/cuoi/src/content/albums
     create: true
@@ -39,7 +39,7 @@ collections:
       - { name: description, label: "Mô tả ngắn (hiện trên Google)", widget: string, required: false }
       - { name: cover, label: "Ảnh bìa", widget: image }
       - { name: featured, label: "Hiện ở trang chủ", widget: boolean, default: false }
-      - { name: images, label: "Ảnh trong album", widget: image, multiple: true }
+      - { name: images, label: "Ảnh trong album", widget: image, multiple: true, hint: "Chọn hoặc kéo thả nhiều ảnh cùng lúc. Kéo để đổi thứ tự." }
       - { name: body, label: "Lời kể (không bắt buộc)", widget: markdown, required: false }
 
   - name: posts
@@ -76,24 +76,3 @@ collections:
           - { name: heroText, label: "Đoạn giới thiệu ngắn", widget: text }
           - { name: footerQuote, label: "Câu chào ở chân trang", widget: string }
           - { name: taskUrl, label: "Địa chỉ MTK CRM (để form Đặt lịch gửi thẳng vào app). Để trống = khách gửi qua Zalo", widget: string, required: false }
-      - name: pricing
-        label: Bảng giá
-        file: sites/cuoi/src/data/pricing.json
-        fields:
-          - { name: intro, label: "Đoạn mở đầu", widget: text }
-          - name: packages
-            label: Các gói
-            widget: list
-            fields:
-              - { name: name, label: "Tên gói", widget: string }
-              - { name: subtitle, label: "Mô tả ngắn", widget: string }
-              - { name: price, label: "Giá", widget: string }
-              - { name: featured, label: "Làm nổi bật", widget: boolean, default: false }
-              - { name: features, label: "Quyền lợi", widget: list, field: { name: item, label: "Dòng", widget: string } }
-              - { name: delivery, label: "Thời gian giao ảnh", widget: string }
-          - name: faq
-            label: Câu hỏi thường gặp
-            widget: list
-            fields:
-              - { name: q, label: "Câu hỏi", widget: string }
-              - { name: a, label: "Trả lời", widget: text }

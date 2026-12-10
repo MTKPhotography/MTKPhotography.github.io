@@ -22,9 +22,17 @@ const str = (max: number) => z.string().trim().max(max).optional().default("");
 
 const Booking = z.object({
   name: z.string().trim().min(1, "Bạn cho mình xin tên nhé").max(120),
+  partner: str(120),
+  email: z.union([z.literal(""), z.string().trim().email("Email chưa đúng").max(200)]).optional().default(""),
   phone: z.string().trim().min(8, "Số điện thoại chưa đúng").max(30),
-  package: str(120),
+  contact: str(300),
+  plan: str(120),
   date: str(10),
+  budget: str(200),
+  ready: str(120),
+  source: str(120),
+  /** Các ô của form cũ, vẫn nhận để trang cũ trong bộ nhớ đệm không bị lỗi. */
+  package: str(120),
   location: str(300),
   message: str(3000),
   /** Ô ẩn chống spam: người thật không điền. */
@@ -67,10 +75,18 @@ export async function POST(req: NextRequest) {
 
   const wantedDate = isValidYmd(data.date) ? data.date : null;
   const groups = await db.select().from(taskGroups);
+  const plan = data.plan || data.package;
+  const couple = data.partner ? `${data.name} & ${data.partner}` : data.name;
   const notes = [
     "Yêu cầu đặt lịch từ website.",
-    data.package && `Gói quan tâm: ${data.package}`,
-    wantedDate && `Ngày muốn chụp: ${shortDate(wantedDate, "0000")}`,
+    `Khách: ${couple}`,
+    data.email && `Email: ${data.email}`,
+    data.contact && `Liên hệ khác: ${data.contact}`,
+    plan && `Kế hoạch: ${plan}`,
+    wantedDate && `Ngày: ${shortDate(wantedDate, "0000")}`,
+    data.budget && `Ngân sách dự kiến: ${data.budget}`,
+    data.ready && `Sẵn sàng đặt: ${data.ready}`,
+    data.source && `Biết studio qua: ${data.source}`,
     data.location && `Địa điểm: ${data.location}`,
     data.message && `\nLời nhắn:\n${data.message}`,
   ]
@@ -80,15 +96,15 @@ export async function POST(req: NextRequest) {
   const [row] = await db
     .insert(tasks)
     .values({
-      title: `Gọi lại khách đặt lịch: ${data.name}${data.package ? ` · ${data.package}` : ""}${wantedDate ? ` · ${shortDate(wantedDate, "0000")}` : ""}`,
+      title: `Gọi lại khách đặt lịch: ${couple}${plan ? ` · ${plan}` : ""}${wantedDate ? ` · ${shortDate(wantedDate, "0000")}` : ""}`,
       description: notes,
-      customerName: data.name,
+      customerName: couple,
       phone,
       address: data.location || null,
       dueDate: todayYmd(),
       priority: "high",
       source: "web",
-      groupId: guessGroupId(`${data.package} ${data.message}`, groups),
+      groupId: guessGroupId(`${plan} ${data.message}`, groups),
     })
     .returning({ id: tasks.id });
   await pushTask(row.id);

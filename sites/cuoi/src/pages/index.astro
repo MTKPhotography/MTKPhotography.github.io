@@ -6,7 +6,6 @@ import AlbumCard from "@photo/theme/components/AlbumCard.astro";
 import PostCard from "@photo/theme/components/PostCard.astro";
 import { brand, nav, cta, site, formatDate, localBusiness } from "../lib/site";
 import { mustImg, img } from "../lib/images";
-import pricing from "../data/pricing.json";
 
 const albums = (await getCollection("albums")).sort((a, b) => +b.data.date - +a.data.date);
 const featured = (albums.filter((a) => a.data.featured).length ? albums.filter((a) => a.data.featured) : albums).slice(0, 3);
@@ -15,11 +14,11 @@ const posts = (await getCollection("posts", (p) => !p.data.draft)).sort((a, b) =
 // Ảnh lớn đầu trang: ảnh chính + ảnh bìa của các album mới nhất (mỗi ảnh kèm tên album)
 const slides = [
   { image: mustImg(site.heroImage), alt: "Ảnh cưới", caption: latest && { label: "Mới nhất", title: latest.data.title, meta: [latest.data.location, formatDate(latest.data.date)].filter(Boolean).join(", "), href: `/album/${latest.id}/` } },
-  ...albums.slice(1, 4).map((a) => ({ image: mustImg(a.data.cover), alt: a.data.title, caption: { label: "Album", title: a.data.title, meta: [a.data.location, formatDate(a.data.date)].filter(Boolean).join(", "), href: `/album/${a.id}/` } })),
+  ...albums.slice(1, 4).map((a) => ({ image: mustImg(a.data.cover), alt: a.data.title, caption: { label: "Hình ảnh", title: a.data.title, meta: [a.data.location, formatDate(a.data.date)].filter(Boolean).join(", "), href: `/album/${a.id}/` } })),
 ];
 const zaloNum = site.zalo.replace(/\D/g, "");
 ---
-<BaseLayout title={brand.name} description={site.seoDescription} brand={brand} nav={nav} cta={cta} overlayHeader jsonLd={localBusiness}>
+<BaseLayout title={brand.name} description={site.seoDescription} brand={brand} nav={nav} cta={cta} jsonLd={localBusiness}>
   <Hero
     title={site.heroTitle}
     text={site.heroText}
@@ -30,38 +29,15 @@ const zaloNum = site.zalo.replace(/\D/g, "");
     <div class="head">
       <div>
         <p class="eyebrow">những câu chuyện</p>
-        <h2>Album</h2>
+        <h2>Hình ảnh</h2>
       </div>
-      <a class="link-more" href="/album/">Xem tất cả album</a>
+      <a class="link-more" href="/album/">Xem tất cả</a>
     </div>
     <div class="grid3">
       {featured.map((a) => (
         <AlbumCard href={`/album/${a.id}/`} cover={mustImg(a.data.cover)} title={a.data.title}
           meta={[a.data.location, formatDate(a.data.date)].filter(Boolean).join(", ")} />
       ))}
-    </div>
-  </section>
-
-  <section class="section section-alt">
-    <div class="wrap">
-      <div class="head">
-        <div>
-          <p class="eyebrow">các gói chụp</p>
-          <h2>Bảng giá</h2>
-        </div>
-        <a class="link-more" href="/bang-gia/">Xem chi tiết</a>
-      </div>
-      <ul class="price-list">
-        {pricing.packages.map((p) => (
-          <li>
-            <a href="/bang-gia/">
-              <span class="pname">{p.name}</span>
-              <span class="psub">{p.subtitle}</span>
-              <span class="pprice">{p.price}</span>
-            </a>
-          </li>
-        ))}
-      </ul>
     </div>
   </section>
 
@@ -101,20 +77,6 @@ const zaloNum = site.zalo.replace(/\D/g, "");
   .grid3 { display: grid; gap: clamp(28px, 3vw, 40px) clamp(16px, 2vw, 28px); grid-template-columns: 1fr; }
   @media (min-width: 600px) { .grid3 { grid-template-columns: repeat(2, 1fr); } }
   @media (min-width: 900px) { .grid3 { grid-template-columns: repeat(3, 1fr); } }
-
-  .price-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
-  .price-list a {
-    display: grid; grid-template-columns: 1fr auto; gap: 4px 24px; align-items: baseline;
-    padding: 24px 0; border-bottom: 1px solid var(--line); text-decoration: none;
-  }
-  .pname { font-family: var(--font-display); font-stretch: 115%; font-weight: 700; font-size: clamp(1.2rem, 2.6vw, 1.7rem); line-height: 1.15; text-transform: uppercase; }
-  .psub { grid-row: 2; color: var(--muted); font-size: .92rem; }
-  .pprice { grid-row: 1 / span 2; grid-column: 2; align-self: center; font-weight: 500; white-space: nowrap; }
-  .price-list a:hover .pname { text-decoration: underline; text-underline-offset: 6px; }
-  @media (max-width: 520px) {
-    .price-list a { grid-template-columns: 1fr; }
-    .pprice { grid-row: auto; grid-column: 1; margin-top: 6px; }
-  }
 
   .cta-final { padding-block: var(--section); border-top: 1px solid var(--line); }
   .cta-final h2 { max-width: 16em; margin-inline: auto; }

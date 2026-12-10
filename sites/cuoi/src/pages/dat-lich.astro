@@ -2,11 +2,10 @@
 import BaseLayout from "@photo/theme/components/BaseLayout.astro";
 import BookingForm from "@photo/theme/components/BookingForm.astro";
 import { brand, nav, cta, site } from "../lib/site";
-import pricing from "../data/pricing.json";
 
 const steps = [
-  ["Gửi yêu cầu", "Điền vài thông tin cơ bản, hoặc nhắn Zalo cho studio."],
-  ["Tư vấn & giữ lịch", "Studio gọi lại báo lịch trống, tư vấn gói, đặt cọc 30% để giữ ngày."],
+  ["Gửi thông tin", "Điền form bên cạnh, hoặc nhắn Zalo cho studio."],
+  ["Tư vấn & báo giá", "Studio nhắn Zalo hoặc Facebook, báo lịch trống, tư vấn và gửi báo giá phù hợp. Đặt cọc 30% để giữ ngày."],
   ["Ngày chụp", "Hai bạn cứ tận hưởng, phần lưu giữ khoảnh khắc để studio lo."],
   ["Chọn ảnh & nhận ảnh", "Xem và chọn ảnh yêu thích online, nhận ảnh đã chỉnh qua link tải về."],
 ];
@@ -16,7 +15,7 @@ const steps = [
     <div class="intro">
       <p class="eyebrow">giữ ngày của hai bạn</p>
       <h1>Đặt lịch</h1>
-      <p class="lead">Cho studio biết ngày dự kiến và địa điểm, mình sẽ báo lịch trống và tư vấn gói phù hợp trong ngày.</p>
+      <p class="lead">Cho studio biết đôi chút về hai bạn và kế hoạch sắp tới. Mình sẽ liên hệ để tư vấn và gửi báo giá phù hợp.</p>
       <ol class="steps">
         {steps.map(([t, d], i) => (
           <li><span class="n">{String(i + 1).padStart(2, "0")}</span><div><strong>{t}</strong><p>{d}</p></div></li>
@@ -24,7 +23,7 @@ const steps = [
       </ol>
     </div>
     <div class="form-wrap">
-      <BookingForm endpoint={site.taskUrl} packages={pricing.packages.map((p) => p.name)} zalo={site.zalo} phone={site.phone} />
+      <BookingForm endpoint={site.taskUrl} zalo={site.zalo} phone={site.phone} />
     </div>
   </section>
 </BaseLayout>

@@ -9,22 +9,19 @@ const zaloNum = brand.zalo.replace(/\D/g, "");
 ---
 <header class:list={["site-header", { overlay }]} data-overlay={overlay ? "" : undefined}>
   <div class="wrap bar">
-    <div class="left">
-      <a href="/" class="home" aria-label={`${brand.name} – Trang chủ`}>
-        <Logo name={brand.name} logo={brand.logo} logoLight={brand.logoLight} tone={overlay ? "auto" : "dark"} />
-      </a>
-      <nav id="menu-chinh" class="nav" aria-label="Menu chính">
-        {nav.map((item) => (
-          <a href={item.href} aria-current={isActive(item.href) ? "page" : undefined}>{item.label}</a>
-        ))}
-        {cta && <a class="nav-cta" href={cta.href}>{cta.label}</a>}
-      </nav>
-    </div>
-    {cta ? (
-      <a class="cta" href={cta.href} aria-current={isActive(cta.href) ? "page" : undefined}>{cta.label}</a>
-    ) : (
-      <a class="cta" href={`https://zalo.me/${zaloNum}`} target="_blank" rel="noopener">Nhắn cho studio</a>
-    )}
+    <a href="/" class="home" aria-label={`${brand.name} – Trang chủ`}>
+      <Logo name={brand.name} logo={brand.logo} logoLight={brand.logoLight} tone={overlay ? "auto" : "dark"} />
+    </a>
+    <nav id="menu-chinh" class="nav" aria-label="Menu chính">
+      {nav.map((item) => (
+        <a href={item.href} aria-current={isActive(item.href) ? "page" : undefined}>{item.label}</a>
+      ))}
+      {cta ? (
+        <a class="cta" href={cta.href} aria-current={isActive(cta.href) ? "page" : undefined}>{cta.label}</a>
+      ) : (
+        <a class="cta" href={`https://zalo.me/${zaloNum}`} target="_blank" rel="noopener">Nhắn cho studio</a>
+      )}
+    </nav>
     <button class="menu-toggle" aria-expanded="false" aria-controls="menu-chinh">
       <span class="visually-hidden">Mở menu</span>
       <span class="bars" aria-hidden="true"></span>
@@ -35,41 +32,41 @@ const zaloNum = brand.zalo.replace(/\D/g, "");
 <style>
   .site-header {
     position: sticky; top: 0; z-index: 40;
-    background: var(--bg);
+    background: var(--header-bg);
     border-bottom: 1px solid var(--line);
     color: var(--text);
-    transition: background .3s, color .3s, border-color .3s;
+    transition: transform .35s ease, background .3s, color .3s, border-color .3s;
   }
-  /* Trang chủ: menu trong suốt đè lên ảnh, cuộn xuống thì hiện nền */
+  /* Cuộn xuống: ẩn thanh menu; cuộn lên: hiện lại */
+  .site-header.hide { transform: translateY(-100%); }
+  /* Kiểu đè lên ảnh (nếu trang nào bật overlay) */
   .site-header.overlay { position: fixed; left: 0; right: 0; background: linear-gradient(180deg, rgb(0 0 0 / .55), transparent); border-color: transparent; color: #fff; }
-  .site-header.overlay.scrolled, .site-header.overlay.menu-open { background: var(--bg); border-color: var(--line); color: var(--text); }
+  .site-header.overlay.scrolled, .site-header.overlay.menu-open { background: var(--header-bg); border-color: var(--line); color: var(--text); }
 
-  .bar { display: flex; align-items: center; justify-content: space-between; min-height: 92px; gap: 24px; }
-  /* Logo: trên ảnh đầu trang dùng bản chữ sáng, cuộn xuống dùng bản chữ tối */
+  .bar { display: flex; align-items: center; justify-content: space-between; min-height: var(--header-h); gap: 24px; }
   .home :global(.logo-light) { display: none; }
   .overlay:not(.scrolled):not(.menu-open) .home :global(.logo-dark) { display: none; }
   .overlay:not(.scrolled):not(.menu-open) .home :global(.logo-light) { display: block; }
-  .left { display: flex; align-items: center; gap: clamp(28px, 3.6vw, 52px); }
-  .home { text-decoration: none; display: flex; align-items: center; }
-  .nav { display: flex; gap: clamp(20px, 2.6vw, 34px); }
+  .home { text-decoration: none; display: flex; align-items: center; flex: none; }
+
+  /* Menu nằm bên phải */
+  .nav { display: flex; align-items: center; gap: clamp(18px, 2.2vw, 32px); margin-left: auto; }
   .nav a {
-    font-size: .9rem; font-weight: 600; letter-spacing: .03em; text-transform: uppercase;
+    font-size: .86rem; font-weight: 500; letter-spacing: .06em; text-transform: uppercase;
     text-decoration: none; padding-block: 6px; border-bottom: 1px solid transparent;
   }
   .nav a:hover, .nav a[aria-current="page"] { border-color: currentColor; }
-  .cta {
-    display: inline-flex; align-items: center; min-height: 50px; padding: 0 28px;
-    border-radius: var(--pill); border: 1px solid currentColor;
-    font-size: .98rem; font-weight: 600; text-decoration: none;
-    background: var(--text); color: var(--bg); border-color: var(--text);
+  .nav .cta {
+    display: inline-flex; align-items: center; min-height: 44px; padding: 0 22px; margin-left: 4px;
+    border-radius: var(--pill); border: 1px solid var(--text);
+    background: var(--text); color: var(--header-bg); font-weight: 600;
   }
-  .overlay:not(.scrolled):not(.menu-open) .cta { background: transparent; color: #fff; border-color: #fff; }
+  .nav .cta:hover, .nav .cta[aria-current="page"] { background: transparent; color: var(--text); border-color: var(--text); }
+  .overlay:not(.scrolled):not(.menu-open) .nav .cta { background: transparent; color: #fff; border-color: #fff; }
   .menu-toggle { display: none; }
-  .nav-cta { display: none; }
 
-  @media (max-width: 767px) {
+  @media (max-width: 860px) {
     .bar { min-height: 68px; }
-    .cta { display: none; }
     .menu-toggle {
       display: grid; place-items: center; width: 44px; height: 44px; margin-right: -10px;
       background: none; border: 0; cursor: pointer; color: inherit;
@@ -84,18 +81,14 @@ const zaloNum = brand.zalo.replace(/\D/g, "");
     .menu-toggle[aria-expanded="true"] .bars::before { transform: translateY(7px) rotate(45deg); }
     .menu-toggle[aria-expanded="true"] .bars::after { transform: translateY(-7px) rotate(-45deg); }
     .nav {
-      position: absolute; left: 0; right: 0; top: 100%;
-      flex-direction: column; gap: 0; padding: 8px var(--gutter) 24px;
-      background: var(--bg); color: var(--text); border-bottom: 1px solid var(--line);
+      position: absolute; left: 0; right: 0; top: 100%; margin: 0;
+      flex-direction: column; align-items: stretch; gap: 0; padding: 8px var(--gutter) 24px;
+      background: var(--header-bg); color: var(--text); border-bottom: 1px solid var(--line);
       display: none;
     }
     .nav.open { display: flex; }
     .nav a { padding-block: 16px; border-bottom: 1px solid var(--line); font-size: .95rem; }
-    .nav a[aria-current="page"] { color: var(--accent); }
-    .nav .nav-cta {
-      display: flex; justify-content: center; margin-top: 20px; padding: 14px; border: 0;
-      border-radius: var(--pill); background: var(--text); color: var(--bg);
-    }
+    .nav .cta { justify-content: center; margin: 20px 0 0; min-height: 50px; border-radius: var(--pill); }
   }
 </style>
 
@@ -109,6 +102,17 @@ const zaloNum = brand.zalo.replace(/\D/g, "");
     nav?.classList.toggle("open", !open);
     header?.classList.toggle("menu-open", !open);
   });
+  // Cuộn xuống thì ẩn thanh menu, cuộn lên thì hiện lại
+  let lastY = window.scrollY;
+  window.addEventListener("scroll", () => {
+    const y = window.scrollY;
+    if (!header || header.classList.contains("menu-open")) { lastY = y; return; }
+    const delta = y - lastY;
+    if (y < header.offsetHeight) header.classList.remove("hide");
+    else if (delta > 6) header.classList.add("hide");
+    else if (delta < -6) header.classList.remove("hide");
+    if (Math.abs(delta) > 6) lastY = y;
+  }, { passive: true });
   if (header?.hasAttribute("data-overlay")) {
     const onScroll = () => header.classList.toggle("scrolled", window.scrollY > 40);
     onScroll();
