@@ -5,7 +5,7 @@ import Hero from "@photo/theme/components/Hero.astro";
 import AlbumCard from "@photo/theme/components/AlbumCard.astro";
 import PostCard from "@photo/theme/components/PostCard.astro";
 import { brand, nav, cta, site, formatDate, localBusiness } from "../lib/site";
-import { mustImg, img } from "../lib/images";
+import { mustImg, img, albumCover } from "../lib/images";
 
 const albums = (await getCollection("albums")).sort((a, b) => +b.data.date - +a.data.date);
 const featured = (albums.filter((a) => a.data.featured).length ? albums.filter((a) => a.data.featured) : albums).slice(0, 3);
@@ -14,7 +14,7 @@ const posts = (await getCollection("posts", (p) => !p.data.draft)).sort((a, b) =
 // Ảnh lớn đầu trang: ảnh chính + ảnh bìa của các album mới nhất (mỗi ảnh kèm tên album)
 const slides = [
   { image: mustImg(site.heroImage), alt: "Ảnh cưới", caption: latest && { label: "Mới nhất", title: latest.data.title, meta: [latest.data.location, formatDate(latest.data.date)].filter(Boolean).join(", "), href: `/album/${latest.id}/` } },
-  ...albums.slice(1, 4).map((a) => ({ image: mustImg(a.data.cover), alt: a.data.title, caption: { label: "Hình ảnh", title: a.data.title, meta: [a.data.location, formatDate(a.data.date)].filter(Boolean).join(", "), href: `/album/${a.id}/` } })),
+  ...albums.slice(1, 4).map((a) => ({ image: albumCover(a.data), alt: a.data.title, caption: { label: "Hình ảnh", title: a.data.title, meta: [a.data.location, formatDate(a.data.date)].filter(Boolean).join(", "), href: `/album/${a.id}/` } })),
 ];
 const zaloNum = site.zalo.replace(/\D/g, "");
 ---
@@ -35,7 +35,7 @@ const zaloNum = site.zalo.replace(/\D/g, "");
     </div>
     <div class="grid3">
       {featured.map((a) => (
-        <AlbumCard href={`/album/${a.id}/`} cover={mustImg(a.data.cover)} title={a.data.title}
+        <AlbumCard href={`/album/${a.id}/`} cover={albumCover(a.data)} title={a.data.title}
           meta={[a.data.location, formatDate(a.data.date)].filter(Boolean).join(", ")} />
       ))}
     </div>

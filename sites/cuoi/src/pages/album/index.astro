@@ -4,14 +4,14 @@ import BaseLayout from "@photo/theme/components/BaseLayout.astro";
 import PageIntro from "@photo/theme/components/PageIntro.astro";
 import AlbumCard from "@photo/theme/components/AlbumCard.astro";
 import { brand, nav, cta, formatDate } from "../../lib/site";
-import { mustImg } from "../../lib/images";
+import { albumCover } from "../../lib/images";
 const albums = (await getCollection("albums")).sort((a, b) => +b.data.date - +a.data.date);
 ---
 <BaseLayout title="Hình ảnh" description="Album ảnh cưới, pre-wedding và phóng sự ngày cưới tại Đồng Nai." brand={brand} nav={nav} cta={cta}>
   <PageIntro eyebrow="những câu chuyện" title="Hình ảnh" lead="Mỗi album là một ngày cưới, một câu chuyện riêng. Bấm vào để xem trọn bộ ảnh." />
   <section class="wrap list">
     {albums.map((a) => (
-      <AlbumCard href={`/album/${a.id}/`} cover={mustImg(a.data.cover)} title={a.data.title}
+      <AlbumCard href={`/album/${a.id}/`} cover={albumCover(a.data)} title={a.data.title}
         meta={[a.data.location, formatDate(a.data.date)].filter(Boolean).join(", ")} />
     ))}
   </section>

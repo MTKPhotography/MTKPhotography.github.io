@@ -3,7 +3,7 @@ import { getCollection, render } from "astro:content";
 import BaseLayout from "@photo/theme/components/BaseLayout.astro";
 import Gallery from "@photo/theme/components/Gallery.astro";
 import { brand, nav, cta, formatDate, site } from "../../lib/site";
-import { mustImg } from "../../lib/images";
+import { albumCover, albumImages } from "../../lib/images";
 
 export async function getStaticPaths() {
   const albums = (await getCollection("albums")).sort((a, b) => +b.data.date - +a.data.date);
@@ -12,7 +12,8 @@ export async function getStaticPaths() {
 const { album, next } = Astro.props;
 const { Content } = await render(album);
 const d = album.data;
-const items = (d.images.length ? d.images : [d.cover]).map((p, i) => ({ src: mustImg(p), alt: `${d.title} – ảnh ${i + 1}` }));
+const photos = albumImages(d.images);
+const items = (photos.length ? photos : [albumCover(d)]).map((src, i) => ({ src, alt: `${d.title} – ảnh ${i + 1}` }));
 const meta = [d.location, formatDate(d.date)].filter(Boolean).join(", ");
 const zaloNum = site.zalo.replace(/\D/g, "");
 ---

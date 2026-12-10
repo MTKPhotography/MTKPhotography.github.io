@@ -8,6 +8,9 @@ backend:
   auth_endpoint: api/cms/auth
 
 locale: vi
+slug:
+  encoding: ascii
+  clean_accents: true
 media_folder: sites/cuoi/src/assets/uploads
 public_folder: /src/assets/uploads
 # Ảnh tải lên được thu về tối đa 2560px và đổi sang WebP để web nhẹ, kho mã không phình to.
