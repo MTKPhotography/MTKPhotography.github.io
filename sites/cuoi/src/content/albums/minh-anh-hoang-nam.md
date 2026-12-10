@@ -1,9 +1,9 @@
 ---
-title: "Minh Anh & Hoàng Nam"
+title: Minh Anh & Nguyễn Hương
 date: 2026-10-18
-location: "Biên Hòa, Đồng Nai"
-description: "Album mẫu – thay bằng album thật của bạn."
-cover: /src/assets/uploads/mau-01.jpg
+location: Biên Hòa, Đồng Nai
+description: Album mẫu – thay bằng album thật của bạn.
+cover: /src/assets/uploads/mtk09983.webp
 featured: true
 images:
   - /src/assets/uploads/mau-01.jpg
