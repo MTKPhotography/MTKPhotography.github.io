@@ -1,10 +1,10 @@
 ---
 title: THANH NGÂN & THÀNH ĐẠT
 date: 2026-11-16
-location: Bình Phước, Đồng Nai
+location: Đồng Nai, Bình Phước
 description: ''
 cover: /src/assets/uploads/d-n-348.webp
-featured: true
+featured: false
 images:
   - /src/assets/uploads/reallygreatsite-4.webp
   - /src/assets/uploads/reallygreatsite-5.webp
