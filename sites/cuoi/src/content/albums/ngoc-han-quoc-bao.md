@@ -4,7 +4,7 @@ date: 2026-11-16
 location: Bình Phước, Đồng Nai
 description: ''
 cover: /src/assets/uploads/d-n-348.webp
-featured: false
+featured: true
 images:
   - /src/assets/uploads/reallygreatsite-4.webp
   - /src/assets/uploads/reallygreatsite-5.webp
