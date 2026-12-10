@@ -3,11 +3,24 @@ backend:
   name: github
   repo: MTKPhotography/MTKPhotography.github.io
   branch: main
-  # base_url: https://... (địa chỉ dịch vụ đăng nhập, điền khi triển khai)
+  # Đăng nhập GitHub qua MTK CRM (CRM giữ bí mật của GitHub OAuth App).
+  base_url: https://crm.mtkphotography.io.vn
+  auth_endpoint: api/cms/auth
 
 locale: vi
 media_folder: sites/cuoi/src/assets/uploads
 public_folder: /src/assets/uploads
+# Ảnh tải lên được thu về tối đa 2560px và đổi sang WebP để web nhẹ, kho mã không phình to.
+media_libraries:
+  default:
+    config:
+      slugify_filename: true
+      transformations:
+        raster_image:
+          format: webp
+          quality: 85
+          width: 2560
+          height: 2560
 site_url: https://mtkphotography.io.vn
 
 collections:
