@@ -1,0 +1,174 @@
+import "server-only";
+import { and, asc, eq, gte, inArray } from "drizzle-orm";
+import { getDb } from "@/db";
+import { contracts, expenses, paymentLogs, payrolls, people, shoots, tasks, type CrewRole, type TaskStatus } from "@/db/schema";
+import { CONFIRM_KEY, CREW_ROLES, listContracts } from "./contracts";
+import { toYmd, vnDateTime } from "./dates";
+import { listPartners } from "./partners";
+
+/** "2026-12" + n tháng. */
+export function addMonths(ym: string, n: number): string {
+  const [y, m] = ym.split("-").map(Number);
+  const d = new Date(Date.UTC(y, m - 1 + n, 1));
+  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
+}
+
+/** Ngày cuối của tháng "2026-12" → "2026-12-31". */
+export function monthEnd(ym: string): string {
+  const [y, m] = ym.split("-").map(Number);
+  const d = new Date(Date.UTC(y, m, 0));
+  return `${ym}-${String(d.getUTCDate()).padStart(2, "0")}`;
+}
+
+export type MonthStat = { key: string; client: number; partner: number; payroll: number; other: number };
+export type PackageSlice = { name: string; value: number };
+
+export type DashboardMoney = {
+  months: MonthStat[];
+  packages: PackageSlice[];
+  clientDebt: number;
+  clientDebtCount: number;
+  partnerDebt: number;
+  partnerDebtCount: number;
+  payrollDebt: number;
+  payrollDebtPeople: number;
+};
+
+/**
+ * Số liệu tiền cho trang Tổng quan.
+ * Doanh thu = tiền thực nhận (payment_logs), tính theo ngày giờ thu.
+ * Chi = lương đã chi (theo ngày chi) + chi phí khác (theo ngày chi).
+ */
+export async function dashboardMoney(today: string, monthCount = 6): Promise<DashboardMoney> {
+  const thisMonth = today.slice(0, 7);
+  const keys = Array.from({ length: monthCount }, (_, i) => addMonths(thisMonth, i - monthCount + 1));
+  const startYmd = `${keys[0]}-01`;
+  const start = vnDateTime(startYmd, "00:00");
+  const db = await getDb();
+
+  const [pays, paidPayrolls, unpaid, exp, contractRows, partnerRows] = await Promise.all([
+    db
+      .select({ type: paymentLogs.targetType, targetId: paymentLogs.targetId, amount: paymentLogs.amount, paidAt: paymentLogs.paidAt })
+      .from(paymentLogs)
+      .where(gte(paymentLogs.paidAt, start)),
+    db
+      .select({ amount: payrolls.amount, paidAt: payrolls.paidAt })
+      .from(payrolls)
+      .where(and(eq(payrolls.status, "paid"), gte(payrolls.paidAt, start))),
+    db.select({ amount: payrolls.amount, personId: payrolls.personId }).from(payrolls).where(eq(payrolls.status, "unpaid")),
+    db.select({ amount: expenses.amount, spentOn: expenses.spentOn }).from(expenses).where(gte(expenses.spentOn, startYmd)),
+    listContracts(),
+    listPartners(),
+  ]);
+
+  const months = new Map<string, MonthStat>(keys.map((k) => [k, { key: k, client: 0, partner: 0, payroll: 0, other: 0 }]));
+  const pkgOf = new Map(contractRows.map((c) => [c.id, c.packageName]));
+  const pkg = new Map<string, number>();
+  for (const p of pays) {
+    const m = months.get(toYmd(p.paidAt).slice(0, 7));
+    if (!m) continue;
+    if (p.type === "partner_contract") {
+      m.partner += p.amount;
+      pkg.set("Đối tác (tiệm)", (pkg.get("Đối tác (tiệm)") ?? 0) + p.amount);
+    } else {
+      m.client += p.amount;
+      const name = pkgOf.get(p.targetId) ?? "Khác";
+      pkg.set(name, (pkg.get(name) ?? 0) + p.amount);
+    }
+  }
+  for (const p of paidPayrolls) {
+    const m = p.paidAt && months.get(toYmd(p.paidAt).slice(0, 7));
+    if (m) m.payroll += p.amount;
+  }
+  for (const e of exp) {
+    const m = months.get(e.spentOn.slice(0, 7));
+    if (m) m.other += e.amount;
+  }
+
+  const owing = contractRows.filter((c) => c.status !== "cancelled" && c.totalAmount - c.paid > 0);
+  const partnerOwing = partnerRows.filter((p) => p.total - p.paid > 0);
+
+  return {
+    months: keys.map((k) => months.get(k)!),
+    packages: [...pkg.entries()].map(([name, value]) => ({ name, value })).filter((s) => s.value > 0).sort((a, b) => b.value - a.value),
+    clientDebt: owing.reduce((s, c) => s + c.totalAmount - c.paid, 0),
+    clientDebtCount: owing.length,
+    partnerDebt: partnerOwing.reduce((s, p) => s + p.total - p.paid, 0),
+    partnerDebtCount: partnerOwing.length,
+    payrollDebt: unpaid.reduce((s, p) => s + p.amount, 0),
+    payrollDebtPeople: new Set(unpaid.map((p) => p.personId ?? 0)).size,
+  };
+}
+
+export type ScheduleCrew = { role: CrewRole; name: string; phone: string | null; confirmed: boolean };
+export type ScheduleRow = {
+  shootId: string;
+  shareToken: string;
+  taskId: string | null;
+  contractId: string;
+  code: string;
+  clientName: string;
+  clientPhone: string | null;
+  packageName: string;
+  label: string | null;
+  date: string;
+  time: string | null;
+  durationMinutes: number | null;
+  status: TaskStatus;
+  locationMode: "single" | "bride_groom";
+  location: string | null;
+  brideLocation: string | null;
+  groomLocation: string | null;
+  crew: ScheduleCrew[];
+};
+
+/** Các buổi chụp có ngày nằm trong [from, to], xếp theo ngày giờ. Bỏ hợp đồng đã huỷ. */
+export async function shootSchedule(from: string, to: string): Promise<ScheduleRow[]> {
+  const db = await getDb();
+  const rows = await db
+    .select({
+      shoot: shoots,
+      contract: { code: contracts.code, clientName: contracts.clientName, phone: contracts.phone, packageName: contracts.packageName, status: contracts.status },
+      task: { dueDate: tasks.dueDate, dueTime: tasks.dueTime, status: tasks.status, durationMinutes: tasks.durationMinutes },
+    })
+    .from(shoots)
+    .innerJoin(contracts, eq(contracts.id, shoots.contractId))
+    .leftJoin(tasks, eq(tasks.id, shoots.taskId))
+    .orderBy(asc(shoots.sortOrder));
+  const inRange = rows
+    .map((r) => ({ ...r, date: r.task?.dueDate ?? r.shoot.shootDate }))
+    .filter((r) => r.contract.status !== "cancelled" && r.date && r.date >= from && r.date <= to);
+  const ids = [...new Set(inRange.flatMap((r) => CREW_ROLES.map((k) => r.shoot[`${k}Id`]).filter((x): x is number => !!x)))];
+  const staff = ids.length ? await db.select({ id: people.id, name: people.name, phone: people.phone }).from(people).where(inArray(people.id, ids)) : [];
+  return inRange
+    .map((r): ScheduleRow => {
+      const s = r.shoot;
+      return {
+        shootId: s.id,
+        shareToken: s.shareToken,
+        taskId: s.taskId,
+        contractId: s.contractId,
+        code: r.contract.code,
+        clientName: r.contract.clientName,
+        clientPhone: r.contract.phone,
+        packageName: r.contract.packageName,
+        label: s.label,
+        date: r.date!,
+        time: r.task?.dueTime ?? s.shootTime,
+        durationMinutes: r.task?.durationMinutes ?? s.durationMinutes,
+        status: (r.task?.status ?? "todo") as TaskStatus,
+        locationMode: s.locationMode,
+        location: s.location,
+        brideLocation: s.brideLocation,
+        groomLocation: s.groomLocation,
+        crew: CREW_ROLES.flatMap((k) => {
+          const pid = s[`${k}Id`];
+          if (!pid) return [];
+          const p = staff.find((x) => x.id === pid);
+          return [{ role: k, name: p?.name ?? "?", phone: p?.phone ?? null, confirmed: s[CONFIRM_KEY[k].flag] }];
+        }),
+      };
+    })
+    .sort((a, b) => (a.date + (a.time ?? "99")).localeCompare(b.date + (b.time ?? "99")));
+}
+
