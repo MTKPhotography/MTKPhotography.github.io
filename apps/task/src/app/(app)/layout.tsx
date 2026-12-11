@@ -3,6 +3,8 @@ import { BottomNav, Logo, Sidebar, TopTools } from "@/components/nav";
 import { requireUser } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
+/** Vercel cắt sau 20 giây nếu trang vẫn chưa xong (để hiện trang lỗi thay vì quay mãi). */
+export const maxDuration = 20;
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   await requireUser();

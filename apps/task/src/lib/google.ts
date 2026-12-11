@@ -51,6 +51,7 @@ type TokenResponse = {
 
 export async function exchangeCode(code: string): Promise<TokenResponse> {
   const res = await fetch(TOKEN_URL, {
+    signal: AbortSignal.timeout(10_000),
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({
@@ -94,6 +95,7 @@ export async function getAccessToken(): Promise<string> {
     return tokens.accessToken;
   }
   const res = await fetch(TOKEN_URL, {
+    signal: AbortSignal.timeout(10_000),
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({
@@ -133,6 +135,7 @@ export class GoogleApiError extends Error {
 async function calFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
   const token = await getAccessToken();
   const res = await fetch(`${CAL_API}${path}`, {
+    signal: AbortSignal.timeout(10_000),
     ...init,
     headers: {
       Authorization: `Bearer ${token}`,

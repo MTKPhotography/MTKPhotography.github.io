@@ -12,6 +12,7 @@ import { MONTH_NAMES, shortDate, todayYmd, weekdayLong, weekdayShort } from "@/l
 import { listTasks } from "@/lib/data";
 import { formatVnd } from "@/lib/money";
 import { crmOrigin } from "@/lib/price-lists";
+import { withTimeout } from "@/lib/timeout";
 
 const monthLabel = (ym: string) => `${MONTH_NAMES[Number(ym.slice(5)) - 1]}/${ym.slice(0, 4)}`;
 const monthShort = (ym: string) => MONTH_NAMES[Number(ym.slice(5)) - 1];
@@ -40,9 +41,9 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const to = thang === "nay" ? monthEnd(thisMonth) : monthEnd(nextMonth);
 
   const [money, schedule, overdue, origin] = await Promise.all([
-    dashboardMoney(today),
-    shootSchedule(from, to),
-    listTasks({ statuses: ["todo", "doing"], to: today }),
+    withTimeout(dashboardMoney(today), 15_000, "tong-quan/tien"),
+    withTimeout(shootSchedule(from, to), 15_000, "tong-quan/lich-chup"),
+    withTimeout(listTasks({ statuses: ["todo", "doing"], to: today }), 15_000, "tong-quan/viec"),
     crmOrigin(),
   ]);
   const overdueCount = overdue.filter((t) => t.dueDate && t.dueDate < today).length;

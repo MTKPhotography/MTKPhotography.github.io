@@ -52,11 +52,13 @@ export function AutoSync() {
           if (!cancelled && d?.changed) router.refresh();
         })
         .catch(() => {});
-    run();
+    // Đợi trang hiện xong rồi mới đồng bộ, để không tranh kết nối với trang đang tải.
+    const first = setTimeout(run, 3000);
     const onVisible = () => document.visibilityState === "visible" && run();
     document.addEventListener("visibilitychange", onVisible);
     return () => {
       cancelled = true;
+      clearTimeout(first);
       document.removeEventListener("visibilitychange", onVisible);
     };
   }, [router]);
