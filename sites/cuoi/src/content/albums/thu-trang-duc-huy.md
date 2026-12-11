@@ -6,13 +6,6 @@ description: Album mẫu – thay bằng album thật của bạn.
 cover: /src/assets/uploads/mtk00637.webp
 featured: true
 images:
-  - /src/assets/uploads/mtk09111.webp
-  - /src/assets/uploads/mtk09119.webp
-  - /src/assets/uploads/mtk09132.webp
-  - /src/assets/uploads/mtk09144.webp
-  - /src/assets/uploads/mtk09153.webp
-  - /src/assets/uploads/mtk09187.webp
-  - /src/assets/uploads/mtk09444.webp
   - /src/assets/uploads/mtk00167.webp
   - /src/assets/uploads/mtk00185.webp
   - /src/assets/uploads/mtk00195.webp
@@ -41,7 +34,13 @@ images:
   - /src/assets/uploads/mtk09075.webp
   - /src/assets/uploads/mtk09093.webp
   - /src/assets/uploads/mtk09096.webp
+  - /src/assets/uploads/mtk09111.webp
+  - /src/assets/uploads/mtk09119.webp
   - /src/assets/uploads/mtk09128.webp
+  - /src/assets/uploads/mtk09132.webp
+  - /src/assets/uploads/mtk09144.webp
+  - /src/assets/uploads/mtk09153.webp
+  - /src/assets/uploads/mtk09187.webp
   - /src/assets/uploads/mtk09233.webp
   - /src/assets/uploads/mtk09244.webp
   - /src/assets/uploads/mtk09268.webp
@@ -52,6 +51,7 @@ images:
   - /src/assets/uploads/mtk09404.webp
   - /src/assets/uploads/mtk09410.webp
   - /src/assets/uploads/mtk09421.webp
+  - /src/assets/uploads/mtk09444.webp
   - /src/assets/uploads/mtk09507.webp
   - /src/assets/uploads/mtk09532.webp
   - /src/assets/uploads/mtk09648.webp

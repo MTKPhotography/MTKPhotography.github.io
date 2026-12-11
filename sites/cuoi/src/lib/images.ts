@@ -40,3 +40,17 @@ export function albumCover(data: { cover: string; images: string[] }): ImageMeta
   if (!found) throw new Error(`Album không có ảnh nào dùng được (ảnh bìa: ${data.cover})`);
   return found;
 }
+
+const fileName = (p: string) => p.split("/").pop()!.toLowerCase();
+
+/** Bỏ ảnh trùng; khi byName bật thì xếp theo tên file, hiểu đúng số (MTK00167 trước MTK09758). */
+export function orderPaths(paths: string[], byName = true): string[] {
+  const seen = new Set<string>();
+  const unique = paths.filter((p) => {
+    const k = fileName(p);
+    if (seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  });
+  return byName ? unique.sort((a, b) => fileName(a).localeCompare(fileName(b), "vi", { numeric: true })) : unique;
+}

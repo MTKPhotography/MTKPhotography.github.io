@@ -11,6 +11,7 @@ export const brand: Brand = {
   zalo: site.zalo,
   area: site.area,
   footerQuote: site.footerQuote,
+  privacyUrl: "/chinh-sach-bao-mat/",
 };
 
 export const nav: NavItem[] = [

@@ -4,7 +4,7 @@ import BookingForm from "@photo/theme/components/BookingForm.astro";
 import { brand, nav, cta, site } from "../lib/site";
 
 const steps = [
-  ["Gửi thông tin", "Điền form bên cạnh, hoặc nhắn Zalo cho studio."],
+  ["Gửi thông tin", "Điền form, chưa chốt ngày hay địa điểm cũng không sao. Hoặc nhắn Zalo cho studio."],
   ["Tư vấn & báo giá", "Studio nhắn Zalo hoặc Facebook, báo lịch trống, tư vấn và gửi báo giá phù hợp. Đặt cọc 30% để giữ ngày."],
   ["Ngày chụp", "Hai bạn cứ tận hưởng, phần lưu giữ khoảnh khắc để studio lo."],
   ["Chọn ảnh & nhận ảnh", "Xem và chọn ảnh yêu thích online, nhận ảnh đã chỉnh qua link tải về."],
@@ -23,7 +23,7 @@ const steps = [
       </ol>
     </div>
     <div class="form-wrap">
-      <BookingForm endpoint={site.taskUrl} zalo={site.zalo} phone={site.phone} />
+      <BookingForm endpoint={site.taskUrl} zalo={site.zalo} phone={site.phone} title="Trao đổi với MTK" studio="MTK" privacyUrl={brand.privacyUrl} />
     </div>
   </section>
 </BaseLayout>

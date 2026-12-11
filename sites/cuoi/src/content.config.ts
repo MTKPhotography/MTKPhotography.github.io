@@ -12,6 +12,7 @@ const albums = defineCollection({
     cover: z.string(),
     featured: z.boolean().default(false),
     images: z.array(z.string()).default([]),
+    sortByName: z.boolean().default(true),
   }),
 });
 

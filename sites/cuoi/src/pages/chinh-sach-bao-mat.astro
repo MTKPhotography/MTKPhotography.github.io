@@ -1,0 +1,35 @@
+---
+import BaseLayout from "@photo/theme/components/BaseLayout.astro";
+import { brand, nav, cta, site } from "../lib/site";
+const zaloNum = site.zalo.replace(/\D/g, "");
+const tel = site.phone.replace(/[^\d+]/g, "");
+---
+<BaseLayout title="Chính sách bảo mật" description={`Cách ${site.brandName} thu thập và sử dụng thông tin khi bạn gửi form đặt lịch.`} brand={brand} nav={nav} cta={cta}>
+  <article class="wrap page">
+    <p class="eyebrow">thông tin của bạn</p>
+    <h1>Chính sách bảo mật</h1>
+    <p class="lead">{site.brandName} chỉ dùng thông tin bạn gửi để liên hệ tư vấn và sắp xếp lịch chụp cho hai bạn.</p>
+
+    <h2>Studio thu thập những gì</h2>
+    <p>Khi bạn gửi form đặt lịch: họ tên, số điện thoại, email (nếu có), dịch vụ quan tâm, ngày và địa điểm dự kiến, ngân sách và lời nhắn của bạn.</p>
+
+    <h2>Dùng để làm gì</h2>
+    <ul>
+      <li>Liên hệ lại với bạn qua điện thoại, Zalo hoặc email để tư vấn và gửi báo giá.</li>
+      <li>Sắp xếp lịch chụp và chuẩn bị cho ngày chụp nếu hai bạn đặt lịch.</li>
+    </ul>
+
+    <h2>Lưu trữ và chia sẻ</h2>
+    <p>Thông tin được lưu trong hệ thống quản lý khách hàng nội bộ của studio, chỉ studio xem được. Studio không bán và không chia sẻ thông tin của bạn cho bên thứ ba.</p>
+
+    <h2>Xem, sửa hoặc xóa thông tin</h2>
+    <p>Bạn muốn xem lại, sửa hoặc xóa thông tin của mình, hãy nhắn <a href={`https://zalo.me/${zaloNum}`} target="_blank" rel="noopener">Zalo</a> hoặc gọi <a href={`tel:${tel}`}>{site.phone}</a>. Studio sẽ xử lý sớm nhất có thể.</p>
+  </article>
+</BaseLayout>
+<style>
+  .page { max-width: 760px; padding-block: clamp(56px, 9vw, 112px) var(--section); }
+  h1 { font-size: clamp(2.2rem, 6vw, 3.6rem); }
+  h2 { font-size: 1.3rem; margin-top: 2em; }
+  p, li { color: var(--muted); }
+  a { color: var(--text); }
+</style>

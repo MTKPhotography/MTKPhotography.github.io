@@ -30,6 +30,10 @@ const full = await Promise.all(
   @media (min-width: 1000px) { .gallery { columns: 3; column-gap: 16px; } }
   .item { display: block; margin-bottom: 12px; break-inside: avoid; cursor: zoom-in; overflow: hidden; background: var(--bg-alt); }
   @media (min-width: 1000px) { .item { margin-bottom: 16px; } }
+  /* Khi có JS: chia ảnh vào từng cột, ảnh 1, 2, 3 nằm hàng đầu từ trái sang phải */
+  .gallery.masonry { columns: auto; display: flex; align-items: flex-start; gap: 12px; }
+  @media (min-width: 1000px) { .gallery.masonry { gap: 16px; } }
+  .gallery.masonry > :global(.col) { flex: 1 1 0; min-width: 0; }
   .item :global(img) { width: 100%; transition: transform .6s ease, opacity .3s; }
   .item:hover :global(img) { transform: scale(1.02); }
 
@@ -85,6 +89,32 @@ const full = await Promise.all(
       if (e.key === "ArrowLeft") show(index - 1);
       if (e.key === "ArrowRight") show(index + 1);
     });
+
+    // Xếp so le nhưng theo thứ tự đọc: lần lượt từng ảnh vào cột đang thấp nhất.
+    // Chiều cao tính từ kích thước ảnh nên không cần chờ ảnh tải xong.
+    const colCount = () => (innerWidth >= 1000 ? 3 : innerWidth >= 600 ? 2 : 1);
+    let built = 0;
+    const layout = () => {
+      const n = colCount();
+      if (n === built) return;
+      built = n;
+      const cols = Array.from({ length: n }, () => {
+        const c = document.createElement("div");
+        c.className = "col";
+        return c;
+      });
+      const heights = new Array(n).fill(0);
+      for (const a of links) {
+        const i = heights.indexOf(Math.min(...heights));
+        cols[i].append(a);
+        heights[i] += (Number(a.dataset.h) || 1) / (Number(a.dataset.w) || 1) + 0.04;
+      }
+      gallery.replaceChildren(...cols);
+      gallery.classList.add("masonry");
+    };
+    layout();
+    let t = 0;
+    addEventListener("resize", () => { clearTimeout(t); t = window.setTimeout(layout, 150); });
 
     // vuốt trên điện thoại
     let startX = 0, startY = 0;

@@ -45,7 +45,7 @@ const year = new Date().getFullYear();
   </div>
 
   <div class="bottom">
-    <span class="copy">© {year} {brand.name}</span>
+    <span class="copy">© {year} {brand.name}{brand.privacyUrl && <> · <a href={brand.privacyUrl}>Chính sách bảo mật</a></>}</span>
     {nav.length > 0 && (
       <nav class="links" aria-label="Liên kết cuối trang">
         {nav.map((item) => <a href={item.href}>{item.label}</a>)}
@@ -89,6 +89,7 @@ const year = new Date().getFullYear();
     font-size: .8rem;
   }
   .copy { opacity: .6; }
+  .copy a { text-decoration: underline; text-underline-offset: 3px; }
   .links { display: flex; flex-wrap: wrap; gap: 8px 24px; }
   .links a { opacity: .75; text-decoration: none; letter-spacing: .03em; text-transform: uppercase; font-weight: 600; font-size: .74rem; }
   .links a:hover { opacity: 1; }

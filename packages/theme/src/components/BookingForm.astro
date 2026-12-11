@@ -3,12 +3,16 @@
  * Form đặt lịch. Có `endpoint` (MTK CRM) thì gửi thẳng vào app quản lý công việc;
  * chưa có thì chép nội dung để khách dán vào Zalo.
  */
+import { sendIcon } from "./icons";
 interface Props {
   endpoint?: string;
   zalo: string;
   phone: string;
+  title?: string;
+  studio?: string;
+  privacyUrl?: string;
 }
-const { endpoint = "", zalo, phone } = Astro.props;
+const { endpoint = "", zalo, phone, title = "Trao đổi với MTK", studio = "MTK", privacyUrl = "/chinh-sach-bao-mat/" } = Astro.props;
 const plans = [
   "Chụp ảnh cưới (ngày cưới)",
   "Chụp ảnh pre-wedding",
@@ -17,75 +21,64 @@ const plans = [
   "Chụp lễ ăn hỏi / đính hôn",
   "Khác",
 ];
-const readiness = ["Sẵn sàng đặt ngay", "Đang so sánh giá", "Tôi muốn thêm thông tin"];
-const sources = ["Facebook", "Instagram", "TikTok", "Google", "Bạn bè giới thiệu", "Khác"];
 const zaloNum = zalo.replace(/\D/g, "");
 const tel = phone.replace(/[^\d+]/g, "");
 ---
 <form class="booking" data-endpoint={endpoint} data-zalo={`https://zalo.me/${zaloNum}`} novalidate>
+  <h2 class="title">{title}</h2>
   <div class="row2">
     <label>
-      <span>Tên của bạn *</span>
-      <input name="name" required autocomplete="name" maxlength="120" />
+      <span>Họ và tên *</span>
+      <input name="name" required autocomplete="name" maxlength="120" placeholder="Họ và tên của bạn" />
     </label>
     <label>
-      <span>Tên đối tác *</span>
-      <input name="partner" required maxlength="120" />
+      <span>Địa chỉ email</span>
+      <input name="email" type="email" inputmode="email" autocomplete="email" maxlength="200" placeholder="email@vidu.com" />
     </label>
   </div>
   <div class="row2">
     <label>
-      <span>Email *</span>
-      <input name="email" type="email" inputmode="email" required autocomplete="email" maxlength="200" />
+      <span>Số điện thoại *</span>
+      <input name="phone" type="tel" inputmode="tel" required autocomplete="tel" maxlength="30" placeholder="0901 234 567" />
     </label>
     <label>
-      <span>Số điện thoại / Zalo *</span>
-      <input name="phone" type="tel" inputmode="tel" required autocomplete="tel" maxlength="30" />
-    </label>
-  </div>
-  <label>
-    <span>Liên hệ khác (Facebook / Instagram)</span>
-    <input name="contact" maxlength="300" placeholder="Link hoặc tên Facebook, Instagram..." />
-  </label>
-  <div class="row2">
-    <label>
-      <span>Kế hoạch của bạn là gì? *</span>
+      <span>Dịch vụ quan tâm *</span>
       <select name="plan" required>
-        <option value="">Chọn</option>
+        <option value="">Chọn dịch vụ</option>
         {plans.map((p) => <option value={p}>{p}</option>)}
       </select>
     </label>
+  </div>
+  <div class="field">
     <label>
-      <span>Ngày *</span>
+      <span>Ngày dự kiến *</span>
       <input name="date" type="date" required />
+    </label>
+    <label class="check"><input type="checkbox" name="dateOpen" value="1" /> Chưa chốt ngày</label>
+  </div>
+  <div class="row2">
+    <div class="field">
+      <label>
+        <span>Địa điểm tổ chức *</span>
+        <input name="location" required maxlength="300" placeholder="Biên Hòa, Đồng Nai..." />
+      </label>
+      <label class="check"><input type="checkbox" name="locationOpen" value="1" /> Chưa chốt địa điểm</label>
+    </div>
+    <label>
+      <span>Ngân sách dự kiến</span>
+      <input name="budget" maxlength="200" placeholder="Ví dụ: 15–20 triệu" />
     </label>
   </div>
   <label>
-    <span>Bạn dự định chi bao nhiêu cho dịch vụ chụp ảnh/quay phim?</span>
-    <input name="budget" maxlength="200" />
+    <span>Lời nhắn</span>
+    <textarea name="message" rows="6" maxlength="2900" placeholder={`Chia sẻ với ${studio} về mong muốn, phong cách, địa điểm hoặc yêu cầu riêng...`}></textarea>
   </label>
-  <div class="row2">
-    <label>
-      <span>Bạn đã sẵn sàng đặt dịch vụ chưa? *</span>
-      <select name="ready" required>
-        <option value="">Chọn</option>
-        {readiness.map((p) => <option value={p}>{p}</option>)}
-      </select>
-    </label>
-    <label>
-      <span>Bạn biết đến chúng tôi qua đâu?</span>
-      <select name="source">
-        <option value="">Chọn</option>
-        {sources.map((p) => <option value={p}>{p}</option>)}
-      </select>
-    </label>
-  </div>
   <!-- ô ẩn chống spam -->
   <label class="hp" aria-hidden="true">Website <input name="website" tabindex="-1" autocomplete="off" /></label>
 
   <p class="error" role="alert" hidden></p>
-  <button class="btn btn-solid submit" type="submit">Gửi thông tin</button>
-  <p class="note">Studio sẽ nhắn Zalo hoặc Facebook để tư vấn và gửi báo giá cho bạn. Cần gấp: <a href={`tel:${tel}`}>{phone}</a>.</p>
+  <button class="btn btn-solid submit" type="submit"><span class="label">Gửi thông tin</span><Fragment set:html={sendIcon} /></button>
+  <p class="note">Khi gửi biểu mẫu, bạn đồng ý để {studio} lưu và sử dụng thông tin của bạn để liên hệ tư vấn, theo <a href={privacyUrl}>Chính sách bảo mật</a>. Cần gấp: <a href={`tel:${tel}`}>{phone}</a>.</p>
 </form>
 
 <div class="done" hidden>
@@ -104,31 +97,37 @@ const tel = phone.replace(/[^\d+]/g, "");
 </div>
 
 <style>
-  .booking { display: grid; gap: 20px; }
-  .row2 { display: grid; gap: 20px; }
+  .booking { display: grid; gap: 24px; }
+  .title { margin: 0 0 4px; font-size: clamp(1.5rem, 3vw, 2rem); }
+  .row2 { display: grid; gap: 24px; align-items: start; }
   @media (min-width: 640px) { .row2 { grid-template-columns: 1fr 1fr; } }
-  label { display: grid; gap: 8px; }
-  label span { font-size: .85rem; font-weight: 500; color: var(--muted); }
+  .field { display: grid; gap: 12px; }
+  label { display: grid; gap: 10px; }
+  label span { font-size: .74rem; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; color: var(--text); }
   input, select, textarea {
     width: 100%; min-height: 52px; padding: 12px 16px;
     font: inherit; color: var(--text);
-    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+    background: #fff; border: 1px solid var(--line); border-radius: var(--radius);
     transition: border-color .2s;
   }
-  textarea { resize: vertical; min-height: 120px; }
+  input::placeholder, textarea::placeholder { color: #a7a29a; }
+  input:disabled { background: var(--bg); color: var(--muted); cursor: not-allowed; }
+  textarea { resize: vertical; min-height: 150px; }
   input:focus, select:focus, textarea:focus { outline: none; border-color: var(--text); }
   input[aria-invalid="true"], select[aria-invalid="true"] { border-color: #a33a2c; }
+  .check { display: flex; align-items: center; gap: 10px; font-size: .92rem; color: var(--muted); cursor: pointer; width: fit-content; }
+  .check input { width: 18px; height: 18px; min-height: 0; padding: 0; margin: 0; accent-color: var(--text); cursor: pointer; }
   .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
   .error { margin: 0; padding: 12px 16px; background: #f0dcd7; color: #8a2f23; font-size: .92rem; }
-  .submit { justify-self: start; min-width: 240px; }
+  .submit { width: 100%; margin-top: 16px; display: inline-flex; align-items: center; justify-content: center; gap: 12px; }
   .submit[disabled] { opacity: .6; cursor: progress; }
-  .note { font-size: .88rem; color: var(--muted); margin: 0; }
+  .note { font-size: .88rem; line-height: 1.6; color: var(--muted); margin: 0; }
+  .note a { color: var(--text); }
   .done h2, .copied h2 { margin-bottom: .3em; }
   .preview {
     white-space: pre-wrap; font: .9rem/1.6 var(--font-body); color: var(--muted);
     background: var(--surface); border: 1px solid var(--line); padding: 16px; margin: 0 0 24px;
   }
-  @media (max-width: 639px) { .submit { width: 100%; } }
 </style>
 
 <script>
@@ -147,20 +146,35 @@ const tel = phone.replace(/[^\d+]/g, "");
       errorBox.hidden = false;
     };
 
+    // "Chưa chốt": khóa ô tương ứng, không bắt buộc nữa.
+    const toggle = (box: string, field: string) => {
+      const cb = form.querySelector<HTMLInputElement>(`input[name="${box}"]`)!;
+      const input = form.querySelector<HTMLInputElement>(`input[name="${field}"]`)!;
+      cb.addEventListener("change", () => {
+        input.disabled = cb.checked;
+        input.required = !cb.checked;
+        if (cb.checked) input.removeAttribute("aria-invalid");
+      });
+    };
+    toggle("dateOpen", "date");
+    toggle("locationOpen", "location");
+
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
       errorBox.hidden = true;
-      const data = Object.fromEntries(new FormData(form)) as Record<string, string>;
+      const raw = Object.fromEntries(new FormData(form)) as Record<string, string>;
+      const dateOpen = !!raw.dateOpen;
+      const locationOpen = !!raw.locationOpen;
       // Kiểm tra lần lượt các ô bắt buộc, báo ô đầu tiên còn thiếu.
-      const digits = (data.phone ?? "").replace(/\D/g, "");
+      const digits = (raw.phone ?? "").replace(/\D/g, "");
+      const email = raw.email?.trim() ?? "";
       const checks: [string, boolean, string][] = [
-        ["name", !!data.name?.trim(), "Bạn cho studio xin tên nhé."],
-        ["partner", !!data.partner?.trim(), "Bạn cho studio xin tên đối tác nhé."],
-        ["email", /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email?.trim() ?? ""), "Email chưa đúng, bạn kiểm tra lại giúp mình nhé."],
+        ["name", !!raw.name?.trim(), "Bạn cho studio xin tên nhé."],
+        ["email", !email || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email), "Email chưa đúng, bạn kiểm tra lại giúp mình nhé."],
         ["phone", digits.length >= 9, "Số điện thoại chưa đúng, bạn kiểm tra lại giúp mình nhé."],
-        ["plan", !!data.plan, "Bạn chọn kế hoạch của mình giúp studio nhé."],
-        ["date", !!data.date, "Bạn chọn ngày dự kiến giúp studio nhé."],
-        ["ready", !!data.ready, "Bạn cho studio biết đã sẵn sàng đặt chưa nhé."],
+        ["plan", !!raw.plan, "Bạn chọn dịch vụ quan tâm giúp studio nhé."],
+        ["date", dateOpen || !!raw.date, "Bạn chọn ngày dự kiến, hoặc tích \"Chưa chốt ngày\" nhé."],
+        ["location", locationOpen || !!raw.location?.trim(), "Bạn cho studio biết địa điểm, hoặc tích \"Chưa chốt địa điểm\" nhé."],
       ];
       let firstBad: string | null = null;
       for (const [field, ok, msg] of checks) {
@@ -172,19 +186,31 @@ const tel = phone.replace(/[^\d+]/g, "");
         return;
       }
 
+      const message = [dateOpen && "Ngày: chưa chốt", raw.message?.trim()].filter(Boolean).join("\n");
+      const data = {
+        name: raw.name,
+        email,
+        phone: raw.phone,
+        plan: raw.plan,
+        date: dateOpen ? "" : raw.date,
+        location: locationOpen ? "Chưa chốt" : (raw.location ?? ""),
+        budget: raw.budget ?? "",
+        message,
+        website: raw.website ?? "",
+      };
+
       if (!endpoint) {
         // Chưa nối MTK CRM: chép nội dung để dán vào Zalo.
         const lines = [
           "Chào studio, mình muốn đặt lịch:",
-          `- Tên: ${data.name} & ${data.partner}`,
-          `- Email: ${data.email}`,
-          `- SĐT/Zalo: ${data.phone}`,
-          data.contact && `- Liên hệ khác: ${data.contact}`,
-          `- Kế hoạch: ${data.plan}`,
-          `- Ngày: ${data.date.split("-").reverse().join("/")}`,
+          `- Tên: ${data.name}`,
+          data.email && `- Email: ${data.email}`,
+          `- SĐT: ${data.phone}`,
+          `- Dịch vụ: ${data.plan}`,
+          `- Ngày: ${dateOpen ? "chưa chốt" : data.date.split("-").reverse().join("/")}`,
+          `- Địa điểm: ${data.location}`,
           data.budget && `- Ngân sách dự kiến: ${data.budget}`,
-          `- Sẵn sàng đặt: ${data.ready}`,
-          data.source && `- Biết studio qua: ${data.source}`,
+          raw.message?.trim() && `- Lời nhắn: ${raw.message.trim()}`,
         ].filter(Boolean).join("\n");
         try { await navigator.clipboard.writeText(lines); } catch { /* vẫn hiện nội dung để chép tay */ }
         form.hidden = true;
@@ -194,8 +220,9 @@ const tel = phone.replace(/[^\d+]/g, "");
         return;
       }
 
+      const label = submit.querySelector<HTMLElement>(".label")!;
       submit.disabled = true;
-      submit.textContent = "Đang gửi...";
+      label.textContent = "Đang gửi...";
       try {
         const res = await fetch(endpoint.replace(/\/$/, "") + "/api/public/booking", {
           method: "POST",
@@ -211,7 +238,7 @@ const tel = phone.replace(/[^\d+]/g, "");
         showError(`${err instanceof Error ? err.message : "Chưa gửi được."} Bạn có thể nhắn Zalo trực tiếp cho studio.`);
       } finally {
         submit.disabled = false;
-        submit.textContent = "Gửi thông tin";
+        label.textContent = "Gửi thông tin";
       }
     });
   }

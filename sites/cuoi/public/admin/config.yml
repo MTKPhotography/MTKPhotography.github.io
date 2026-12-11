@@ -42,7 +42,8 @@ collections:
       - { name: description, label: "Mô tả ngắn (hiện trên Google)", widget: string, required: false }
       - { name: cover, label: "Ảnh bìa (chỉ 1 ảnh)", widget: image }
       - { name: featured, label: "Ghim lên đầu danh sách", widget: boolean, default: false, hint: "Tất cả album đều hiện trên trang chủ. Bật mục này để album nằm ở đầu." }
-      - { name: images, label: "Ảnh trong album (chọn được nhiều ảnh cùng lúc)", widget: image, multiple: true, hint: "Bấm Browse ở ô này, rồi bấm Upload và chọn nhiều ảnh, hoặc tích nhiều ảnh có sẵn rồi bấm Insert. Kéo thả để đổi thứ tự." }
+      - { name: images, label: "Ảnh trong album (chọn được nhiều ảnh cùng lúc)", widget: image, multiple: true, hint: "Bấm Browse ở ô này, rồi bấm Upload và chọn nhiều ảnh, hoặc tích nhiều ảnh có sẵn rồi bấm Insert. Thứ tự trên web: xem ô \"Tự xếp ảnh theo tên file\" bên dưới." }
+      - { name: sortByName, label: "Tự xếp ảnh theo tên file", widget: boolean, default: true, hint: "Bật: web xếp ảnh theo tên file (MTK00167 → MTK09758), không cần sắp xếp tay. Tắt: web theo đúng thứ tự bạn kéo thả ở ô trên." }
       - { name: body, label: "Lời kể (không bắt buộc)", widget: markdown, required: false }
 
   - name: posts
