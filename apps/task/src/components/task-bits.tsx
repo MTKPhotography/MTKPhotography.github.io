@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { Person, Task, TaskGroup, TaskStatus } from "@/db/schema";
+import type { CrewRole, Person, Task, TaskGroup, TaskStatus } from "@/db/schema";
 import { friendlyDate, todayYmd } from "@/lib/dates";
 import { formatPhone, mapsUrl, phoneDigits, zaloUrl } from "@/lib/text";
 import { IconClock, IconPhone, IconPin, IconUser } from "./icons";
@@ -34,16 +34,22 @@ export function GroupChip({ group }: { group?: TaskGroup | null }) {
   );
 }
 
+/** Ê-kíp của việc thuộc hợp đồng: vai, tên, đã bấm nhận lịch chưa. */
+export type TaskCrew = { role: CrewRole; name: string; confirmed: boolean }[];
+const CREW_SHORT: Record<CrewRole, string> = { photo: "Photo", makeup: "Makeup", video: "Quay" };
+
 export function TaskCard({
   task,
   groups,
   people,
   showDate = true,
+  crew,
 }: {
   task: Task;
   groups: TaskGroup[];
   people: Person[];
   showDate?: boolean;
+  crew?: TaskCrew;
 }) {
   const group = groups.find((g) => g.id === task.groupId);
   const person = people.find((p) => p.id === task.assigneeId);
@@ -78,11 +84,22 @@ export function TaskCard({
           {(task.customerName || person) && (
             <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
               {task.customerName && <span>Khách: {task.customerName}</span>}
-              {person && (
+              {person && !crew?.length && (
                 <span className="inline-flex items-center gap-1">
                   <IconUser size={14} /> {person.name}
                 </span>
               )}
+            </span>
+          )}
+          {!!crew?.length && (
+            <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+              <IconUser size={14} />
+              {crew.map((c) => (
+                <span key={c.role} className={c.confirmed ? "text-ok" : undefined}>
+                  {CREW_SHORT[c.role]}: {c.name}
+                  {c.confirmed ? " ✓ Đã nhận" : ""}
+                </span>
+              ))}
             </span>
           )}
           {task.address && (

@@ -3,8 +3,9 @@ import type { Metadata } from "next";
 import type { Task, TaskStatus } from "@/db/schema";
 import { AutoSubmitForm } from "@/components/auto-submit-form";
 import { PageHeader } from "@/components/page-header";
-import { EmptyState, STATUS_LABEL, TaskCard } from "@/components/task-bits";
+import { EmptyState, STATUS_LABEL, TaskCard, type TaskCrew } from "@/components/task-bits";
 import { getLookups, listTasks, type TaskFilter } from "@/lib/data";
+import { crewForTasks } from "@/lib/contracts";
 import { addDays, friendlyDate, todayYmd } from "@/lib/dates";
 import { IconPlus } from "@/components/icons";
 
@@ -66,6 +67,7 @@ export default async function TasksPage({ searchParams }: { searchParams: Promis
   }
 
   const [{ groups, people }, list] = await Promise.all([getLookups(), listTasks(filter)]);
+  const crew = await crewForTasks(list.map((t) => t.id));
   const hrefWith = (patch: Record<string, string>) => {
     const p = new URLSearchParams();
     const merged = { q, nhom, nguoi, trangthai, han, xem, ...patch };
@@ -126,17 +128,17 @@ export default async function TasksPage({ searchParams }: { searchParams: Promis
       </AutoSubmitForm>
 
       {xem === "bang" ? (
-        <Board tasks={list} groups={groups} people={people} />
+        <Board tasks={list} groups={groups} people={people} crew={crew} />
       ) : list.length === 0 ? (
         <EmptyState>Không có công việc nào khớp bộ lọc.</EmptyState>
       ) : (
-        <GroupedList tasks={list} groups={groups} people={people} today={today} />
+        <GroupedList tasks={list} groups={groups} people={people} crew={crew} today={today} />
       )}
     </>
   );
 }
 
-function GroupedList({ tasks, today, ...lookups }: { tasks: Task[]; today: string } & Parameters<typeof Board>[0]) {
+function GroupedList({ tasks, today, crew, ...lookups }: { tasks: Task[]; today: string } & Parameters<typeof Board>[0]) {
   const sections = new Map<string, Task[]>();
   for (const t of tasks) {
     const key = t.dueDate ?? "none";
@@ -152,7 +154,7 @@ function GroupedList({ tasks, today, ...lookups }: { tasks: Task[]; today: strin
           </h2>
           <div className="flex flex-col gap-2.5">
             {list.map((t) => (
-              <TaskCard key={t.id} task={t} {...lookups} showDate={false} />
+              <TaskCard key={t.id} task={t} {...lookups} showDate={false} crew={crew.get(t.id)} />
             ))}
           </div>
         </section>
@@ -161,7 +163,17 @@ function GroupedList({ tasks, today, ...lookups }: { tasks: Task[]; today: strin
   );
 }
 
-function Board({ tasks, groups, people }: { tasks: Task[]; groups: Parameters<typeof TaskCard>[0]["groups"]; people: Parameters<typeof TaskCard>[0]["people"] }) {
+function Board({
+  tasks,
+  groups,
+  people,
+  crew,
+}: {
+  tasks: Task[];
+  groups: Parameters<typeof TaskCard>[0]["groups"];
+  people: Parameters<typeof TaskCard>[0]["people"];
+  crew: Map<string, TaskCrew>;
+}) {
   const columns: TaskStatus[] = ["todo", "doing", "done", "cancelled"];
   return (
     <div className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-4 sm:mx-0 sm:px-0 lg:grid lg:grid-cols-4 lg:overflow-visible">
@@ -175,7 +187,7 @@ function Board({ tasks, groups, people }: { tasks: Task[]; groups: Parameters<ty
             </h2>
             <div className="flex flex-col gap-2">
               {list.map((t) => (
-                <TaskCard key={t.id} task={t} groups={groups} people={people} />
+                <TaskCard key={t.id} task={t} groups={groups} people={people} crew={crew.get(t.id)} />
               ))}
               {list.length === 0 && <p className="px-1 py-4 text-center text-sm text-muted">Trống</p>}
             </div>

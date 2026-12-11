@@ -36,6 +36,13 @@
       "when": 1796977814900,
       "tag": "0004_price_lists",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796979633175,
+      "tag": "0005_crew_confirm",
+      "breakpoints": true
     }
   ]
 }

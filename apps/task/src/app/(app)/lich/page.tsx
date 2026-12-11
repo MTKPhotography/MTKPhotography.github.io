@@ -5,6 +5,7 @@ import { IconChevron, IconPlus } from "@/components/icons";
 import { PageHeader } from "@/components/page-header";
 import { EmptyState, TaskCard } from "@/components/task-bits";
 import { getLookups, listTasks } from "@/lib/data";
+import { crewForTasks } from "@/lib/contracts";
 import {
   addDays,
   isValidYmd,
@@ -31,6 +32,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
     const weekStart = startOfWeek(isValidYmd(sp.tuan) ? sp.tuan : today);
     const weekEnd = addDays(weekStart, 6);
     const list = await listTasks({ from: weekStart, to: weekEnd, statuses: ["todo", "doing", "done"] });
+    const crew = await crewForTasks(list.map((t) => t.id));
     const days = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
     return (
       <>
@@ -58,7 +60,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
                 {items.length ? (
                   <div className="flex flex-col gap-2">
                     {items.map((t) => (
-                      <TaskCard key={t.id} task={t} groups={groups} people={people} showDate={false} />
+                      <TaskCard key={t.id} task={t} groups={groups} people={people} showDate={false} crew={crew.get(t.id)} />
                     ))}
                   </div>
                 ) : (
@@ -79,6 +81,12 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
   const cells = Array.from({ length: 42 }, (_, i) => addDays(gridStart, i));
   const gridEnd = cells[41];
   const list = await listTasks({ from: gridStart, to: gridEnd, statuses: ["todo", "doing", "done"] });
+  const crew = await crewForTasks(list.map((t) => t.id));
+  /** ✓ khi cả ê-kíp của buổi chụp đã bấm nhận lịch. */
+  const allConfirmed = (t: Task) => {
+    const c = crew.get(t.id);
+    return !!c?.length && c.every((m) => m.confirmed);
+  };
   const byDay = new Map<string, Task[]>();
   for (const t of list) byDay.set(t.dueDate!, [...(byDay.get(t.dueDate!) ?? []), t]);
 
@@ -139,6 +147,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
                       className={`truncate rounded px-1 py-px text-[0.7rem] leading-tight ${t.status === "done" ? "line-through opacity-60" : ""}`}
                       style={{ background: `color-mix(in srgb, ${groupColor(t)} 15%, transparent)`, color: groupColor(t) }}
                     >
+                      {allConfirmed(t) ? "✓ " : ""}
                       {t.dueTime ? `${t.dueTime} ` : ""}
                       {t.title}
                     </span>
@@ -164,7 +173,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
         {selectedTasks.length ? (
           <div className="flex flex-col gap-2.5">
             {selectedTasks.map((t) => (
-              <TaskCard key={t.id} task={t} groups={groups} people={people} showDate={false} />
+              <TaskCard key={t.id} task={t} groups={groups} people={people} showDate={false} crew={crew.get(t.id)} />
             ))}
           </div>
         ) : (

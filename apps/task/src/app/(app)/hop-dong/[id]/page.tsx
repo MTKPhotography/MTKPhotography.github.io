@@ -8,7 +8,9 @@ import { IconPhone, IconPin, IconTrash } from "@/components/icons";
 import { PageHeader, SectionTitle } from "@/components/page-header";
 import { PaymentDialog } from "@/components/payment-dialog";
 import { EmptyState, STATUS_LABEL, STATUS_STYLE } from "@/components/task-bits";
-import { getContract, ROLE_LABEL } from "@/lib/contracts";
+import { CONFIRM_KEY, crewLinkPath, getContract, ROLE_LABEL } from "@/lib/contracts";
+import { CrewShare } from "@/components/crew-share";
+import { crmOrigin } from "@/lib/price-lists";
 import { getLookups } from "@/lib/data";
 import { weekdayShort } from "@/lib/dates";
 import { formatDateTime, formatVnd, formatYmd } from "@/lib/money";
@@ -19,7 +21,7 @@ export const metadata: Metadata = { title: "Hợp đồng" };
 
 export default async function ContractPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const [detail, { people }, bank] = await Promise.all([getContract(id), getLookups(), getSetting("bank")]);
+  const [detail, { people }, bank, origin] = await Promise.all([getContract(id), getLookups(), getSetting("bank"), crmOrigin()]);
   if (!detail) notFound();
   const { contract: c, shoots, payments, payrolls, paid } = detail;
   const remaining = c.totalAmount - paid;
@@ -106,10 +108,18 @@ export default async function ContractPage({ params }: { params: Promise<{ id: s
                       const pid = s[`${r}Id`];
                       if (!pid) return <p key={r} className="text-muted">{ROLE_LABEL[r]}: chưa chọn</p>;
                       const pr = payrolls.find((p) => p.shootId === s.id && p.role === r);
+                      const confirmedAt = s[CONFIRM_KEY[r].at];
                       return (
                         <p key={r}>
                           <span className="text-muted">{ROLE_LABEL[r]}: </span>
                           <strong>{personName(pid)}</strong>
+                          {s[CONFIRM_KEY[r].flag] ? (
+                            <span className="chip ml-2 bg-ok-bg text-ok" title={confirmedAt ? `Nhận lịch lúc ${formatDateTime(confirmedAt)}` : undefined}>
+                              ✓ Đã nhận
+                            </span>
+                          ) : (
+                            <span className="chip ml-2 bg-bg-alt text-muted">Chưa nhận</span>
+                          )}
                           <br />
                           <span className="tabular-nums">{formatVnd(s[`${r}Fee`])}</span>
                           {pr && (
@@ -121,6 +131,36 @@ export default async function ContractPage({ params }: { params: Promise<{ id: s
                       );
                     })}
                   </div>
+                  <CrewShare
+                    brief={{
+                      contractCode: c.code,
+                      clientName: c.clientName,
+                      clientPhone: c.phone,
+                      packageName: c.packageName,
+                      label: s.label,
+                      date: s.date,
+                      time: s.time,
+                      durationMinutes: s.durationMinutes,
+                      locationMode: s.locationMode,
+                      location: s.location,
+                      brideLocation: s.brideLocation,
+                      groomLocation: s.groomLocation,
+                    }}
+                    crew={(["photo", "makeup", "video"] as const).flatMap((r) => {
+                      const pid = s[`${r}Id`];
+                      if (!pid) return [];
+                      const person = people.find((p) => p.id === pid);
+                      return [
+                        {
+                          role: r,
+                          name: person?.name ?? "?",
+                          phone: person?.phone ?? null,
+                          confirmed: s[CONFIRM_KEY[r].flag],
+                          link: origin + crewLinkPath(s.id, r, s.shareToken),
+                        },
+                      ];
+                    })}
+                  />
                 </article>
               );
             })}

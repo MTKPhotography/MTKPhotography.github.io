@@ -1,5 +1,5 @@
 import "server-only";
-import { randomBytes } from "node:crypto";
+import { randomBytes, timingSafeEqual } from "node:crypto";
 import { and, asc, desc, eq, inArray, like, sql } from "drizzle-orm";
 import { getDb } from "@/db";
 import {
@@ -208,14 +208,37 @@ function shootAddress(s: ShootInput) {
   return s.location;
 }
 
-function crewLine(s: ShootInput, names: Map<number, string>) {
-  return (["photo", "makeup", "video"] as const)
-    .map((r) => {
-      const id = s[`${r}Id`];
-      return id ? `${ROLE_LABEL[r]}: ${names.get(id) ?? "?"}` : null;
-    })
+export const CREW_ROLES = ["photo", "makeup", "video"] as const;
+
+/** Cột "đã nhận lịch" và "giờ nhận" của từng vai trong bảng shoots. */
+export const CONFIRM_KEY = {
+  photo: { flag: "crewConfirmedPhoto", at: "crewConfirmedPhotoAt" },
+  makeup: { flag: "crewConfirmedMakeup", at: "crewConfirmedMakeupAt" },
+  video: { flag: "crewConfirmedVideo", at: "crewConfirmedVideoAt" },
+} as const;
+
+type CrewIds = Pick<ShootInput, "photoId" | "makeupId" | "videoId">;
+export type CrewConfirmed = Partial<Record<CrewRole, boolean>>;
+
+function crewLine(s: CrewIds, names: Map<number, string>, confirmed: CrewConfirmed = {}) {
+  return CREW_ROLES.map((r) => {
+    const id = s[`${r}Id`];
+    return id ? `${ROLE_LABEL[r]}: ${names.get(id) ?? "?"}${confirmed[r] ? " (Đã nhận)" : ""}` : null;
+  })
     .filter(Boolean)
     .join(", ");
+}
+
+/** Mô tả của công việc ứng với một buổi chụp (cũng là mô tả sự kiện Google Calendar). */
+export function shootTaskDescription(
+  contractCode: string,
+  packageName: string,
+  s: CrewIds,
+  names: Map<number, string>,
+  confirmed: CrewConfirmed = {},
+) {
+  const crew = crewLine(s, names, confirmed);
+  return [`Hợp đồng ${contractCode}`, `Gói: ${packageName}`, crew && `Ê-kíp: ${crew}`].filter(Boolean).join("\n");
 }
 
 export function validateContract(input: ContractInput): string | null {
@@ -321,11 +344,12 @@ export async function saveContract(input: ContractInput): Promise<{ id: string; 
       const prev = existing.find((e) => e.id === s.id);
       const label = s.label.trim();
       const address = shootAddress(s);
+      // Thợ giữ nguyên thì giữ trạng thái đã nhận lịch; đổi người thì người mới phải xác nhận lại.
+      const keep = (r: CrewRole) => !!prev && prev[`${r}Id`] === s[`${r}Id`] && prev[CONFIRM_KEY[r].flag];
+      const confirmed: CrewConfirmed = { photo: keep("photo"), makeup: keep("makeup"), video: keep("video") };
       const taskValues = {
         title: `Chụp ${label || base.packageName} – ${base.clientName}`,
-        description: [`Hợp đồng ${contractCode}`, `Gói: ${base.packageName}`, crewLine(s, names) && `Ê-kíp: ${crewLine(s, names)}`]
-          .filter(Boolean)
-          .join("\n"),
+        description: shootTaskDescription(contractCode, base.packageName, s, names, confirmed),
         customerName: base.clientName,
         phone: base.phone,
         address: address || null,
@@ -374,9 +398,12 @@ export async function saveContract(input: ContractInput): Promise<{ id: string; 
           .update(shoots)
           .set({
             ...shootValues,
-            crewConfirmedPhoto: prev.photoId === s.photoId ? prev.crewConfirmedPhoto : false,
-            crewConfirmedMakeup: prev.makeupId === s.makeupId ? prev.crewConfirmedMakeup : false,
-            crewConfirmedVideo: prev.videoId === s.videoId ? prev.crewConfirmedVideo : false,
+            crewConfirmedPhoto: !!confirmed.photo,
+            crewConfirmedPhotoAt: confirmed.photo ? prev.crewConfirmedPhotoAt : null,
+            crewConfirmedMakeup: !!confirmed.makeup,
+            crewConfirmedMakeupAt: confirmed.makeup ? prev.crewConfirmedMakeupAt : null,
+            crewConfirmedVideo: !!confirmed.video,
+            crewConfirmedVideoAt: confirmed.video ? prev.crewConfirmedVideoAt : null,
           })
           .where(eq(shoots.id, prev.id));
         shootId = prev.id;
@@ -501,6 +528,127 @@ export function crewSummary(s: Pick<Shoot, "photoId" | "makeupId" | "videoId">, 
     })
     .filter(Boolean)
     .join(" · ");
+}
+
+// ---------------- Link gửi thợ ----------------
+
+/** Giá trị "vai" trong link gửi thợ: ?vai=photo|makeup|quay */
+export const VAI_PARAM: Record<CrewRole, string> = { photo: "photo", makeup: "makeup", video: "quay" };
+export function roleFromVai(vai: string | undefined): CrewRole | null {
+  return (CREW_ROLES.find((r) => VAI_PARAM[r] === vai) as CrewRole | undefined) ?? null;
+}
+
+export function crewLinkPath(shootId: string, role: CrewRole, token: string) {
+  return `/tho/${shootId}?vai=${VAI_PARAM[role]}&t=${encodeURIComponent(token)}`;
+}
+
+function sameToken(a: string, b: string) {
+  const x = Buffer.from(a);
+  const y = Buffer.from(b);
+  return x.length === y.length && timingSafeEqual(x, y);
+}
+
+export type CrewMember = { role: CrewRole; personId: number; name: string; phone: string | null; confirmed: boolean; confirmedAt: Date | null };
+
+function crewMembers(s: Shoot, staff: Pick<Person, "id" | "name" | "phone">[]): CrewMember[] {
+  return CREW_ROLES.flatMap((r) => {
+    const id = s[`${r}Id`];
+    if (!id) return [];
+    const p = staff.find((x) => x.id === id);
+    return [
+      {
+        role: r,
+        personId: id,
+        name: p?.name ?? "?",
+        phone: p?.phone ?? null,
+        confirmed: s[CONFIRM_KEY[r].flag],
+        confirmedAt: s[CONFIRM_KEY[r].at],
+      },
+    ];
+  });
+}
+
+/**
+ * Dữ liệu cho trang thợ xem (/tho/[id]). Trả null nếu mã bí mật sai hoặc vai đó chưa có người.
+ * Cố ý KHÔNG trả về tiền công, tổng tiền hợp đồng hay ghi chú hợp đồng.
+ */
+export async function getCrewShoot(shootId: string, role: CrewRole, token: string) {
+  if (!/^[0-9a-f-]{36}$/i.test(shootId) || !token) return null;
+  const db = await getDb();
+  const [row] = await db
+    .select({
+      shoot: shoots,
+      contract: { code: contracts.code, clientName: contracts.clientName, phone: contracts.phone, packageName: contracts.packageName },
+      task: { dueDate: tasks.dueDate, dueTime: tasks.dueTime, status: tasks.status, durationMinutes: tasks.durationMinutes },
+    })
+    .from(shoots)
+    .innerJoin(contracts, eq(contracts.id, shoots.contractId))
+    .leftJoin(tasks, eq(tasks.id, shoots.taskId))
+    .where(eq(shoots.id, shootId));
+  if (!row || !sameToken(row.shoot.shareToken, token)) return null;
+  const s = row.shoot;
+  if (!s[`${role}Id`]) return null;
+  const ids = CREW_ROLES.map((r) => s[`${r}Id`]).filter((x): x is number => !!x);
+  const staff = await db.select({ id: people.id, name: people.name, phone: people.phone }).from(people).where(inArray(people.id, ids));
+  const crew = crewMembers(s, staff);
+  return {
+    shootId: s.id,
+    role,
+    me: crew.find((c) => c.role === role)!,
+    crew,
+    contractCode: row.contract.code,
+    clientName: row.contract.clientName,
+    clientPhone: row.contract.phone,
+    packageName: row.contract.packageName,
+    label: s.label,
+    date: row.task?.dueDate ?? s.shootDate,
+    time: row.task?.dueTime ?? s.shootTime,
+    durationMinutes: row.task?.durationMinutes ?? s.durationMinutes,
+    status: (row.task?.status ?? "todo") as TaskStatus,
+    locationMode: s.locationMode,
+    location: s.location,
+    brideLocation: s.brideLocation,
+    groomLocation: s.groomLocation,
+  };
+}
+export type CrewShoot = NonNullable<Awaited<ReturnType<typeof getCrewShoot>>>;
+
+/** Thợ bấm "Xác nhận đã nhận lịch": lưu giờ nhận, cập nhật mô tả công việc và Google Calendar. */
+export async function confirmCrew(shootId: string, role: CrewRole, token: string): Promise<boolean> {
+  const view = await getCrewShoot(shootId, role, token);
+  if (!view || view.status === "cancelled") return false;
+  if (view.me.confirmed) return true;
+  const db = await getDb();
+  const [s] = await db
+    .update(shoots)
+    .set({ [CONFIRM_KEY[role].flag]: true, [CONFIRM_KEY[role].at]: new Date() })
+    .where(eq(shoots.id, shootId))
+    .returning();
+  if (s?.taskId) {
+    const confirmed: CrewConfirmed = { photo: s.crewConfirmedPhoto, makeup: s.crewConfirmedMakeup, video: s.crewConfirmedVideo };
+    const names = new Map(view.crew.map((c) => [c.personId, c.name]));
+    await db
+      .update(tasks)
+      .set({ description: shootTaskDescription(view.contractCode, view.packageName, s, names, confirmed), updatedAt: new Date() })
+      .where(eq(tasks.id, s.taskId));
+    await pushTask(s.taskId);
+  }
+  return true;
+}
+
+/** Ê-kíp của các công việc thuộc hợp đồng (để hiện "Photo: Kiên ✓" trong Lịch và Công việc). */
+export async function crewForTasks(taskIds: string[]): Promise<Map<string, CrewMember[]>> {
+  const map = new Map<string, CrewMember[]>();
+  if (!taskIds.length) return map;
+  const db = await getDb();
+  const rows = await db.select().from(shoots).where(inArray(shoots.taskId, taskIds));
+  if (!rows.length) return map;
+  const staff = await db.select({ id: people.id, name: people.name, phone: people.phone }).from(people);
+  for (const s of rows) {
+    const crew = crewMembers(s, staff);
+    if (s.taskId && crew.length) map.set(s.taskId, crew);
+  }
+  return map;
 }
 
 export function feeTotal(s: Pick<Shoot, "photoFee" | "makeupFee" | "videoFee">) {

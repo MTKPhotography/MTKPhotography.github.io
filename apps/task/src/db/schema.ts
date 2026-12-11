@@ -210,6 +210,10 @@ export const shoots = pgTable(
     crewConfirmedPhoto: boolean("crew_confirmed_photo").notNull().default(false),
     crewConfirmedMakeup: boolean("crew_confirmed_makeup").notNull().default(false),
     crewConfirmedVideo: boolean("crew_confirmed_video").notNull().default(false),
+    /** Giờ thợ bấm "Xác nhận đã nhận lịch" trên link gửi thợ */
+    crewConfirmedPhotoAt: timestamp("crew_confirmed_photo_at", { withTimezone: true }),
+    crewConfirmedMakeupAt: timestamp("crew_confirmed_makeup_at", { withTimezone: true }),
+    crewConfirmedVideoAt: timestamp("crew_confirmed_video_at", { withTimezone: true }),
     /** Mã bí mật trong link gửi thợ */
     shareToken: text("share_token").notNull(),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),

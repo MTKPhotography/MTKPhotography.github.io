@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { EmptyState, TaskCard } from "@/components/task-bits";
+import { crewForTasks } from "@/lib/contracts";
 import { PageHeader, SectionTitle } from "@/components/page-header";
 import { IconChat, IconChevron } from "@/components/icons";
 import { getLookups, listTasks } from "@/lib/data";
@@ -16,6 +17,7 @@ export default async function Dashboard() {
     listTasks({ statuses: ["todo", "doing"], noDate: true }),
   ]);
 
+  const crew = await crewForTasks([...open, ...noDate].map((t) => t.id));
   const overdue = open.filter((t) => t.dueDate && t.dueDate < today);
   const todays = open.filter((t) => t.dueDate === today);
   const upcoming = open.filter((t) => t.dueDate && t.dueDate > today);
@@ -80,7 +82,7 @@ export default async function Dashboard() {
             </div>
             <div className="flex flex-col gap-2.5">
               {overdue.map((t) => (
-                <TaskCard key={t.id} task={t} groups={groups} people={people} />
+                <TaskCard key={t.id} task={t} groups={groups} people={people} crew={crew.get(t.id)} />
               ))}
             </div>
           </section>
@@ -91,7 +93,7 @@ export default async function Dashboard() {
           {todays.length ? (
             <div className="flex flex-col gap-2.5">
               {todays.map((t) => (
-                <TaskCard key={t.id} task={t} groups={groups} people={people} showDate={false} />
+                <TaskCard key={t.id} task={t} groups={groups} people={people} showDate={false} crew={crew.get(t.id)} />
               ))}
             </div>
           ) : (
@@ -108,7 +110,7 @@ export default async function Dashboard() {
                   <p className="mb-2 text-sm font-semibold">{friendlyDate(day, today)}</p>
                   <div className="flex flex-col gap-2.5">
                     {list.map((t) => (
-                      <TaskCard key={t.id} task={t} groups={groups} people={people} showDate={false} />
+                      <TaskCard key={t.id} task={t} groups={groups} people={people} showDate={false} crew={crew.get(t.id)} />
                     ))}
                   </div>
                 </div>
@@ -124,7 +126,7 @@ export default async function Dashboard() {
             <SectionTitle count={noDate.length}>Chưa có hạn</SectionTitle>
             <div className="flex flex-col gap-2.5">
               {noDate.slice(0, 5).map((t) => (
-                <TaskCard key={t.id} task={t} groups={groups} people={people} />
+                <TaskCard key={t.id} task={t} groups={groups} people={people} crew={crew.get(t.id)} />
               ))}
             </div>
             {noDate.length > 5 && (
