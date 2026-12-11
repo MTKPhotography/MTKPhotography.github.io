@@ -315,3 +315,27 @@ export type PaymentLog = typeof paymentLogs.$inferSelect;
 export type PartnerContract = typeof partnerContracts.$inferSelect;
 export type PartnerLineItem = typeof partnerLineItems.$inferSelect;
 export type Expense = typeof expenses.$inferSelect;
+
+/** Một gói trong bảng giá gửi khách. Giá là chữ để ghi được "Từ 8.000.000 ₫" hoặc "Liên hệ". */
+export type PricePackage = {
+  name: string;
+  price: string;
+  items: string[];
+  note?: string;
+  featured?: boolean;
+};
+
+/** Bảng giá gửi khách: Đính hôn, Tiệc báo hỷ, Ngày cưới... Khách xem ở /bang-gia/{slug}. */
+export const priceLists = pgTable("price_lists", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  slug: text("slug").notNull().unique(),
+  intro: text("intro").notNull().default(""),
+  packages: jsonb("packages").$type<PricePackage[]>().notNull().default([]),
+  notes: text("notes").notNull().default(""),
+  published: boolean("published").notNull().default(false),
+  sortOrder: integer("sort_order").notNull().default(0),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+export type PriceList = typeof priceLists.$inferSelect;

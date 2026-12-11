@@ -29,6 +29,13 @@
       "when": 1796975856134,
       "tag": "0003_finance",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796977814900,
+      "tag": "0004_price_lists",
+      "breakpoints": true
     }
   ]
 }

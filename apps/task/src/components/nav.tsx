@@ -6,6 +6,7 @@ import { useState, useSyncExternalStore, useTransition } from "react";
 import {
   IconCalendar,
   IconContract,
+  IconTag,
   IconHome,
   IconImage,
   IconList,
@@ -25,6 +26,7 @@ type Item = { href: string; label: string; icon: (p: { size?: number; strokeWidt
 const ITEMS: Item[] = [
   { href: "/", label: "Tổng quan", icon: IconHome },
   { href: "/hop-dong", label: "Hợp đồng", icon: IconContract },
+  { href: "/bao-gia", label: "Báo giá", icon: IconTag },
   { href: "/luong", label: "Lương & Chi phí", icon: IconWallet },
   { href: "/viec", label: "Công việc", icon: IconList },
   { href: "/lich", label: "Lịch", icon: IconCalendar },
@@ -166,7 +168,7 @@ export function BottomNav({ ai }: { ai: boolean }) {
   const moreActive = more.some((i) => isActive(pathname, i.href));
   const create = createAction(pathname);
   // Ẩn nút "+" khi đang ở trang thêm/sửa để không che ô nhập.
-  const showFab = !/^\/(viec|hop-dong)\/./.test(pathname) && !pathname.startsWith("/luong");
+  const showFab = !/^\/(viec|hop-dong)\/./.test(pathname) && !/^\/(luong|bao-gia)/.test(pathname);
 
   return (
     <>

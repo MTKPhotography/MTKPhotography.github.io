@@ -72,6 +72,9 @@ export const IconChat = (p: P) => (
 export const IconContract = (p: P) => (
   <svg {...base(p)}><path d="M7 3h7l4 4v14H7z" /><path d="M14 3v4h4" /><path d="M10 12h5M10 16h5" /></svg>
 );
+export const IconTag = (p: P) => (
+  <svg {...base(p)}><path d="M3.5 12.2V4.5a1 1 0 0 1 1-1h7.7l8.3 8.3a1.4 1.4 0 0 1 0 2l-6.7 6.7a1.4 1.4 0 0 1-2 0z" /><circle cx="8" cy="8" r="1.4" /></svg>
+);
 export const IconWallet = (p: P) => (
   <svg {...base(p)}><rect x="3" y="6" width="18" height="14" rx="2" /><path d="M3 10h18" /><path d="M16 15h2" /><path d="M7 6V4h10v2" /></svg>
 );
