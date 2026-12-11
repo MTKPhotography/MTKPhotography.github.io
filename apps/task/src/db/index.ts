@@ -19,7 +19,9 @@ async function connect(): Promise<Db> {
   const url = process.env.DATABASE_URL;
   if (url) {
     // prepare: false vì Supabase dùng pooler ở chế độ transaction.
-    const client = postgres(url, { prepare: false, max: 5 });
+    // Giữ ít kết nối và tự trả lại khi rảnh, để nhiều máy chủ Vercel không giữ hết chỗ của Supabase.
+    // connect_timeout: không nối được thì báo lỗi sau 10 giây thay vì treo mãi.
+    const client = postgres(url, { prepare: false, max: 3, idle_timeout: 20, max_lifetime: 300, connect_timeout: 10 });
     return drizzlePostgres(client, { schema });
   }
 

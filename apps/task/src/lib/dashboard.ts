@@ -1,5 +1,5 @@
 import "server-only";
-import { and, asc, eq, gte, inArray } from "drizzle-orm";
+import { and, asc, eq, gte, inArray, isNull, lte, or } from "drizzle-orm";
 import { getDb } from "@/db";
 import { contracts, expenses, paymentLogs, payrolls, people, shoots, tasks, type CrewRole, type TaskStatus } from "@/db/schema";
 import { CONFIRM_KEY, CREW_ROLES, listContracts } from "./contracts";
@@ -46,7 +46,9 @@ export async function dashboardMoney(today: string, monthCount = 6): Promise<Das
   const start = vnDateTime(startYmd, "00:00");
   const db = await getDb();
 
-  const [pays, paidPayrolls, unpaid, exp, contractRows, partnerRows] = await Promise.all([
+  // Chạy thành 2 nhóm để không chiếm quá nhiều kết nối cơ sở dữ liệu cùng lúc.
+  const [contractRows, partnerRows] = [await listContracts(), await listPartners()];
+  const [pays, paidPayrolls, unpaid, exp] = await Promise.all([
     db
       .select({ type: paymentLogs.targetType, targetId: paymentLogs.targetId, amount: paymentLogs.amount, paidAt: paymentLogs.paidAt })
       .from(paymentLogs)
@@ -57,8 +59,6 @@ export async function dashboardMoney(today: string, monthCount = 6): Promise<Das
       .where(and(eq(payrolls.status, "paid"), gte(payrolls.paidAt, start))),
     db.select({ amount: payrolls.amount, personId: payrolls.personId }).from(payrolls).where(eq(payrolls.status, "unpaid")),
     db.select({ amount: expenses.amount, spentOn: expenses.spentOn }).from(expenses).where(gte(expenses.spentOn, startYmd)),
-    listContracts(),
-    listPartners(),
   ]);
 
   const months = new Map<string, MonthStat>(keys.map((k) => [k, { key: k, client: 0, partner: 0, payroll: 0, other: 0 }]));
@@ -134,6 +134,12 @@ export async function shootSchedule(from: string, to: string): Promise<ScheduleR
     .from(shoots)
     .innerJoin(contracts, eq(contracts.id, shoots.contractId))
     .leftJoin(tasks, eq(tasks.id, shoots.taskId))
+    .where(
+      or(
+        and(gte(tasks.dueDate, from), lte(tasks.dueDate, to)),
+        and(isNull(tasks.dueDate), gte(shoots.shootDate, from), lte(shoots.shootDate, to)),
+      ),
+    )
     .orderBy(asc(shoots.sortOrder));
   const inRange = rows
     .map((r) => ({ ...r, date: r.task?.dueDate ?? r.shoot.shootDate }))
