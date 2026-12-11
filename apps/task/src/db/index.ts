@@ -21,7 +21,9 @@ async function connect(): Promise<Db> {
     // prepare: false vì Supabase dùng pooler ở chế độ transaction.
     // Giữ ít kết nối và tự trả lại khi rảnh, để nhiều máy chủ Vercel không giữ hết chỗ của Supabase.
     // connect_timeout: không nối được thì báo lỗi sau 10 giây thay vì treo mãi.
-    const client = postgres(url, { prepare: false, max: 3, idle_timeout: 20, max_lifetime: 300, connect_timeout: 10 });
+    // max_pipeline: 1 — không gửi dồn nhiều câu lệnh trên một kết nối. Pooler của Supabase (chế độ transaction)
+    // xử lý kiểu gửi dồn không ổn định, làm câu lệnh kẹt ở trạng thái "active / ClientRead" và trang quay mãi.
+    const client = postgres(url, { prepare: false, max: 3, max_pipeline: 1, idle_timeout: 20, max_lifetime: 300, connect_timeout: 10 });
     return drizzlePostgres(client, { schema });
   }
 
