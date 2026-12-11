@@ -174,7 +174,7 @@ export function TaskForm({
         />
       </div>
 
-      {state?.error && <p className="rounded-md bg-[#ecd9d5] px-3 py-2 text-sm text-danger">{state.error}</p>}
+      {state?.error && <p className="rounded-md bg-danger-bg px-3 py-2 text-sm text-danger">{state.error}</p>}
 
       <div className="flex flex-wrap items-center gap-3">
         <button type="submit" className="btn btn-primary min-w-36" disabled={saving}>

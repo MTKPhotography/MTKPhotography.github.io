@@ -19,7 +19,15 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="vi">
+    <html lang="vi" data-theme="dark" suppressHydrationWarning>
+      <head>
+        {/* Đặt giao diện ngày/đêm trước khi trang hiện ra để không bị nháy. Mặc định: ban đêm. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{document.documentElement.dataset.theme=localStorage.getItem("mtk-theme")==="light"?"light":"dark"}catch(e){}`,
+          }}
+        />
+      </head>
       <body className="min-h-dvh">
         {children}
         <Flash />

@@ -14,9 +14,9 @@ export const STATUS_LABEL: Record<TaskStatus, string> = {
 
 export const STATUS_STYLE: Record<TaskStatus, string> = {
   todo: "bg-bg-alt text-ink",
-  doing: "bg-[#f3e3c4] text-[#6d4a12]",
-  done: "bg-[#dbe7df] text-ok",
-  cancelled: "bg-[#ecd9d5] text-danger",
+  doing: "bg-warn-bg text-warn",
+  done: "bg-ok-bg text-ok",
+  cancelled: "bg-danger-bg text-danger",
 };
 
 export const SOURCE_LABEL = { manual: "Tự nhập", calendar: "Google Calendar", ai: "AI", web: "Form đặt lịch trên website" } as const;

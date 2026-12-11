@@ -31,7 +31,7 @@ export function Toast({ message, onClose }: { message: string; onClose: () => vo
   return (
     <div
       role="status"
-      className="fixed left-1/2 z-50 w-[min(92vw,26rem)] -translate-x-1/2 rounded-lg bg-dark px-4 py-3 text-sm text-on-dark shadow-xl"
+      className="fixed left-1/2 z-50 w-[min(92vw,26rem)] -translate-x-1/2 rounded-lg bg-inv px-4 py-3 text-sm text-on-inv shadow-xl"
       style={{ bottom: "calc(env(safe-area-inset-bottom) + 6rem)" }}
       onClick={onClose}
     >

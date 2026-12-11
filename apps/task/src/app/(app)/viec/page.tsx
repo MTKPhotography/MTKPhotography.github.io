@@ -78,10 +78,10 @@ export default async function TasksPage({ searchParams }: { searchParams: Promis
     <>
       <PageHeader title="Công việc">
         <div className="flex rounded-full border border-line p-0.5 text-sm">
-          <Link href={hrefWith({ xem: "ds" })} className={`rounded-full px-3.5 py-1.5 ${xem === "ds" ? "bg-dark text-on-dark" : ""}`}>
+          <Link href={hrefWith({ xem: "ds" })} className={`rounded-full px-3.5 py-1.5 ${xem === "ds" ? "bg-inv text-on-inv" : ""}`}>
             Danh sách
           </Link>
-          <Link href={hrefWith({ xem: "bang" })} className={`rounded-full px-3.5 py-1.5 ${xem === "bang" ? "bg-dark text-on-dark" : ""}`}>
+          <Link href={hrefWith({ xem: "bang" })} className={`rounded-full px-3.5 py-1.5 ${xem === "bang" ? "bg-inv text-on-inv" : ""}`}>
             Bảng
           </Link>
         </div>

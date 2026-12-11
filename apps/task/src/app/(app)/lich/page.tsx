@@ -117,11 +117,11 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
                 scroll={false}
                 className={`flex min-h-16 flex-col gap-1 border-line p-1 text-left sm:min-h-24 sm:p-1.5 ${
                   i % 7 !== 6 ? "border-r" : ""
-                } ${i < 35 ? "border-b" : ""} ${inMonth ? "" : "bg-bg/60 text-muted/60"} ${isSel ? "bg-white ring-2 ring-accent ring-inset" : "hover:bg-white/60"}`}
+                } ${i < 35 ? "border-b" : ""} ${inMonth ? "" : "bg-bg/60 text-muted/60"} ${isSel ? "bg-surface ring-2 ring-accent ring-inset" : "hover:bg-surface/60"}`}
               >
                 <span
                   className={`flex h-6 w-6 items-center justify-center rounded-full text-[0.78rem] font-semibold ${
-                    d === today ? "bg-dark text-on-dark" : ""
+                    d === today ? "bg-inv text-on-inv" : ""
                   }`}
                 >
                   {Number(d.slice(8))}
@@ -179,10 +179,10 @@ function Header({ view }: { view: "thang" | "tuan" }) {
   return (
     <PageHeader title="Lịch">
       <div className="flex rounded-full border border-line p-0.5 text-sm">
-        <Link href="/lich" className={`rounded-full px-3.5 py-1.5 ${view === "thang" ? "bg-dark text-on-dark" : ""}`}>
+        <Link href="/lich" className={`rounded-full px-3.5 py-1.5 ${view === "thang" ? "bg-inv text-on-inv" : ""}`}>
           Tháng
         </Link>
-        <Link href="/lich?xem=tuan" className={`rounded-full px-3.5 py-1.5 ${view === "tuan" ? "bg-dark text-on-dark" : ""}`}>
+        <Link href="/lich?xem=tuan" className={`rounded-full px-3.5 py-1.5 ${view === "tuan" ? "bg-inv text-on-inv" : ""}`}>
           Tuần
         </Link>
       </div>

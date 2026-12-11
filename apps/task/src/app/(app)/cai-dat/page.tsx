@@ -10,7 +10,12 @@ import {
   updateGroup,
   updatePerson,
 } from "@/app/actions";
+import { addPackageAction, deletePackageAction, saveBankAction, updatePackageAction } from "@/app/finance-actions";
 import { AdminLoginForm } from "@/components/admin-login-form";
+import { ConfirmButton } from "@/components/confirm-button";
+import { BANKS } from "@/lib/banks";
+import { listPackages } from "@/lib/contracts";
+import { formatNumber } from "@/lib/money";
 import { IconGoogleCal, IconTrash } from "@/components/icons";
 import { PageHeader, SectionTitle } from "@/components/page-header";
 import { SyncButton } from "@/components/sync-button";
@@ -24,13 +29,15 @@ export const metadata: Metadata = { title: "Cài đặt" };
 const fmt = new Intl.DateTimeFormat("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", dateStyle: "short", timeStyle: "short" });
 
 export default async function SettingsPage() {
-  const [user, { groups, people }, google, calSettings, sync, admin] = await Promise.all([
+  const [user, { groups, people }, google, calSettings, sync, admin, packages, bank] = await Promise.all([
     getUser(),
     getLookups(),
     getSetting("google"),
     getCalendarSettings(),
     getSetting("sync"),
     getSetting("admin"),
+    listPackages(),
+    getSetting("bank"),
   ]);
   const configured = googleConfigured();
   const connected = Boolean(google?.refreshToken);
@@ -70,7 +77,7 @@ export default async function SettingsPage() {
                 <span className="h-2 w-2 rounded-full bg-ok" /> Đã kết nối với <strong>{google?.email}</strong>
               </p>
               {calError ? (
-                <p className="rounded-md bg-[#ecd9d5] px-3 py-2 text-sm text-danger">
+                <p className="rounded-md bg-danger-bg px-3 py-2 text-sm text-danger">
                   {calError}. Thử <a className="underline" href="/api/auth/google?connect=1">kết nối lại</a>.
                 </p>
               ) : (
@@ -86,7 +93,7 @@ export default async function SettingsPage() {
                     </select>
                   </label>
                   <label className="flex items-center gap-2 text-sm">
-                    <input type="checkbox" name="enabled" defaultChecked={calSettings.enabled} className="h-4 w-4 accent-[#7d6443]" />
+                    <input type="checkbox" name="enabled" defaultChecked={calSettings.enabled} className="h-4 w-4 accent-accent" />
                     Bật đồng bộ 2 chiều
                   </label>
                   <div>
@@ -108,6 +115,76 @@ export default async function SettingsPage() {
             </>
           )}
         </div>
+      </section>
+
+      {/* ---------- Gói dịch vụ ---------- */}
+      <section>
+        <SectionTitle count={packages.length}>Gói dịch vụ</SectionTitle>
+        <p className="-mt-1 mb-3 text-sm text-muted">
+          Chọn khi tạo hợp đồng. Giá mặc định tự điền vào tổng tiền. Gói “Nhà Cô dâu & Chú rể” bắt buộc nhập 2 địa chỉ nhà (phóng sự cưới).
+        </p>
+        <div className="card divide-y divide-line">
+          {packages.map((p) => (
+            <div key={p.id} className="flex items-start gap-2 p-3">
+              <form action={updatePackageAction} className="grid flex-1 gap-2 sm:grid-cols-[1.4fr_8rem_11rem_1fr_auto_auto] sm:items-center">
+                <input type="hidden" name="id" value={p.id} />
+                <input name="name" defaultValue={p.name} required className="field" aria-label="Tên gói" />
+                <input name="defaultPrice" defaultValue={formatNumber(p.defaultPrice)} inputMode="numeric" placeholder="Giá" className="field" aria-label="Giá mặc định" />
+                <select name="locationMode" defaultValue={p.locationMode} className="field" aria-label="Kiểu địa điểm">
+                  <option value="single">1 địa điểm chụp</option>
+                  <option value="bride_groom">Nhà Cô dâu & Chú rể</option>
+                </select>
+                <input name="defaultLocation" defaultValue={p.defaultLocation ?? ""} placeholder="Địa điểm mặc định" className="field" aria-label="Địa điểm mặc định" />
+                <label className="flex items-center gap-1.5 text-sm">
+                  <input type="checkbox" name="active" defaultChecked={p.active} className="h-4 w-4 accent-accent" /> Đang dùng
+                </label>
+                <button className="btn btn-ghost btn-sm">Lưu</button>
+              </form>
+              <form action={deletePackageAction}>
+                <input type="hidden" name="id" value={p.id} />
+                <ConfirmButton message={`Xoá gói "${p.name}"? Hợp đồng cũ vẫn giữ tên gói.`} className="btn btn-sm px-2 text-danger">
+                  <IconTrash size={17} />
+                </ConfirmButton>
+              </form>
+            </div>
+          ))}
+          <form action={addPackageAction} className="grid gap-2 bg-bg-alt/50 p-3 sm:grid-cols-[1.4fr_8rem_11rem_1fr_auto]">
+            <input name="name" required placeholder="Tên gói mới..." className="field" />
+            <input name="defaultPrice" inputMode="numeric" placeholder="Giá" className="field" />
+            <select name="locationMode" className="field" defaultValue="single">
+              <option value="single">1 địa điểm chụp</option>
+              <option value="bride_groom">Nhà Cô dâu & Chú rể</option>
+            </select>
+            <input name="defaultLocation" placeholder="Địa điểm mặc định" className="field" />
+            <button className="btn btn-primary btn-sm">Thêm</button>
+          </form>
+        </div>
+      </section>
+
+      {/* ---------- Ngân hàng ---------- */}
+      <section id="ngan-hang">
+        <SectionTitle>Tài khoản nhận tiền (mã QR)</SectionTitle>
+        <form action={saveBankAction} className="card grid gap-3 p-4 sm:grid-cols-[1fr_1fr_1.3fr_auto] sm:items-end">
+          <label>
+            <span className="label">Ngân hàng</span>
+            <select name="bin" required defaultValue={bank?.bin ?? ""} className="field">
+              <option value="">Chọn ngân hàng</option>
+              {BANKS.map((b) => (
+                <option key={b.bin} value={b.bin}>{b.name}</option>
+              ))}
+            </select>
+          </label>
+          <label>
+            <span className="label">Số tài khoản</span>
+            <input name="accountNo" required defaultValue={bank?.accountNo ?? ""} inputMode="numeric" className="field" />
+          </label>
+          <label>
+            <span className="label">Tên chủ tài khoản</span>
+            <input name="accountName" required defaultValue={bank?.accountName ?? ""} placeholder="VIET HOA KHONG DAU" className="field uppercase" />
+          </label>
+          <button className="btn btn-primary">Lưu</button>
+        </form>
+        <p className="mt-2 text-xs text-muted">Dùng để tạo mã VietQR khi thu tiền khách. Khách quét là có sẵn số tiền và nội dung chuyển khoản.</p>
       </section>
 
       {/* ---------- Nhóm việc ---------- */}
@@ -147,10 +224,10 @@ export default async function SettingsPage() {
               <form action={updatePerson} className="grid flex-1 gap-2 sm:grid-cols-[1fr_1fr_1fr_auto_auto] sm:items-center">
                 <input type="hidden" name="id" value={p.id} />
                 <input name="name" defaultValue={p.name} required className="field" aria-label="Tên" />
-                <input name="role" defaultValue={p.role ?? ""} placeholder="Vai trò (thợ chụp, makeup...)" className="field" aria-label="Vai trò" />
+                <input name="role" defaultValue={p.role ?? ""} list="role-options" placeholder="Vai trò (Photo, Makeup...)" className="field" aria-label="Vai trò" />
                 <input name="phone" defaultValue={p.phone ?? ""} placeholder="Số điện thoại" className="field" aria-label="SĐT" />
                 <label className="flex items-center gap-1.5 text-sm">
-                  <input type="checkbox" name="active" defaultChecked={p.active} className="h-4 w-4 accent-[#7d6443]" /> Đang làm
+                  <input type="checkbox" name="active" defaultChecked={p.active} className="h-4 w-4 accent-accent" /> Đang làm
                 </label>
                 <button className="btn btn-ghost btn-sm">Lưu</button>
               </form>
@@ -164,12 +241,16 @@ export default async function SettingsPage() {
           ))}
           <form action={addPerson} className="grid gap-2 bg-bg-alt/50 p-3 sm:grid-cols-[1fr_1fr_1fr_auto]">
             <input name="name" required placeholder="Tên người phụ trách" className="field" />
-            <input name="role" placeholder="Vai trò" className="field" />
+            <input name="role" list="role-options" placeholder="Vai trò (Photo, Makeup...)" className="field" />
             <input name="phone" placeholder="Số điện thoại" className="field" />
             <button className="btn btn-primary btn-sm">Thêm</button>
           </form>
         </div>
       </section>
+
+      <datalist id="role-options">
+        {["Photo", "Makeup", "Quay phim", "Retouch", "Photo + Quay phim", "Trợ lý"].map((r) => <option key={r} value={r} />)}
+      </datalist>
 
       {/* ---------- Đăng nhập bằng mật khẩu ---------- */}
       <section>

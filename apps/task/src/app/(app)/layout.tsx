@@ -1,5 +1,5 @@
 import { AutoSync } from "@/components/client-helpers";
-import { BottomNav, Logo, Sidebar } from "@/components/nav";
+import { BottomNav, Logo, Sidebar, TopTools } from "@/components/nav";
 import { requireUser } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
@@ -15,7 +15,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         style={{ paddingTop: "calc(env(safe-area-inset-top) + 0.75rem)" }}
       >
         <Logo />
-        <span className="eyebrow text-sm">MTK Fotography</span>
+        <TopTools />
       </header>
       <main className="pb-safe lg:pl-60">
         <div className="mx-auto w-full max-w-5xl px-4 pt-5 sm:px-6 lg:px-10 lg:pt-10">{children}</div>

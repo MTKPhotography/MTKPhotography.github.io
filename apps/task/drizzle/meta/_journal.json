@@ -22,6 +22,13 @@
       "when": 1796814788027,
       "tag": "0002_album_category",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796975856134,
+      "tag": "0003_finance",
+      "breakpoints": true
     }
   ]
 }

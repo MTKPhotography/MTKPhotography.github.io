@@ -99,7 +99,7 @@ export function IntakeClient({ groups, people, aiReady }: { groups: TaskGroup[];
   return (
     <div className="flex flex-col gap-6">
       {!aiReady && (
-        <p className="rounded-md bg-[#f3e3c4] px-4 py-3 text-sm text-[#6d4a12]">
+        <p className="rounded-md bg-warn-bg px-4 py-3 text-sm text-warn">
           Chưa cấu hình Claude API key (ANTHROPIC_API_KEY), nên AI chưa chạy được. Xem hướng dẫn trong README.
         </p>
       )}
@@ -175,7 +175,7 @@ export function IntakeClient({ groups, people, aiReady }: { groups: TaskGroup[];
           )}
         </div>
         {loading && <p className="text-sm text-muted">Thường mất 10–30 giây, tuỳ độ dài hội thoại và số ảnh.</p>}
-        {error && <p className="rounded-md bg-[#ecd9d5] px-3 py-2 text-sm text-danger">{error}</p>}
+        {error && <p className="rounded-md bg-danger-bg px-3 py-2 text-sm text-danger">{error}</p>}
       </div>
 
       {drafts && (
@@ -267,7 +267,7 @@ function DraftCard({
       <div className="card flex items-center justify-between gap-3 border-ok/40 bg-[#e6efe9] p-4">
         <div>
           <p className="font-semibold">✓ Đã lưu: {d.title}</p>
-          {d.warning && <p className="mt-1 text-sm text-[#6d4a12]">{d.warning}</p>}
+          {d.warning && <p className="mt-1 text-sm text-warn">{d.warning}</p>}
         </div>
         <Link href={`/viec/${d.savedId}`} className="btn btn-ghost btn-sm">Xem</Link>
       </div>
@@ -291,7 +291,7 @@ function DraftCard({
     <div className="card flex flex-col gap-3 p-4" style={group ? { borderLeft: `4px solid ${group.color}` } : undefined}>
       <input {...bind("title")} className="field text-base font-semibold" aria-label="Tên công việc" />
       {d.uncertain && (
-        <p className="rounded-md bg-[#f3e3c4] px-3 py-2 text-sm text-[#6d4a12]">Cần hỏi lại: {d.uncertain}</p>
+        <p className="rounded-md bg-warn-bg px-3 py-2 text-sm text-warn">Cần hỏi lại: {d.uncertain}</p>
       )}
       <div className="grid gap-3 sm:grid-cols-3">
         <label><span className="label">Ngày</span><input type="date" {...bind("dueDate")} className="field" /></label>

@@ -10,7 +10,7 @@ import { extractPhone, guessGroupId } from "@/lib/text";
 
 /**
  * Form "Đặt lịch" trên website gửi vào đây. Mỗi yêu cầu thành một việc
- * "Gọi lại khách" hạn hôm nay, mức Gấp, để bạn liên hệ xác nhận.
+ * "Tư vấn khách" hạn hôm nay, mức Gấp, để bạn liên hệ tư vấn. Khách chốt thì bấm "Tạo hợp đồng" trong việc đó.
  * Ngày khách muốn chụp ghi trong tên việc và ghi chú (chưa đưa lên lịch vì chưa chốt).
  */
 
@@ -96,7 +96,7 @@ export async function POST(req: NextRequest) {
   const [row] = await db
     .insert(tasks)
     .values({
-      title: `Gọi lại khách đặt lịch: ${couple}${plan ? ` · ${plan}` : ""}${wantedDate ? ` · ${shortDate(wantedDate, "0000")}` : ""}`,
+      title: `Tư vấn khách: ${couple}${plan ? ` · ${plan}` : ""}${wantedDate ? ` · ${shortDate(wantedDate, "0000")}` : ""}`,
       description: notes,
       customerName: couple,
       phone,

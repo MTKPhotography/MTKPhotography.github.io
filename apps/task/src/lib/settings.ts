@@ -30,7 +30,11 @@ export type AdminLogin = { username: string; hash: string; updatedAt: string };
 /** Đếm số lần nhập sai để tạm khoá khi bị dò mật khẩu. */
 export type LoginFails = { count: number; since: number };
 
+/** Tài khoản nhận tiền, dùng để tạo mã VietQR. */
+export type BankSetting = { bin: string; accountNo: string; accountName: string };
+
 type SettingMap = {
+  bank: BankSetting;
   admin: AdminLogin;
   loginFails: LoginFails;
   google: GoogleTokens;

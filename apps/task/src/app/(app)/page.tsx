@@ -41,7 +41,7 @@ export default async function Dashboard() {
 
       <div className="mb-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
         {stats.map((s) => (
-          <Link key={s.label} href={s.href} className="card p-4 transition-colors hover:bg-white">
+          <Link key={s.label} href={s.href} className="card p-4 transition-colors hover:bg-bg-alt">
             <span className={`h-display block text-3xl ${s.danger ? "text-danger" : ""}`}>{s.value}</span>
             <span className="text-sm text-muted">{s.label}</span>
           </Link>

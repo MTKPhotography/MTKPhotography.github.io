@@ -6,9 +6,9 @@ import type { TaskStatus } from "@/db/schema";
 
 const OPTIONS: { value: TaskStatus; label: string; cls: string }[] = [
   { value: "todo", label: "Chờ làm", cls: "bg-bg-alt text-ink" },
-  { value: "doing", label: "Đang làm", cls: "bg-[#f3e3c4] text-[#6d4a12]" },
-  { value: "done", label: "Xong", cls: "bg-[#dbe7df] text-ok" },
-  { value: "cancelled", label: "Đã huỷ", cls: "bg-[#ecd9d5] text-danger" },
+  { value: "doing", label: "Đang làm", cls: "bg-warn-bg text-warn" },
+  { value: "done", label: "Xong", cls: "bg-ok-bg text-ok" },
+  { value: "cancelled", label: "Đã huỷ", cls: "bg-danger-bg text-danger" },
 ];
 
 /** Đổi trạng thái nhanh ngay trên thẻ công việc. */
