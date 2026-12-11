@@ -16,6 +16,7 @@ import {
   IconRefresh,
   IconSettings,
   IconSparkle,
+  IconStore,
   IconSun,
   IconWallet,
   IconX,
@@ -26,6 +27,7 @@ type Item = { href: string; label: string; icon: (p: { size?: number; strokeWidt
 const ITEMS: Item[] = [
   { href: "/", label: "Tổng quan", icon: IconHome },
   { href: "/hop-dong", label: "Hợp đồng", icon: IconContract },
+  { href: "/doi-tac", label: "Đối tác", icon: IconStore },
   { href: "/bao-gia", label: "Báo giá", icon: IconTag },
   { href: "/luong", label: "Lương & Chi phí", icon: IconWallet },
   { href: "/viec", label: "Công việc", icon: IconList },
@@ -168,7 +170,7 @@ export function BottomNav({ ai }: { ai: boolean }) {
   const moreActive = more.some((i) => isActive(pathname, i.href));
   const create = createAction(pathname);
   // Ẩn nút "+" khi đang ở trang thêm/sửa để không che ô nhập.
-  const showFab = !/^\/(viec|hop-dong)\/./.test(pathname) && !/^\/(luong|bao-gia)/.test(pathname);
+  const showFab = !/^\/(viec|hop-dong)\/./.test(pathname) && !/^\/(luong|bao-gia|doi-tac)/.test(pathname);
 
   return (
     <>

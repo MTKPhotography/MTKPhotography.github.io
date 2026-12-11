@@ -89,7 +89,7 @@ export async function listPackages(onlyActive = false): Promise<ServicePackage[]
 }
 
 /** Tổng đã thu và lần thu gần nhất của từng hợp đồng. */
-async function paidTotals(type: "client_contract" | "partner_contract", ids: string[]) {
+export async function paidTotals(type: "client_contract" | "partner_contract", ids: string[]) {
   const map = new Map<string, { paid: number; lastPaidAt: Date | null }>();
   if (!ids.length) return map;
   const db = await getDb();
