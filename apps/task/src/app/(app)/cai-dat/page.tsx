@@ -1,14 +1,12 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import {
   addGroup,
-  addPerson,
   chooseCalendar,
   deleteGroup,
-  deletePerson,
   disconnectGoogle,
   logout,
   updateGroup,
-  updatePerson,
 } from "@/app/actions";
 import { addPackageAction, deletePackageAction, saveBankAction, updatePackageAction } from "@/app/finance-actions";
 import { AdminLoginForm } from "@/components/admin-login-form";
@@ -215,42 +213,14 @@ export default async function SettingsPage() {
         </div>
       </section>
 
-      {/* ---------- Người phụ trách ---------- */}
+      {/* ---------- Thợ ---------- */}
       <section>
-        <SectionTitle count={people.length}>Người phụ trách</SectionTitle>
-        <div className="card divide-y divide-line">
-          {people.map((p) => (
-            <div key={p.id} className="flex items-start gap-2 p-3">
-              <form action={updatePerson} className="grid flex-1 gap-2 sm:grid-cols-[1fr_1fr_1fr_auto_auto] sm:items-center">
-                <input type="hidden" name="id" value={p.id} />
-                <input name="name" defaultValue={p.name} required className="field" aria-label="Tên" />
-                <input name="role" defaultValue={p.role ?? ""} list="role-options" placeholder="Vai trò (Photo, Makeup...)" className="field" aria-label="Vai trò" />
-                <input name="phone" defaultValue={p.phone ?? ""} placeholder="Số điện thoại" className="field" aria-label="SĐT" />
-                <label className="flex items-center gap-1.5 text-sm">
-                  <input type="checkbox" name="active" defaultChecked={p.active} className="h-4 w-4 accent-accent" /> Đang làm
-                </label>
-                <button className="btn btn-ghost btn-sm">Lưu</button>
-              </form>
-              <form action={deletePerson}>
-                <input type="hidden" name="id" value={p.id} />
-                <button className="btn btn-sm px-2 text-danger" aria-label={`Xoá ${p.name}`}>
-                  <IconTrash size={17} />
-                </button>
-              </form>
-            </div>
-          ))}
-          <form action={addPerson} className="grid gap-2 bg-bg-alt/50 p-3 sm:grid-cols-[1fr_1fr_1fr_auto]">
-            <input name="name" required placeholder="Tên người phụ trách" className="field" />
-            <input name="role" list="role-options" placeholder="Vai trò (Photo, Makeup...)" className="field" />
-            <input name="phone" placeholder="Số điện thoại" className="field" />
-            <button className="btn btn-primary btn-sm">Thêm</button>
-          </form>
-        </div>
+        <SectionTitle count={people.length}>Thợ (người phụ trách)</SectionTitle>
+        <Link href="/nhan-su" className="card flex items-center justify-between gap-3 p-4 hover:bg-bg-alt">
+          <span className="text-sm">Thêm, sửa thợ và xem lương từng người ở mục <strong>Thợ</strong>.</span>
+          <span className="btn btn-ghost btn-sm">Mở mục Thợ</span>
+        </Link>
       </section>
-
-      <datalist id="role-options">
-        {["Photo", "Makeup", "Quay phim", "Retouch", "Photo + Quay phim", "Trợ lý"].map((r) => <option key={r} value={r} />)}
-      </datalist>
 
       {/* ---------- Đăng nhập bằng mật khẩu ---------- */}
       <section>

@@ -26,7 +26,8 @@ const PartnerSchema = z.object({
   contactName: str(120),
   phone: str(40),
   collabType: str(120),
-  defaultShootRate: z.union([z.string(), z.null()]).optional().transform((v) => parseMoney(v ?? "")),
+  rateTraditional: z.union([z.string(), z.null()]).optional().transform((v) => parseMoney(v ?? "")),
+  rateReportage: z.union([z.string(), z.null()]).optional().transform((v) => parseMoney(v ?? "")),
   terms: str(500),
   notes: str(2000),
 });

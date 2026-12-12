@@ -1,7 +1,7 @@
 import "server-only";
-import { and, asc, eq, gte, inArray, isNull, lte, or } from "drizzle-orm";
+import { and, asc, eq, gt, gte, inArray, isNull, lte, ne, notExists, or } from "drizzle-orm";
 import { getDb } from "@/db";
-import { contracts, expenses, paymentLogs, payrolls, people, shoots, tasks, type CrewRole, type TaskStatus } from "@/db/schema";
+import { contracts, expenses, partnerLineItems, paymentLogs, payrolls, people, shoots, tasks, type CrewRole, type TaskStatus } from "@/db/schema";
 import { CONFIRM_KEY, CREW_ROLES, listContracts } from "./contracts";
 import { toYmd, vnDateTime } from "./dates";
 import { listPartners } from "./partners";
@@ -36,7 +36,8 @@ export type DashboardMoney = {
 
 /**
  * Số liệu tiền cho trang Tổng quan.
- * Doanh thu = tiền thực nhận (payment_logs), tính theo ngày giờ thu.
+ * Doanh thu khách = tiền hợp đồng thực nhận (theo ngày thu) + đơn giá việc của tiệm (theo ngày chụp).
+ * Doanh thu đối tác = công chụp & phụ phí của tiệm, tính theo ngày làm.
  * Chi = lương đã chi (theo ngày chi) + chi phí khác (theo ngày chi).
  */
 export async function dashboardMoney(today: string, monthCount = 6): Promise<DashboardMoney> {
@@ -48,11 +49,12 @@ export async function dashboardMoney(today: string, monthCount = 6): Promise<Das
 
   // Chạy thành 2 nhóm để không chiếm quá nhiều kết nối cơ sở dữ liệu cùng lúc.
   const [contractRows, partnerRows] = [await listContracts(), await listPartners()];
+  const endYmd = monthEnd(thisMonth);
   const [pays, paidPayrolls, unpaid, exp] = await Promise.all([
     db
       .select({ type: paymentLogs.targetType, targetId: paymentLogs.targetId, amount: paymentLogs.amount, paidAt: paymentLogs.paidAt })
       .from(paymentLogs)
-      .where(gte(paymentLogs.paidAt, start)),
+      .where(and(gte(paymentLogs.paidAt, start), eq(paymentLogs.targetType, "client_contract"))),
     db
       .select({ amount: payrolls.amount, paidAt: payrolls.paidAt })
       .from(payrolls)
@@ -60,21 +62,48 @@ export async function dashboardMoney(today: string, monthCount = 6): Promise<Das
     db.select({ amount: payrolls.amount, personId: payrolls.personId }).from(payrolls).where(eq(payrolls.status, "unpaid")),
     db.select({ amount: expenses.amount, spentOn: expenses.spentOn }).from(expenses).where(gte(expenses.spentOn, startYmd)),
   ]);
+  const [partnerItems, pricedTasks] = await Promise.all([
+    db
+      .select({ amount: partnerLineItems.amount, workDate: partnerLineItems.workDate, createdAt: partnerLineItems.createdAt })
+      .from(partnerLineItems)
+      .where(or(and(gte(partnerLineItems.workDate, startYmd), lte(partnerLineItems.workDate, endYmd)), and(isNull(partnerLineItems.workDate), gte(partnerLineItems.createdAt, start)))),
+    // Việc của tiệm có đơn giá, không phải buổi chụp của hợp đồng (tiền đó đã tính theo hợp đồng).
+    db
+      .select({ amount: tasks.price, dueDate: tasks.dueDate })
+      .from(tasks)
+      .where(
+        and(
+          eq(tasks.kind, "studio"),
+          gt(tasks.price, 0),
+          ne(tasks.status, "cancelled"),
+          gte(tasks.dueDate, startYmd),
+          lte(tasks.dueDate, endYmd),
+          notExists(db.select({ one: shoots.id }).from(shoots).where(eq(shoots.taskId, tasks.id))),
+        ),
+      ),
+  ]);
 
   const months = new Map<string, MonthStat>(keys.map((k) => [k, { key: k, client: 0, partner: 0, payroll: 0, other: 0 }]));
   const pkgOf = new Map(contractRows.map((c) => [c.id, c.packageName]));
   const pkg = new Map<string, number>();
+  const addPkg = (name: string, amount: number) => pkg.set(name, (pkg.get(name) ?? 0) + amount);
   for (const p of pays) {
     const m = months.get(toYmd(p.paidAt).slice(0, 7));
     if (!m) continue;
-    if (p.type === "partner_contract") {
-      m.partner += p.amount;
-      pkg.set("Đối tác (tiệm)", (pkg.get("Đối tác (tiệm)") ?? 0) + p.amount);
-    } else {
-      m.client += p.amount;
-      const name = pkgOf.get(p.targetId) ?? "Khác";
-      pkg.set(name, (pkg.get(name) ?? 0) + p.amount);
-    }
+    m.client += p.amount;
+    addPkg(pkgOf.get(p.targetId) ?? "Khác", p.amount);
+  }
+  for (const t of pricedTasks) {
+    const m = t.dueDate && months.get(t.dueDate.slice(0, 7));
+    if (!m) continue;
+    m.client += t.amount;
+    addPkg("Việc lẻ của tiệm", t.amount);
+  }
+  for (const i of partnerItems) {
+    const m = months.get((i.workDate ?? toYmd(i.createdAt)).slice(0, 7));
+    if (!m) continue;
+    m.partner += i.amount;
+    addPkg("Đối tác (tiệm)", i.amount);
   }
   for (const p of paidPayrolls) {
     const m = p.paidAt && months.get(toYmd(p.paidAt).slice(0, 7));

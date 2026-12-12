@@ -10,6 +10,9 @@ import {
   timestamp,
   uuid,
 } from "drizzle-orm/pg-core";
+import type { PackageKind, TaskKind } from "../lib/task-kinds";
+
+export { PACKAGE_KIND_LABEL, PACKAGE_KINDS, TASK_KINDS, type PackageKind, type TaskKind } from "../lib/task-kinds";
 
 /** Nhóm việc: Chụp cưới, Pre-wedding, Kỷ yếu... */
 export const taskGroups = pgTable("task_groups", {
@@ -34,6 +37,7 @@ export type TaskStatus = (typeof TASK_STATUSES)[number];
 export const TASK_SOURCES = ["manual", "calendar", "ai", "web"] as const;
 export type TaskSource = (typeof TASK_SOURCES)[number];
 
+
 export const tasks = pgTable(
   "tasks",
   {
@@ -54,6 +58,19 @@ export const tasks = pgTable(
     status: text("status").$type<TaskStatus>().notNull().default("todo"),
     priority: text("priority").$type<"normal" | "high">().notNull().default("normal"),
     source: text("source").$type<TaskSource>().notNull().default("manual"),
+    /** studio = show của khách MTK, partner = show tiệm đối tác thuê MTK */
+    kind: text("kind").$type<TaskKind>().notNull().default("studio"),
+    partnerId: uuid("partner_id").references(() => partnerContracts.id, { onDelete: "set null" }),
+    packageKind: text("package_kind").$type<PackageKind>(),
+    /** Đơn giá (đồng): tính vào doanh thu tháng theo ngày làm */
+    price: integer("price").notNull().default(0),
+    /** Lương thợ phụ trách (đồng): cộng vào Lương khi việc Xong */
+    crewFee: integer("crew_fee").notNull().default(0),
+    brideName: text("bride_name"),
+    bridePhone: text("bride_phone"),
+    groomName: text("groom_name"),
+    groomPhone: text("groom_phone"),
+    payrollSynced: boolean("payroll_synced").notNull().default(false),
     gcalEventId: text("gcal_event_id").unique(),
     gcalSyncedAt: timestamp("gcal_synced_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
@@ -232,6 +249,7 @@ export const payrolls = pgTable(
     personId: integer("person_id").references(() => people.id, { onDelete: "set null" }),
     role: text("role").$type<PayrollRole>().notNull(),
     shootId: uuid("shoot_id").references(() => shoots.id, { onDelete: "set null" }),
+    taskId: uuid("task_id").references(() => tasks.id, { onDelete: "set null" }),
     description: text("description").notNull(),
     amount: integer("amount").notNull(),
     status: text("status").$type<"unpaid" | "paid">().notNull().default("unpaid"),
@@ -269,6 +287,9 @@ export const partnerContracts = pgTable("partner_contracts", {
   phone: text("phone"),
   collabType: text("collab_type"),
   defaultShootRate: integer("default_shoot_rate").notNull().default(0),
+  /** Đơn giá gói Truyền thống / Phóng sự, tự điền khi thêm show cho tiệm */
+  rateTraditional: integer("rate_traditional").notNull().default(0),
+  rateReportage: integer("rate_reportage").notNull().default(0),
   terms: text("terms"),
   notes: text("notes"),
   active: boolean("active").notNull().default(true),
@@ -286,6 +307,8 @@ export const partnerLineItems = pgTable(
     description: text("description").notNull(),
     amount: integer("amount").notNull(),
     workDate: date("work_date", { mode: "string" }),
+    /** Show (công việc) tạo ra dòng này */
+    taskId: uuid("task_id").references(() => tasks.id, { onDelete: "set null" }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("partner_items_partner_idx").on(t.partnerId)],

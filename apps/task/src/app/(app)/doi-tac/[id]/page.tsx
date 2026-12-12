@@ -40,6 +40,7 @@ export default async function PartnerPage({ params }: { params: Promise<{ id: st
           bank={bank}
           buttonLabel="Thu tiền đối tác"
         />
+        <Link href={`/viec/moi?doi-tac=${p.id}`} className="btn btn-ghost">+ Thêm show</Link>
         <Link href={`/doi-tac/${p.id}/sua`} className="btn btn-ghost">Sửa</Link>
       </PageHeader>
 
@@ -67,12 +68,23 @@ export default async function PartnerPage({ params }: { params: Promise<{ id: st
         </div>
       </div>
 
-      <p className="mb-8 text-xs text-muted">
+      <p className="mb-4 text-xs text-muted">
         Gồm {formatVnd(shootTotal)} công chụp{extraTotal ? ` + ${formatVnd(extraTotal)} phụ phí` : ""}
       </p>
 
+      <div className="mb-8 grid grid-cols-2 gap-3">
+        <div className="card p-3 sm:p-4">
+          <span className="text-xs text-muted sm:text-sm">Đơn giá gói Truyền thống</span>
+          <span className="block font-semibold tabular-nums">{p.rateTraditional ? formatVnd(p.rateTraditional) : "Chưa đặt"}</span>
+        </div>
+        <div className="card p-3 sm:p-4">
+          <span className="text-xs text-muted sm:text-sm">Đơn giá gói Phóng sự</span>
+          <span className="block font-semibold tabular-nums">{p.rateReportage ? formatVnd(p.rateReportage) : "Chưa đặt"}</span>
+        </div>
+      </div>
+
       <section className="mb-8">
-        <PartnerItemForm partnerId={p.id} defaultRate={p.defaultShootRate} today={todayYmd()} />
+        <PartnerItemForm partnerId={p.id} defaultRate={p.rateTraditional} today={todayYmd()} />
       </section>
 
       <section className="mb-8">
@@ -87,7 +99,9 @@ export default async function PartnerPage({ params }: { params: Promise<{ id: st
                 <span className={`chip ${i.itemType === "shoot" ? "bg-bg-alt" : "bg-warn-bg text-warn"}`}>
                   {i.itemType === "shoot" ? "Công chụp" : "Phụ phí"}
                 </span>
-                <span className="min-w-0 basis-full text-sm sm:basis-0 sm:flex-1">{i.description}</span>
+                <span className="min-w-0 basis-full text-sm sm:basis-0 sm:flex-1">
+                  {i.taskId ? <Link href={`/viec/${i.taskId}`} className="underline decoration-line underline-offset-4 hover:decoration-ink">{i.description}</Link> : i.description}
+                </span>
                 <strong className="mr-auto tabular-nums sm:mr-0">{formatVnd(i.amount)}</strong>
                 <form action={deletePartnerItemAction}>
                   <input type="hidden" name="id" value={i.id} />
@@ -142,7 +156,7 @@ export default async function PartnerPage({ params }: { params: Promise<{ id: st
 
       <div className="flex flex-wrap items-center gap-3 border-t border-line pt-4 text-xs text-muted">
         <span>
-          Đơn giá công chụp mặc định: {p.defaultShootRate ? formatVnd(p.defaultShootRate) : "chưa đặt"} · Tạo lúc {formatDateTime(p.createdAt)}
+          Tạo lúc {formatDateTime(p.createdAt)}
         </span>
         <form action={deletePartnerAction} className="ml-auto">
           <input type="hidden" name="id" value={p.id} />

@@ -91,7 +91,9 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
   for (const t of list) byDay.set(t.dueDate!, [...(byDay.get(t.dueDate!) ?? []), t]);
 
   const selected = isValidYmd(sp.ngay) ? sp.ngay : month === today.slice(0, 7) ? today : first;
-  const selectedTasks = byDay.get(selected) ?? [];
+  /** Mọi ngày trong tháng có việc, để liệt kê đủ cả tháng bên dưới lịch. */
+  const monthDays = [...byDay.keys()].filter((d) => d.startsWith(month)).sort();
+  const monthCount = monthDays.reduce((n, d) => n + (byDay.get(d)?.length ?? 0), 0);
   const [y, m] = month.split("-").map(Number);
   const prevMonth = m === 1 ? `${y - 1}-12` : `${y}-${String(m - 1).padStart(2, "0")}`;
   const nextMonth = m === 12 ? `${y + 1}-01` : `${y}-${String(m + 1).padStart(2, "0")}`;
@@ -121,8 +123,8 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
             return (
               <Link
                 key={d}
-                href={`/lich?thang=${month}&ngay=${d}`}
-                scroll={false}
+                href={inMonth && items.length ? `/lich?thang=${month}&ngay=${d}#ngay-${d}` : `/lich?thang=${month}&ngay=${d}`}
+                scroll={inMonth && items.length > 0}
                 className={`flex min-h-16 flex-col gap-1 border-line p-1 text-left sm:min-h-24 sm:p-1.5 ${
                   i % 7 !== 6 ? "border-r" : ""
                 } ${i < 35 ? "border-b" : ""} ${inMonth ? "" : "bg-bg/60 text-muted/60"} ${isSel ? "bg-surface ring-2 ring-accent ring-inset" : "hover:bg-surface/60"}`}
@@ -160,24 +162,44 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
         </div>
       </div>
 
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+        <p className="text-sm text-muted">
+          {weekdayLong(selected)}, {shortDate(selected)}
+          {(byDay.get(selected)?.length ?? 0) === 0 ? " · chưa có việc" : ""}
+        </p>
+        <Link href={`/viec/moi?ngay=${selected}`} className="btn btn-ghost btn-sm">
+          <IconPlus size={15} /> Thêm việc ngày {shortDate(selected)}
+        </Link>
+      </div>
+
       <section className="mt-6">
-        <h2 className="mb-3 flex items-center justify-between text-sm font-semibold">
-          <span>
-            {weekdayLong(selected)}, {shortDate(selected)}
-            {selected === today && <span className="chip ml-2 bg-accent text-white">Hôm nay</span>}
-          </span>
-          <Link href={`/viec/moi?ngay=${selected}`} className="btn btn-ghost btn-sm">
-            <IconPlus size={15} /> Thêm việc ngày này
-          </Link>
+        <h2 className="mb-3 flex items-center gap-2 text-[0.78rem] font-bold tracking-[0.14em] text-muted uppercase">
+          Tất cả show {MONTH_NAMES[m - 1].toLowerCase()}
+          <span className="chip bg-accent/15 text-accent normal-case tracking-normal">{monthCount}</span>
         </h2>
-        {selectedTasks.length ? (
-          <div className="flex flex-col gap-2.5">
-            {selectedTasks.map((t) => (
-              <TaskCard key={t.id} task={t} groups={groups} people={people} showDate={false} crew={crew.get(t.id)} />
+        {monthDays.length ? (
+          <div className="flex flex-col gap-6">
+            {monthDays.map((d) => (
+              <div key={d} id={`ngay-${d}`} className="scroll-mt-20">
+                <h3
+                  className={`mb-2 flex items-center gap-2 text-sm font-semibold ${
+                    d === selected ? "text-accent" : d < today ? "text-muted" : ""
+                  }`}
+                >
+                  {weekdayLong(d)} <span className="font-normal text-muted">{shortDate(d)}</span>
+                  {d === today && <span className="chip bg-accent text-white">Hôm nay</span>}
+                  <span className="ml-auto text-xs font-normal text-muted">{byDay.get(d)!.length} việc</span>
+                </h3>
+                <div className={`flex flex-col gap-2.5 ${d === selected ? "rounded-2xl ring-2 ring-accent/60 ring-offset-4 ring-offset-bg" : ""}`}>
+                  {byDay.get(d)!.map((t) => (
+                    <TaskCard key={t.id} task={t} groups={groups} people={people} showDate={false} crew={crew.get(t.id)} />
+                  ))}
+                </div>
+              </div>
             ))}
           </div>
         ) : (
-          <EmptyState>Ngày này chưa có việc.</EmptyState>
+          <EmptyState>Tháng này chưa có show nào.</EmptyState>
         )}
       </section>
     </>

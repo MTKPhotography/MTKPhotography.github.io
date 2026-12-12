@@ -22,7 +22,8 @@ export type PartnerInput = {
   contactName: string;
   phone: string;
   collabType: string;
-  defaultShootRate: number;
+  rateTraditional: number;
+  rateReportage: number;
   terms: string;
   notes: string;
 };
@@ -88,7 +89,9 @@ function partnerValues(v: PartnerInput) {
     contactName: v.contactName.trim() || null,
     phone: v.phone.trim() || null,
     collabType: v.collabType.trim() || null,
-    defaultShootRate: Math.max(0, Math.round(v.defaultShootRate)),
+    rateTraditional: Math.max(0, Math.round(v.rateTraditional)),
+    rateReportage: Math.max(0, Math.round(v.rateReportage)),
+    defaultShootRate: Math.max(0, Math.round(v.rateTraditional)),
     terms: v.terms.trim() || null,
     notes: v.notes.trim() || null,
   };
@@ -129,3 +132,17 @@ export async function deletePartnerItem(id: number) {
   await db.delete(partnerLineItems).where(eq(partnerLineItems.id, id));
 }
 
+
+/** Danh sách tiệm cho ô chọn ở form công việc (kèm đơn giá theo gói). */
+export async function partnerOptions() {
+  const db = await getDb();
+  return db
+    .select({
+      id: partnerContracts.id,
+      shopName: partnerContracts.shopName,
+      rateTraditional: partnerContracts.rateTraditional,
+      rateReportage: partnerContracts.rateReportage,
+    })
+    .from(partnerContracts)
+    .orderBy(partnerContracts.shopName);
+}

@@ -43,6 +43,13 @@
       "when": 1796979633175,
       "tag": "0005_crew_confirm",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797084482106,
+      "tag": "0006_task_kinds",
+      "breakpoints": true
     }
   ]
 }

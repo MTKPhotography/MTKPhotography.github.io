@@ -23,7 +23,8 @@ export default async function EditPartnerPage({ params }: { params: Promise<{ id
             contactName: p.contactName ?? "",
             phone: p.phone ?? "",
             collabType: p.collabType ?? "",
-            defaultShootRate: p.defaultShootRate,
+            rateTraditional: p.rateTraditional,
+            rateReportage: p.rateReportage,
             terms: p.terms ?? "",
             notes: p.notes ?? "",
           }}

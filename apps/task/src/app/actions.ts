@@ -6,7 +6,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { getDb } from "@/db";
-import { ALBUM_CATEGORIES, albums, people, taskGroups, tasks, TASK_STATUSES, type NewTask } from "@/db/schema";
+import { ALBUM_CATEGORIES, albums, PACKAGE_KIND_LABEL, PACKAGE_KINDS, partnerContracts, people, taskGroups, tasks, TASK_KINDS, TASK_STATUSES, type NewTask } from "@/db/schema";
 import { newAlbumCode, parseDriveFolderId } from "@/lib/album";
 import { checkDriveFolder } from "@/lib/drive";
 import { endSession, requireUser } from "@/lib/auth";
@@ -14,6 +14,8 @@ import { isValidHm, isValidYmd, todayYmd } from "@/lib/dates";
 import { deleteSetting, getCalendarSettings, getSetting, setSetting } from "@/lib/settings";
 import { pushTask, removeTaskEvent, syncCalendar } from "@/lib/sync";
 import { GoogleNotConnectedError, listCalendars } from "@/lib/google";
+import { parseMoney } from "@/lib/money";
+import { cleanupTaskMoney, resolvePersonByName, syncTaskMoney } from "@/lib/task-money";
 
 // ---------------- tiện ích ----------------
 
@@ -33,8 +35,25 @@ const optInt = z
   .optional()
   .transform((v) => (v && /^\d+$/.test(v) ? Number(v) : null));
 
+const optMoney = z
+  .string()
+  .optional()
+  .transform((v) => (v ? parseMoney(v) : 0));
+
 const TaskForm = z.object({
-  title: z.string().trim().min(1, "Cần nhập tên công việc"),
+  title: optText,
+  kind: z.enum(TASK_KINDS).default("studio"),
+  partnerId: optText.refine((v) => v === null || /^[0-9a-f-]{36}$/i.test(v), "Đối tác không hợp lệ"),
+  packageKind: z
+    .string()
+    .optional()
+    .transform((v) => ((PACKAGE_KINDS as readonly string[]).includes(v ?? "") ? (v as (typeof PACKAGE_KINDS)[number]) : null)),
+  price: optMoney,
+  crewFee: optMoney,
+  brideName: optText,
+  bridePhone: optText,
+  groomName: optText,
+  groomPhone: optText,
   description: optText,
   groupId: optInt,
   assigneeId: optInt,
@@ -67,13 +86,31 @@ export async function saveTask(_prev: SaveState, fd: FormData): Promise<SaveStat
   const parsed = TaskForm.safeParse(formObject(fd));
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Dữ liệu chưa hợp lệ" };
   const data = parsed.data;
+  const db = await getDb();
+
+  let title = data.title;
+  if (data.kind === "partner") {
+    if (!data.partnerId) return { error: "Chọn đối tác (tiệm) cho show này" };
+    if (!title) {
+      const [p] = await db.select({ name: partnerContracts.shopName }).from(partnerContracts).where(eq(partnerContracts.id, data.partnerId));
+      title = `${data.packageKind ? PACKAGE_KIND_LABEL[data.packageKind] : "Show"} – ${p?.name ?? "Đối tác"}`;
+    }
+  } else if (!title) {
+    return { error: "Cần nhập tên công việc" };
+  }
+  // Người phụ trách gõ tay: tìm theo tên, chưa có thì thêm vào danh sách Thợ.
+  const assigneeId = fd.has("assigneeName") ? await resolvePersonByName(String(fd.get("assigneeName") ?? "")) : data.assigneeId;
+
   const values: Partial<NewTask> = {
     ...data,
+    title,
+    assigneeId,
+    partnerId: data.kind === "partner" ? data.partnerId : null,
+    packageKind: data.kind === "partner" ? data.packageKind : null,
     dueTime: data.dueDate ? data.dueTime : null,
     updatedAt: new Date(),
   };
 
-  const db = await getDb();
   const id = String(fd.get("id") ?? "");
   let taskId: string;
   if (id) {
@@ -89,6 +126,7 @@ export async function saveTask(_prev: SaveState, fd: FormData): Promise<SaveStat
     taskId = row.id;
   }
 
+  await syncTaskMoney(taskId);
   const warning = await pushTask(taskId);
   await flash(warning ?? (id ? "Đã lưu thay đổi" : "Đã thêm công việc"));
   revalidateAll();
@@ -101,11 +139,12 @@ export async function createFromDraft(draft: Record<string, string>): Promise<{ 
   await requireUser();
   const parsed = TaskForm.safeParse(draft);
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Dữ liệu chưa hợp lệ" };
-  const data = parsed.data;
+  const { title, ...data } = parsed.data;
+  if (!title) return { error: "Cần nhập tên công việc" };
   const db = await getDb();
   const [row] = await db
     .insert(tasks)
-    .values({ ...data, dueTime: data.dueDate ? data.dueTime : null, source: "ai" })
+    .values({ ...data, title, kind: "studio", partnerId: null, dueTime: data.dueDate ? data.dueTime : null, source: "ai" })
     .returning({ id: tasks.id });
   const warning = await pushTask(row.id);
   revalidateAll();
@@ -117,6 +156,7 @@ export async function setTaskStatus(id: string, status: (typeof TASK_STATUSES)[n
   if (!TASK_STATUSES.includes(status)) return;
   const db = await getDb();
   await db.update(tasks).set({ status, updatedAt: new Date() }).where(eq(tasks.id, id));
+  await syncTaskMoney(id);
   await pushTask(id);
   revalidateAll();
 }
@@ -130,6 +170,7 @@ export async function markOverdueDone() {
     .set({ status: "done", updatedAt: new Date() })
     .where(and(lt(tasks.dueDate, todayYmd()), inArray(tasks.status, ["todo", "doing"])))
     .returning({ id: tasks.id });
+  for (const r of rows) await syncTaskMoney(r.id);
   await flash(`Đã đánh dấu xong ${rows.length} việc quá hạn`);
   revalidateAll();
 }
@@ -137,6 +178,7 @@ export async function markOverdueDone() {
 export async function deleteTask(id: string) {
   await requireUser();
   const db = await getDb();
+  await cleanupTaskMoney(id);
   const [row] = await db.delete(tasks).where(eq(tasks.id, id)).returning({ gcalEventId: tasks.gcalEventId });
   if (row) await removeTaskEvent(row.gcalEventId);
   await flash("Đã xoá công việc");

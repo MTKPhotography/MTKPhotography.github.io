@@ -18,6 +18,7 @@ import {
   IconSparkle,
   IconStore,
   IconSun,
+  IconUser,
   IconWallet,
   IconX,
 } from "./icons";
@@ -28,6 +29,7 @@ const ITEMS: Item[] = [
   { href: "/", label: "Tổng quan", icon: IconHome },
   { href: "/hop-dong", label: "Hợp đồng", icon: IconContract },
   { href: "/doi-tac", label: "Đối tác", icon: IconStore },
+  { href: "/nhan-su", label: "Thợ", icon: IconUser },
   { href: "/bao-gia", label: "Báo giá", icon: IconTag },
   { href: "/luong", label: "Lương & Chi phí", icon: IconWallet },
   { href: "/viec", label: "Công việc", icon: IconList },

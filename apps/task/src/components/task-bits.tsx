@@ -1,6 +1,7 @@
 import Link from "next/link";
-import type { CrewRole, Person, Task, TaskGroup, TaskStatus } from "@/db/schema";
+import { PACKAGE_KIND_LABEL, type CrewRole, type Person, type Task, type TaskGroup, type TaskStatus } from "@/db/schema";
 import { friendlyDate, todayYmd } from "@/lib/dates";
+import { formatVnd } from "@/lib/money";
 import { formatPhone, mapsUrl, phoneDigits, zaloUrl } from "@/lib/text";
 import { IconClock, IconPhone, IconPin, IconUser } from "./icons";
 import { StatusSelect } from "./status-select";
@@ -64,7 +65,13 @@ export function TaskCard({
     >
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-1.5">
-          <GroupChip group={group} />
+          {task.kind === "partner" ? (
+            <span className="chip bg-accent/15 text-accent">
+              Đối tác{task.packageKind ? ` · ${PACKAGE_KIND_LABEL[task.packageKind]}` : ""}
+            </span>
+          ) : (
+            <GroupChip group={group} />
+          )}
           {task.priority === "high" && <span className="chip bg-danger text-white">Gấp</span>}
           {(showDate || task.dueTime) && (task.dueDate || task.dueTime) && (
             <span className={`chip gap-1 px-1 font-medium ${overdue ? "text-danger" : "text-muted"}`}>
@@ -100,6 +107,18 @@ export function TaskCard({
                   {c.confirmed ? " ✓ Đã nhận" : ""}
                 </span>
               ))}
+            </span>
+          )}
+          {(task.brideName || task.groomName) && (
+            <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              {task.brideName && <span>Cô dâu: {task.brideName}{task.bridePhone ? ` · ${task.bridePhone}` : ""}</span>}
+              {task.groomName && <span>Chú rể: {task.groomName}{task.groomPhone ? ` · ${task.groomPhone}` : ""}</span>}
+            </span>
+          )}
+          {(task.price > 0 || task.crewFee > 0) && (
+            <span className="flex flex-wrap items-center gap-x-3 gap-y-1 tabular-nums">
+              {task.price > 0 && <span className="text-ink">Đơn giá {formatVnd(task.price)}</span>}
+              {task.crewFee > 0 && <span>Lương thợ {formatVnd(task.crewFee)}</span>}
             </span>
           )}
           {task.address && (

@@ -3,7 +3,11 @@
 import { useActionState, useState, useTransition } from "react";
 import { deleteTask, saveTask } from "@/app/actions";
 import type { Person, Task, TaskGroup } from "@/db/schema";
+import { PACKAGE_KIND_LABEL, PACKAGE_KINDS, type PackageKind, type TaskKind } from "@/lib/task-kinds";
 import { IconTrash } from "./icons";
+import { MoneyInput } from "./money-input";
+
+export type PartnerOption = { id: string; shopName: string; rateTraditional: number; rateReportage: number };
 
 const DURATIONS = [
   { v: "", l: "1 giờ (mặc định)" },
@@ -22,14 +26,41 @@ export function TaskForm({
   people,
   next,
   defaultDate,
+  partners = [],
+  defaultPartnerId,
+  linkedToContract = false,
 }: {
   task?: Task | null;
   groups: TaskGroup[];
   people: Person[];
   next?: string;
   defaultDate?: string;
+  partners?: PartnerOption[];
+  defaultPartnerId?: string;
+  /** Việc là buổi chụp của hợp đồng: tiền đã tính trong hợp đồng nên không có ô đơn giá */
+  linkedToContract?: boolean;
 }) {
   const [state, action, saving] = useActionState(saveTask, undefined);
+  const [kind, setKind] = useState<TaskKind>(task?.kind ?? (defaultPartnerId ? "partner" : "studio"));
+  const [partnerId, setPartnerId] = useState(task?.partnerId ?? defaultPartnerId ?? "");
+  const [packageKind, setPackageKind] = useState<PackageKind | "">(task?.packageKind ?? "");
+  const [price, setPrice] = useState(task?.price ?? 0);
+  const [crewFee, setCrewFee] = useState(task?.crewFee ?? 0);
+  const assigneeName = people.find((p) => p.id === task?.assigneeId)?.name ?? "";
+  const isPartner = kind === "partner";
+
+  const rateFor = (pid: string, pk: PackageKind | "") => {
+    const p = partners.find((x) => x.id === pid);
+    if (!p || !pk) return 0;
+    return pk === "truyen_thong" ? p.rateTraditional : p.rateReportage;
+  };
+  /** Chọn tiệm / gói thì tự điền đơn giá theo trang Đối tác (vẫn sửa tay được). */
+  const pickPartner = (pid: string, pk: PackageKind | "") => {
+    setPartnerId(pid);
+    setPackageKind(pk);
+    const r = rateFor(pid, pk);
+    if (r) setPrice(r);
+  };
   const [groupId, setGroupId] = useState(task?.groupId ? String(task.groupId) : "");
   const [hasDate, setHasDate] = useState(Boolean(task?.dueDate ?? defaultDate));
   const [deleting, startDelete] = useTransition();
@@ -40,21 +71,81 @@ export function TaskForm({
       {task && <input type="hidden" name="id" value={task.id} />}
       {next && <input type="hidden" name="next" value={next} />}
       <input type="hidden" name="groupId" value={groupId} />
+      <input type="hidden" name="kind" value={kind} />
+
+      {!linkedToContract && (
+        <div role="radiogroup" aria-label="Loại công việc" className="grid grid-cols-2 gap-2 rounded-2xl border border-line bg-surface p-1.5">
+          {(
+            [
+              ["partner", "Việc cho đối tác", "Tiệm thuê MTK chụp"],
+              ["studio", "Việc của tiệm", "Khách của MTK"],
+            ] as const
+          ).map(([k, label, sub]) => (
+            <button
+              key={k}
+              type="button"
+              role="radio"
+              aria-checked={kind === k}
+              onClick={() => setKind(k)}
+              className={`rounded-xl px-3 py-2.5 text-left transition-colors ${kind === k ? "bg-inv text-on-inv" : "hover:bg-bg-alt"}`}
+            >
+              <span className="block text-sm font-semibold">{label}</span>
+              <span className={`block text-xs ${kind === k ? "opacity-75" : "text-muted"}`}>{sub}</span>
+            </button>
+          ))}
+        </div>
+      )}
+
+      {isPartner && (
+        <fieldset className="card grid gap-4 p-4 sm:grid-cols-2">
+          <legend className="sr-only">Đối tác</legend>
+          <div>
+            <label className="label" htmlFor="partnerId">Đối tác (tiệm) *</label>
+            <select id="partnerId" name="partnerId" value={partnerId} onChange={(e) => pickPartner(e.target.value, packageKind)} required className="field">
+              <option value="">— Chọn tiệm —</option>
+              {partners.map((p) => (
+                <option key={p.id} value={p.id}>{p.shopName}</option>
+              ))}
+            </select>
+            {partners.length === 0 && <p className="mt-1 text-xs text-muted">Chưa có đối tác. Thêm ở mục Đối tác trước.</p>}
+          </div>
+          <div>
+            <span className="label">Gói</span>
+            <input type="hidden" name="packageKind" value={packageKind} />
+            <div className="flex gap-2">
+              {PACKAGE_KINDS.map((pk) => (
+                <button
+                  key={pk}
+                  type="button"
+                  onClick={() => pickPartner(partnerId, packageKind === pk ? "" : pk)}
+                  className={`btn btn-sm flex-1 border ${packageKind === pk ? "bg-inv text-on-inv" : "border-line"}`}
+                >
+                  {PACKAGE_KIND_LABEL[pk]}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="sm:col-span-2">
+            <label className="label" htmlFor="price">Đơn giá (tiệm trả MTK)</label>
+            <MoneyInput id="price" name="price" value={price} onChange={setPrice} placeholder="Tự điền khi chọn gói" />
+            <p className="mt-1 text-xs text-muted">Tự ghi vào công nợ của tiệm và doanh thu tháng theo ngày chụp.</p>
+          </div>
+        </fieldset>
+      )}
 
       <div>
-        <label className="label" htmlFor="title">Công việc *</label>
+        <label className="label" htmlFor="title">{isPartner ? "Tên show (không bắt buộc)" : "Công việc *"}</label>
         <input
           id="title"
           name="title"
-          required
+          required={!isPartner}
           defaultValue={task?.title ?? ""}
-          placeholder="VD: Chụp pre-wedding Hồ Trị An - Lan & Minh"
+          placeholder={isPartner ? "Bỏ trống để tự đặt, VD: Phóng sự – Áo cưới Hoa Mai" : "VD: Chụp pre-wedding Hồ Trị An - Lan & Minh"}
           className="field text-base font-medium"
-          autoFocus={!task}
         />
       </div>
 
-      <div>
+      <div className={isPartner ? "hidden" : ""}>
         <span className="label">Nhóm việc</span>
         <div className="flex flex-wrap gap-2">
           {groups.map((g) => {
@@ -114,6 +205,7 @@ export function TaskForm({
         </div>
       </fieldset>
 
+      {!isPartner && (
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <label className="label" htmlFor="customerName">Khách hàng</label>
@@ -123,7 +215,25 @@ export function TaskForm({
           <label className="label" htmlFor="phone">Số điện thoại</label>
           <input id="phone" name="phone" type="tel" inputMode="tel" defaultValue={task?.phone ?? ""} className="field" />
         </div>
+        <fieldset className="card grid gap-3 p-4">
+          <legend className="px-1 text-sm font-semibold">Cô dâu (Bride)</legend>
+          <input name="brideName" aria-label="Tên cô dâu" defaultValue={task?.brideName ?? ""} placeholder="Tên cô dâu" className="field" />
+          <input name="bridePhone" aria-label="SĐT cô dâu" type="tel" inputMode="tel" defaultValue={task?.bridePhone ?? ""} placeholder="Số điện thoại" className="field" />
+        </fieldset>
+        <fieldset className="card grid gap-3 p-4">
+          <legend className="px-1 text-sm font-semibold">Chú rể (Groom)</legend>
+          <input name="groomName" aria-label="Tên chú rể" defaultValue={task?.groomName ?? ""} placeholder="Tên chú rể" className="field" />
+          <input name="groomPhone" aria-label="SĐT chú rể" type="tel" inputMode="tel" defaultValue={task?.groomPhone ?? ""} placeholder="Số điện thoại" className="field" />
+        </fieldset>
+        {!linkedToContract && (
+          <div className="sm:col-span-2">
+            <label className="label" htmlFor="price">Đơn giá</label>
+            <MoneyInput id="price" name="price" value={price} onChange={setPrice} placeholder="VD: 8.000.000" />
+            <p className="mt-1 text-xs text-muted">Cộng vào doanh thu tháng có ngày chụp.</p>
+          </div>
+        )}
       </div>
+      )}
 
       <div>
         <label className="label" htmlFor="address">Địa chỉ</label>
@@ -131,18 +241,31 @@ export function TaskForm({
       </div>
 
       <div className="grid gap-4 sm:grid-cols-3">
-        <div>
-          <label className="label" htmlFor="assigneeId">Người phụ trách</label>
-          <select id="assigneeId" name="assigneeId" defaultValue={task?.assigneeId ? String(task.assigneeId) : ""} className="field">
-            <option value="">— Chưa giao —</option>
-            {people
-              .filter((p) => p.active || p.id === task?.assigneeId)
-              .map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.name}{p.role ? ` · ${p.role}` : ""}
-                </option>
-              ))}
-          </select>
+        <div className="grid gap-4 sm:col-span-3 sm:grid-cols-2">
+          <div>
+            <label className="label" htmlFor="assigneeName">Người phụ trách (thợ)</label>
+            <input
+              id="assigneeName"
+              name="assigneeName"
+              list="people-names"
+              autoComplete="off"
+              defaultValue={assigneeName}
+              placeholder="Gõ tên thợ, để trống nếu chưa giao"
+              className="field"
+            />
+            <datalist id="people-names">
+              {people
+                .filter((p) => p.active)
+                .map((p) => (
+                  <option key={p.id} value={p.name}>{p.role ?? ""}</option>
+                ))}
+            </datalist>
+          </div>
+          <div>
+            <label className="label" htmlFor="crewFee">Lương thợ</label>
+            <MoneyInput id="crewFee" name="crewFee" value={crewFee} onChange={setCrewFee} placeholder="VD: 800.000" />
+            <p className="mt-1 text-xs text-muted">Bấm Xong thì cộng vào mục Lương còn nợ.</p>
+          </div>
         </div>
         <div>
           <label className="label" htmlFor="status">Trạng thái</label>

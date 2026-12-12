@@ -196,7 +196,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
             </tfoot>
           </table>
         </div>
-        <p className="mt-2 text-xs text-muted">Thu = tiền thực nhận theo ngày thu. Chi = lương đã chi + chi phí khác.</p>
+        <p className="mt-2 text-xs text-muted">Khách = tiền hợp đồng đã thu (theo ngày thu) + đơn giá việc của tiệm (theo ngày chụp). Đối tác = công chụp của tiệm theo ngày làm. Chi = lương đã chi + chi phí khác.</p>
       </section>
 
       <section id="lich-chup" className="scroll-mt-6">

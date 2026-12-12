@@ -10,17 +10,19 @@ export type PartnerFormValues = {
   contactName: string;
   phone: string;
   collabType: string;
-  defaultShootRate: number;
+  rateTraditional: number;
+  rateReportage: number;
   terms: string;
   notes: string;
 };
 
-const EMPTY: PartnerFormValues = { shopName: "", contactName: "", phone: "", collabType: "", defaultShootRate: 0, terms: "", notes: "" };
+const EMPTY: PartnerFormValues = { shopName: "", contactName: "", phone: "", collabType: "", rateTraditional: 0, rateReportage: 0, terms: "", notes: "" };
 
 /** Form thêm / sửa đối tác (tiệm gửi việc cho MTK). */
 export function PartnerForm({ initial = EMPTY, submitLabel = "Lưu" }: { initial?: PartnerFormValues; submitLabel?: string }) {
   const [state, action, pending] = useActionState(savePartnerAction, null);
-  const [rate, setRate] = useState(initial.defaultShootRate);
+  const [rateT, setRateT] = useState(initial.rateTraditional);
+  const [rateR, setRateR] = useState(initial.rateReportage);
   return (
     <form action={action} className="grid gap-3 sm:grid-cols-2">
       {initial.id && <input type="hidden" name="id" value={initial.id} />}
@@ -40,9 +42,14 @@ export function PartnerForm({ initial = EMPTY, submitLabel = "Lưu" }: { initial
         <span className="label">Hình thức hợp tác</span>
         <input name="collabType" defaultValue={initial.collabType} className="field" placeholder="VD: Chụp cho khách của tiệm" />
       </label>
+      <div className="hidden sm:block" />
       <label className="block">
-        <span className="label">Đơn giá công chụp mặc định</span>
-        <MoneyInput name="defaultShootRate" value={rate} onChange={setRate} placeholder="VD: 1.500.000" />
+        <span className="label">Đơn giá gói Truyền thống</span>
+        <MoneyInput name="rateTraditional" value={rateT} onChange={setRateT} placeholder="VD: 1.500.000" />
+      </label>
+      <label className="block">
+        <span className="label">Đơn giá gói Phóng sự</span>
+        <MoneyInput name="rateReportage" value={rateR} onChange={setRateR} placeholder="VD: 3.000.000" />
       </label>
       <label className="block sm:col-span-2">
         <span className="label">Điều khoản công nợ</span>
