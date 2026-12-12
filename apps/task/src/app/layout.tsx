@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Flash, RegisterSW } from "@/components/client-helpers";
+import { uiBootScript } from "@/lib/ui-prefs";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -21,12 +22,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="vi" data-theme="dark" suppressHydrationWarning>
       <head>
-        {/* Đặt giao diện ngày/đêm trước khi trang hiện ra để không bị nháy. Mặc định: ban đêm. */}
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `try{document.documentElement.dataset.theme=localStorage.getItem("mtk-theme")==="light"?"light":"dark"}catch(e){}`,
-          }}
-        />
+        {/* Đặt giao diện (nền, cỡ chữ, bo góc) trước khi trang hiện ra để không bị nháy. Mặc định: ban đêm. */}
+        <script dangerouslySetInnerHTML={{ __html: uiBootScript() }} />
       </head>
       <body className="min-h-dvh">
         {children}

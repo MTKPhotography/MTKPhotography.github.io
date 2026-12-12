@@ -1,4 +1,5 @@
 import "server-only";
+import type { UiPrefs } from "./ui-prefs";
 import { eq } from "drizzle-orm";
 import { getDb } from "@/db";
 import { settings } from "@/db/schema";
@@ -40,6 +41,7 @@ type SettingMap = {
   google: GoogleTokens;
   calendar: CalendarSettings;
   sync: SyncState;
+  ui: UiPrefs;
 };
 
 export async function getSetting<K extends keyof SettingMap>(key: K): Promise<SettingMap[K] | null> {

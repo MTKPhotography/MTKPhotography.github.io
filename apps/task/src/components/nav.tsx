@@ -22,10 +22,12 @@ import {
   IconWallet,
   IconX,
 } from "./icons";
+import { setThemePref } from "@/app/ui-actions";
+import { DEFAULT_UI, type UiPrefs } from "@/lib/ui-prefs";
 
-type Item = { href: string; label: string; icon: (p: { size?: number; strokeWidth?: number }) => React.ReactNode; ai?: boolean };
+export type Item = { href: string; label: string; icon: (p: { size?: number; strokeWidth?: number }) => React.ReactNode; ai?: boolean };
 
-const ITEMS: Item[] = [
+export const ITEMS: Item[] = [
   { href: "/", label: "Tổng quan", icon: IconHome },
   { href: "/hop-dong", label: "Hợp đồng", icon: IconContract },
   { href: "/doi-tac", label: "Đối tác", icon: IconStore },
@@ -39,11 +41,16 @@ const ITEMS: Item[] = [
   { href: "/cai-dat", label: "Cài đặt", icon: IconSettings },
 ];
 
-/** 4 ô luôn hiện ở thanh dưới trên điện thoại; các mục còn lại nằm trong ô "Thêm". */
-const BOTTOM = ["/", "/hop-dong", "/lich", "/viec"];
+type MenuPrefs = Pick<UiPrefs, "navOrder" | "navHidden" | "bottom">;
 
-/** Ẩn "Nhập nhanh" khi chưa bật AI (chưa có ANTHROPIC_API_KEY). */
-const navItems = (ai: boolean) => ITEMS.filter((i) => ai || !i.ai);
+/**
+ * Các mục menu theo thứ tự đã chọn trong Cài đặt, bỏ mục đang ẩn.
+ * Ẩn "Nhập nhanh" khi chưa bật AI (chưa có ANTHROPIC_API_KEY).
+ */
+const navItems = (ai: boolean, ui: MenuPrefs = DEFAULT_UI) =>
+  ui.navOrder
+    .map((h) => ITEMS.find((i) => i.href === h))
+    .filter((i): i is Item => Boolean(i) && (ai || !i!.ai) && !ui.navHidden.includes(i!.href));
 
 function isActive(pathname: string, href: string) {
   if (href === "/") return pathname === "/";
@@ -67,7 +74,7 @@ function createAction(pathname: string) {
   return { href: "/viec/moi", label: "Thêm công việc" };
 }
 
-export function Sidebar({ ai }: { ai: boolean }) {
+export function Sidebar({ ai, ui }: { ai: boolean; ui?: MenuPrefs }) {
   const pathname = usePathname();
   const create = createAction(pathname);
   return (
@@ -83,7 +90,7 @@ export function Sidebar({ ai }: { ai: boolean }) {
         <IconPlus size={18} /> {create.label}
       </Link>
       <nav className="mt-6 flex flex-col gap-1">
-        {navItems(ai).map(({ href, label, icon: Icon }) => {
+        {navItems(ai, ui).map(({ href, label, icon: Icon }) => {
           const active = isActive(pathname, href);
           return (
             <Link
@@ -120,12 +127,17 @@ function useTheme() {
   );
   const toggle = () => {
     const next = theme === "dark" ? "light" : "dark";
-    document.documentElement.dataset.theme = next;
+    const d = document.documentElement;
+    d.dataset.theme = next;
+    d.dataset.themeMode = next;
     try {
-      localStorage.setItem("mtk-theme", next);
+      const cur = JSON.parse(localStorage.getItem("mtk-ui") || "{}");
+      localStorage.setItem("mtk-ui", JSON.stringify({ ...cur, theme: next }));
     } catch {
       /* chế độ riêng tư: vẫn đổi được, chỉ không nhớ */
     }
+    // Lưu lên CRM để mọi máy cùng đổi theo.
+    setThemePref(next).catch(() => {});
   };
   return { theme, toggle };
 }
@@ -163,12 +175,15 @@ export function TopTools({ className = "", onDark = false }: { className?: strin
 
 // ---------------- Thanh dưới trên điện thoại ----------------
 
-export function BottomNav({ ai }: { ai: boolean }) {
+export function BottomNav({ ai, ui = DEFAULT_UI }: { ai: boolean; ui?: MenuPrefs }) {
   const pathname = usePathname();
   const [moreOpen, setMoreOpen] = useState(false);
-  const items = navItems(ai);
-  const main = BOTTOM.map((h) => items.find((i) => i.href === h)!);
-  const more = items.filter((i) => !BOTTOM.includes(i.href));
+  const items = navItems(ai, ui);
+  // 4 ô ở thanh dưới (chọn trong Cài đặt); nếu thiếu (vd. mục AI chưa bật) thì lấy thêm mục kế tiếp.
+  const main = items.filter((i) => ui.bottom.includes(i.href));
+  for (const i of items) if (main.length < 4 && !main.includes(i)) main.push(i);
+  main.sort((a, b) => items.indexOf(a) - items.indexOf(b));
+  const more = items.filter((i) => !main.includes(i));
   const moreActive = more.some((i) => isActive(pathname, i.href));
   const create = createAction(pathname);
   // Ẩn nút "+" khi đang ở trang thêm/sửa để không che ô nhập.

@@ -73,6 +73,27 @@
   --color-s6: #ec4899;
 }
 
+/* ---- Tuỳ chỉnh trong Cài đặt → Giao diện: cỡ chữ và độ bo góc ---- */
+:root {
+  --radius-card: 16px;
+  --radius-field: 12px;
+  --radius-btn: 999px;
+}
+:root[data-font="sm"] {
+  font-size: 93.75%;
+}
+:root[data-font="lg"] {
+  font-size: 112.5%;
+}
+:root[data-radius="square"] {
+  --radius-card: 6px;
+  --radius-field: 6px;
+  --radius-btn: 6px;
+  --radius-lg: 4px;
+  --radius-xl: 6px;
+  --radius-2xl: 8px;
+}
+
 html {
   -webkit-text-size-adjust: 100%;
   -webkit-tap-highlight-color: transparent;
@@ -81,7 +102,7 @@ body {
   background: var(--color-bg);
   color: var(--color-ink);
   font-family: var(--font-sans);
-  font-size: 15px;
+  font-size: 0.9375rem;
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
 }
@@ -103,7 +124,7 @@ body {
   .card {
     background: var(--color-surface);
     border: 1px solid var(--color-line);
-    border-radius: 16px;
+    border-radius: var(--radius-card);
     transition: border-color 0.2s ease;
   }
   .card:hover {
@@ -115,7 +136,7 @@ body {
     padding: 0.55rem 0.75rem;
     background: var(--color-field);
     border: 1px solid var(--color-line);
-    border-radius: 12px;
+    border-radius: var(--radius-field);
     font: inherit;
     color: inherit;
   }
@@ -138,7 +159,7 @@ body {
     gap: 0.45em;
     min-height: 44px;
     padding: 0.55rem 1.1rem;
-    border-radius: 999px;
+    border-radius: var(--radius-btn);
     font-weight: 600;
     font-size: 0.9rem;
     border: 1px solid transparent;

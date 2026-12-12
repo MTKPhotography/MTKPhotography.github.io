@@ -17,6 +17,8 @@ import { formatNumber } from "@/lib/money";
 import { IconGoogleCal, IconTrash } from "@/components/icons";
 import { PageHeader, SectionTitle } from "@/components/page-header";
 import { SyncButton } from "@/components/sync-button";
+import { UiSettings } from "@/components/ui-settings";
+import { normalizeUi } from "@/lib/ui-prefs";
 import { getUser } from "@/lib/auth";
 import { getLookups } from "@/lib/data";
 import { googleConfigured, listCalendars, type GCalCalendar } from "@/lib/google";
@@ -27,7 +29,7 @@ export const metadata: Metadata = { title: "Cài đặt" };
 const fmt = new Intl.DateTimeFormat("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", dateStyle: "short", timeStyle: "short" });
 
 export default async function SettingsPage() {
-  const [user, { groups, people }, google, calSettings, sync, admin, packages, bank] = await Promise.all([
+  const [user, { groups, people }, google, calSettings, sync, admin, packages, bank, ui] = await Promise.all([
     getUser(),
     getLookups(),
     getSetting("google"),
@@ -36,6 +38,7 @@ export default async function SettingsPage() {
     getSetting("admin"),
     listPackages(),
     getSetting("bank"),
+    getSetting("ui"),
   ]);
   const configured = googleConfigured();
   const connected = Boolean(google?.refreshToken);
@@ -52,6 +55,12 @@ export default async function SettingsPage() {
   return (
     <div className="flex max-w-3xl flex-col gap-10">
       <PageHeader title="Cài đặt" />
+
+      {/* ---------- Giao diện & menu ---------- */}
+      <section id="giao-dien">
+        <SectionTitle>Giao diện &amp; menu</SectionTitle>
+        <UiSettings initial={normalizeUi(ui)} ai={Boolean(process.env.ANTHROPIC_API_KEY)} />
+      </section>
 
       {/* ---------- Google Calendar ---------- */}
       <section>
