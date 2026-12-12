@@ -85,7 +85,7 @@ export function PartnerItemForm({ partnerId, defaultRate, today }: { partnerId: 
           <MoneyInput name="amount" value={amount} onChange={setAmount} />
         </label>
       </div>
-      {state?.error && <p className="rounded-md bg-danger-bg px-3 py-2 text-sm text-danger">{state.error}</p>}
+      {state?.error && <p className="rounded-xl bg-danger-bg px-3 py-2 text-sm text-danger">{state.error}</p>}
       <div>
         <button className="btn btn-primary" disabled={pending}>
           {pending ? "Đang lưu…" : type === "shoot" ? "Thêm công chụp" : "Thêm phụ phí"}

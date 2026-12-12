@@ -132,7 +132,7 @@ export function PaymentDialog({
                   {presets.map((p) => (
                     <label
                       key={p.key}
-                      className={`flex cursor-pointer items-center gap-2 rounded-md border px-3 py-2.5 text-sm font-medium ${
+                      className={`flex cursor-pointer items-center gap-2 rounded-xl border px-3 py-2.5 text-sm font-medium ${
                         preset === p.key ? "border-ink bg-bg-alt" : "border-line"
                       }`}
                     >
@@ -175,15 +175,15 @@ export function PaymentDialog({
 
               <div className="flex flex-col items-center gap-2 text-center">
                 {method === "cash" ? (
-                  <p className="rounded-md bg-bg-alt p-4 text-sm text-muted">Thu tiền mặt: không cần mã QR.</p>
+                  <p className="rounded-xl bg-bg-alt p-4 text-sm text-muted">Thu tiền mặt: không cần mã QR.</p>
                 ) : !bank ? (
-                  <p className="rounded-md bg-warn-bg p-4 text-sm text-warn">
+                  <p className="rounded-xl bg-warn-bg p-4 text-sm text-warn">
                     Chưa có tài khoản nhận tiền. Vào <Link href="/cai-dat#ngan-hang" className="underline">Cài đặt</Link> để thêm, mã QR sẽ tự hiện.
                   </p>
                 ) : qr ? (
                   <>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={qr} alt={`Mã VietQR ${formatVnd(amount)}`} width={240} height={240} className="aspect-square w-60 rounded-md bg-white p-1" />
+                    <img src={qr} alt={`Mã VietQR ${formatVnd(amount)}`} width={240} height={240} className="aspect-square w-60 rounded-xl bg-white p-1" />
                     <p className="text-xs text-muted">
                       {bankName(bank.bin)} · {bank.accountNo}
                       <br />
@@ -192,12 +192,12 @@ export function PaymentDialog({
                     <CopyButton text={copyText} label="Copy thông tin CK gửi khách" />
                   </>
                 ) : (
-                  <p className="rounded-md bg-bg-alt p-4 text-sm text-muted">Nhập số tiền để tạo mã QR.</p>
+                  <p className="rounded-xl bg-bg-alt p-4 text-sm text-muted">Nhập số tiền để tạo mã QR.</p>
                 )}
               </div>
             </div>
 
-            {error && <p className="mt-4 rounded-md bg-danger-bg px-3 py-2 text-sm text-danger">{error}</p>}
+            {error && <p className="mt-4 rounded-xl bg-danger-bg px-3 py-2 text-sm text-danger">{error}</p>}
             <div className="mt-5 flex flex-wrap gap-3 border-t border-line pt-4">
               <button type="button" className="btn btn-primary min-w-44" disabled={saving || amount <= 0} onClick={confirmPaid}>
                 {saving ? "Đang lưu..." : `Xác nhận đã thu ${formatVnd(amount)}`}

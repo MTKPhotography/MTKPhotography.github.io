@@ -77,7 +77,7 @@ export default async function SettingsPage() {
                 <span className="h-2 w-2 rounded-full bg-ok" /> Đã kết nối với <strong>{google?.email}</strong>
               </p>
               {calError ? (
-                <p className="rounded-md bg-danger-bg px-3 py-2 text-sm text-danger">
+                <p className="rounded-xl bg-danger-bg px-3 py-2 text-sm text-danger">
                   {calError}. Thử <a className="underline" href="/api/auth/google?connect=1">kết nối lại</a>.
                 </p>
               ) : (

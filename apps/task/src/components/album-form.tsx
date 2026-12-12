@@ -85,7 +85,7 @@ export function AlbumForm({ album }: { album?: Album | null }) {
         </label>
       </fieldset>
 
-      {state?.error && <p className="rounded-md bg-danger/10 px-3 py-2 text-sm text-danger">{state.error}</p>}
+      {state?.error && <p className="rounded-xl bg-danger/10 px-3 py-2 text-sm text-danger">{state.error}</p>}
 
       <div className="flex flex-wrap items-center gap-3">
         <button className="btn btn-primary" disabled={saving}>

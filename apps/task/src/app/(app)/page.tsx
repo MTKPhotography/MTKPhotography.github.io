@@ -120,7 +120,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
       <PageHeader eyebrow={`${weekdayLong(today)}, ${shortDate(today)}`} title="Tổng quan" />
 
       {overdueCount > 0 && (
-        <Link href="/viec?han=qua-han" className="mb-6 flex items-center gap-2 rounded-lg bg-danger-bg px-4 py-3 text-sm text-danger">
+        <Link href="/viec?han=qua-han" className="mb-6 flex items-center gap-2 rounded-xl bg-danger-bg px-4 py-3 text-sm text-danger">
           <strong>{overdueCount} việc quá hạn</strong>
           <span className="ml-auto underline underline-offset-4">Xem</span>
         </Link>

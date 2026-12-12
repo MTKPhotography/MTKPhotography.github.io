@@ -139,7 +139,7 @@ function Bars({
                   )}
                   {active && (
                     <span
-                      className={`pointer-events-none absolute top-1 z-10 w-max rounded-lg border border-line bg-surface px-3 py-2 text-left text-xs shadow-lg ${
+                      className={`pointer-events-none absolute top-1 z-10 w-max rounded-xl border border-line bg-surface px-3 py-2 text-left text-xs shadow-lg ${
                         left ? "right-1/2" : "left-1/2"
                       }`}
                     >

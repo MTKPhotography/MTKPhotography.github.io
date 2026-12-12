@@ -180,7 +180,7 @@ function Board({
       {columns.map((status) => {
         const list = tasks.filter((t) => t.status === status);
         return (
-          <section key={status} className="w-[82vw] shrink-0 snap-start rounded-lg bg-bg-alt/70 p-2.5 sm:w-80 lg:w-auto">
+          <section key={status} className="w-[82vw] shrink-0 snap-start rounded-xl bg-bg-alt/70 p-2.5 sm:w-80 lg:w-auto">
             <h2 className="mb-2.5 flex items-center justify-between px-1 text-[0.78rem] font-bold tracking-[0.12em] text-muted uppercase">
               {STATUS_LABEL[status]}
               <span className="rounded-full bg-surface px-2 py-0.5 text-[0.7rem] tracking-normal text-ink">{list.length}</span>

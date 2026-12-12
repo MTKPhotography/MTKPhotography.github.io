@@ -185,7 +185,7 @@ export function PriceListForm({ initial, origin }: { initial: PriceListInitial; 
         <p className="-mt-2 text-xs text-muted">Chỉ là nhãn nhắc bạn trong CRM. Link vẫn mở được dù chưa đánh dấu.</p>
       </section>
 
-      {error && <p className="rounded-md bg-danger-bg px-3 py-2 text-sm text-danger">{error}</p>}
+      {error && <p className="rounded-xl bg-danger-bg px-3 py-2 text-sm text-danger">{error}</p>}
 
       <div className="flex flex-wrap items-center gap-2">
         <button type="button" className="btn btn-primary" onClick={save} disabled={saving}>

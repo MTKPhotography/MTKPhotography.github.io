@@ -69,7 +69,7 @@ export default async function AlbumPage({ params }: { params: Promise<{ id: stri
                     <CopyButton text={lightroomList(p.files)} label="Copy cho Lightroom" className="btn btn-primary btn-sm" />
                   </span>
                 </div>
-                {p.note && <p className="mb-2 whitespace-pre-wrap rounded-md bg-bg-alt px-3 py-2 text-sm">“{p.note}”</p>}
+                {p.note && <p className="mb-2 whitespace-pre-wrap rounded-xl bg-bg-alt px-3 py-2 text-sm">“{p.note}”</p>}
                 <p className="max-h-40 overflow-auto break-words font-mono text-xs leading-relaxed text-muted">{p.files.join(", ")}</p>
               </li>
             ))}

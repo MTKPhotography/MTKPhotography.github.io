@@ -21,7 +21,7 @@ export function CrewShare({ brief, crew }: { brief: ShootBrief; crew: CrewShareM
         <CopyButton text={crewGroupMessage(brief, crew)} label="Copy nhanh Zalo" />
       </div>
       {open && (
-        <div className="mt-3 flex flex-col divide-y divide-line rounded-lg border border-line">
+        <div className="mt-3 flex flex-col divide-y divide-line rounded-xl border border-line">
           {crew.map((c) => (
             <div key={c.role} className="flex flex-wrap items-center gap-2 px-3 py-2.5">
               <span className="chip bg-bg-alt">{CREW_ROLE_LABEL[c.role]}</span>

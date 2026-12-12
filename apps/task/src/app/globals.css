@@ -15,6 +15,7 @@
   --color-ink: #161412;
   --color-muted: #625b52;
   --color-line: #cfc6b8;
+  --color-line-hover: #b5aa99;
   --color-accent: #7d6443;
   --color-dark: #141312;
   --color-on-dark: #f1ece4;
@@ -44,30 +45,32 @@
 /* Ban đêm: nền đen, chữ trắng ngà */
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --color-bg: #0e0d0c;
-  --color-bg-alt: #1d1b18;
-  --color-surface: #161412;
-  --color-field: #1b1916;
-  --color-ink: #f1ece4;
-  --color-muted: #a39a8e;
-  --color-line: #2f2b27;
-  --color-accent: #c9a86a;
-  --color-dark: #070606;
-  --color-on-dark: #f1ece4;
-  --color-inv: #f1ece4;
-  --color-on-inv: #141312;
-  --color-danger: #e5806f;
-  --color-danger-bg: #3a201b;
-  --color-ok: #8cc4a8;
-  --color-ok-bg: #1b2d25;
-  --color-warn: #e6c88f;
-  --color-warn-bg: #352a16;
-  --color-s1: #338ced;
-  --color-s2: #e76624;
-  --color-s3: #00a888;
-  --color-s4: #d28e05;
-  --color-s5: #e24d8b;
-  --color-s6: #9887ef;
+  /* Luxury Dark: nền đen than, thẻ xám rất tối, viền mảnh, nhấn vàng champagne */
+  --color-bg: #09090b;
+  --color-bg-alt: #18181c;
+  --color-surface: #121215;
+  --color-field: #18181c;
+  --color-ink: #f4f3ef;
+  --color-muted: #8e8e98;
+  --color-line: #242429;
+  --color-line-hover: #32323a;
+  --color-accent: #d6b27a;
+  --color-dark: #0c0c0f;
+  --color-on-dark: #f4f3ef;
+  --color-inv: #d6b27a;
+  --color-on-inv: #09090b;
+  --color-danger: #fb7185;
+  --color-danger-bg: rgba(251, 113, 133, 0.14);
+  --color-ok: #34d399;
+  --color-ok-bg: rgba(52, 211, 153, 0.14);
+  --color-warn: #f59e0b;
+  --color-warn-bg: rgba(245, 158, 11, 0.14);
+  --color-s1: #d6b27a;
+  --color-s2: #71717a;
+  --color-s3: #10b981;
+  --color-s4: #8b5cf6;
+  --color-s5: #d97706;
+  --color-s6: #ec4899;
 }
 
 html {
@@ -100,7 +103,11 @@ body {
   .card {
     background: var(--color-surface);
     border: 1px solid var(--color-line);
-    border-radius: 6px;
+    border-radius: 16px;
+    transition: border-color 0.2s ease;
+  }
+  .card:hover {
+    border-color: var(--color-line-hover);
   }
   .field {
     width: 100%;
@@ -108,7 +115,7 @@ body {
     padding: 0.55rem 0.75rem;
     background: var(--color-field);
     border: 1px solid var(--color-line);
-    border-radius: 6px;
+    border-radius: 12px;
     font: inherit;
     color: inherit;
   }

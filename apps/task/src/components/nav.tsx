@@ -87,7 +87,7 @@ export function Sidebar({ ai }: { ai: boolean }) {
             <Link
               key={href}
               href={href}
-              className={`flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium transition-colors ${
+              className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${
                 active ? "bg-white/12 text-white" : "text-on-dark/75 hover:bg-white/6 hover:text-white"
               }`}
             >
@@ -205,7 +205,7 @@ export function BottomNav({ ai }: { ai: boolean }) {
                   key={href}
                   href={href}
                   onClick={() => setMoreOpen(false)}
-                  className={`flex items-center gap-3 rounded-md px-3 py-3.5 font-medium ${isActive(pathname, href) ? "bg-bg-alt" : ""}`}
+                  className={`flex items-center gap-3 rounded-xl px-3 py-3.5 font-medium ${isActive(pathname, href) ? "bg-bg-alt" : ""}`}
                 >
                   <Icon size={21} />
                   {label}

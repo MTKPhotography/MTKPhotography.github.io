@@ -99,7 +99,7 @@ export function IntakeClient({ groups, people, aiReady }: { groups: TaskGroup[];
   return (
     <div className="flex flex-col gap-6">
       {!aiReady && (
-        <p className="rounded-md bg-warn-bg px-4 py-3 text-sm text-warn">
+        <p className="rounded-xl bg-warn-bg px-4 py-3 text-sm text-warn">
           Chưa cấu hình Claude API key (ANTHROPIC_API_KEY), nên AI chưa chạy được. Xem hướng dẫn trong README.
         </p>
       )}
@@ -124,7 +124,7 @@ export function IntakeClient({ groups, people, aiReady }: { groups: TaskGroup[];
 
         <div className="flex flex-wrap items-center gap-2">
           {images.map((img) => (
-            <div key={img.id} className="relative h-20 w-20 overflow-hidden rounded-md border border-line">
+            <div key={img.id} className="relative h-20 w-20 overflow-hidden rounded-xl border border-line">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={img.url} alt="" className="h-full w-full object-cover" />
               <button
@@ -175,7 +175,7 @@ export function IntakeClient({ groups, people, aiReady }: { groups: TaskGroup[];
           )}
         </div>
         {loading && <p className="text-sm text-muted">Thường mất 10–30 giây, tuỳ độ dài hội thoại và số ảnh.</p>}
-        {error && <p className="rounded-md bg-danger-bg px-3 py-2 text-sm text-danger">{error}</p>}
+        {error && <p className="rounded-xl bg-danger-bg px-3 py-2 text-sm text-danger">{error}</p>}
       </div>
 
       {drafts && (
@@ -264,7 +264,7 @@ function DraftCard({
 
   if (d.savedId) {
     return (
-      <div className="card flex items-center justify-between gap-3 border-ok/40 bg-[#e6efe9] p-4">
+      <div className="card flex items-center justify-between gap-3 border-ok/40 bg-ok-bg p-4">
         <div>
           <p className="font-semibold">✓ Đã lưu: {d.title}</p>
           {d.warning && <p className="mt-1 text-sm text-warn">{d.warning}</p>}
@@ -291,7 +291,7 @@ function DraftCard({
     <div className="card flex flex-col gap-3 p-4" style={group ? { borderLeft: `4px solid ${group.color}` } : undefined}>
       <input {...bind("title")} className="field text-base font-semibold" aria-label="Tên công việc" />
       {d.uncertain && (
-        <p className="rounded-md bg-warn-bg px-3 py-2 text-sm text-warn">Cần hỏi lại: {d.uncertain}</p>
+        <p className="rounded-xl bg-warn-bg px-3 py-2 text-sm text-warn">Cần hỏi lại: {d.uncertain}</p>
       )}
       <div className="grid gap-3 sm:grid-cols-3">
         <label><span className="label">Ngày</span><input type="date" {...bind("dueDate")} className="field" /></label>

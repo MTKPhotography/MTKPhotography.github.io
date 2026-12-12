@@ -52,7 +52,7 @@ export function PartnerForm({ initial = EMPTY, submitLabel = "Lưu" }: { initial
         <span className="label">Ghi chú</span>
         <textarea name="notes" defaultValue={initial.notes} className="field min-h-20" />
       </label>
-      {state?.error && <p className="rounded-md bg-danger-bg px-3 py-2 text-sm text-danger sm:col-span-2">{state.error}</p>}
+      {state?.error && <p className="rounded-xl bg-danger-bg px-3 py-2 text-sm text-danger sm:col-span-2">{state.error}</p>}
       <div className="sm:col-span-2">
         <button className="btn btn-primary" disabled={pending}>
           {pending ? "Đang lưu…" : submitLabel}

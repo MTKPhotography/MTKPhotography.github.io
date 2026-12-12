@@ -314,7 +314,7 @@ export function ContractForm({
         </div>
       </section>
 
-      {error && <p className="rounded-md bg-danger-bg px-3 py-2 text-sm text-danger">{error}</p>}
+      {error && <p className="rounded-xl bg-danger-bg px-3 py-2 text-sm text-danger">{error}</p>}
       <div className="flex flex-wrap gap-3">
         <button className="btn btn-primary min-w-40" disabled={saving}>
           {saving ? "Đang lưu..." : isNew ? "Tạo hợp đồng" : "Lưu hợp đồng"}
