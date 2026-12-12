@@ -47,6 +47,10 @@ async function eventBodyFor(task: Task): Promise<GCalEventInput> {
   const lines: string[] = [];
   if (task.customerName) lines.push(`Khách: ${task.customerName}`);
   if (task.phone) lines.push(`SĐT: ${formatPhone(task.phone)}`);
+  if (task.brideName || task.bridePhone) lines.push(`Cô dâu: ${[task.brideName, task.bridePhone && formatPhone(task.bridePhone)].filter(Boolean).join(" · ")}`);
+  if (task.brideAddress) lines.push(`Nhà cô dâu: ${task.brideAddress}`);
+  if (task.groomName || task.groomPhone) lines.push(`Chú rể: ${[task.groomName, task.groomPhone && formatPhone(task.groomPhone)].filter(Boolean).join(" · ")}`);
+  if (task.groomAddress) lines.push(`Nhà chú rể: ${task.groomAddress}`);
   if (person) lines.push(`Phụ trách: ${person.name}`);
   if (group) lines.push(`Nhóm: ${group.name}`);
   if (task.description) lines.push("", task.description);

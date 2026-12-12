@@ -1,7 +1,7 @@
 import "server-only";
 import { and, eq, sql } from "drizzle-orm";
 import { getDb } from "@/db";
-import { PACKAGE_KIND_LABEL, partnerContracts, partnerLineItems, payrolls, people, tasks } from "@/db/schema";
+import { PACKAGE_KIND_LABEL, partnerContracts, partnerLineItems, paymentLogs, payrolls, people, tasks } from "@/db/schema";
 
 /**
  * Tìm thợ theo tên (không phân biệt hoa thường). Chưa có thì thêm mới vào danh sách Thợ.
@@ -82,9 +82,35 @@ export async function syncTaskPayroll(taskId: string) {
   }
 }
 
+/**
+ * Show đối tác đã bấm "Đã thanh toán" ⇄ một đợt thu của tiệm (để công nợ tiệm giảm theo).
+ * Bỏ đánh dấu thanh toán / huỷ show thì xoá đợt thu đó.
+ */
+export async function syncPartnerPayment(taskId: string) {
+  const db = await getDb();
+  const [t] = await db.select().from(tasks).where(eq(tasks.id, taskId));
+  const [existing] = await db.select({ id: paymentLogs.id }).from(paymentLogs).where(eq(paymentLogs.taskId, taskId));
+  const want = t && t.kind === "partner" && t.partnerId && t.price > 0 && t.paidAt && t.status !== "cancelled";
+  if (!want) {
+    if (existing) await db.delete(paymentLogs).where(eq(paymentLogs.id, existing.id));
+    return;
+  }
+  const values = {
+    targetType: "partner_contract" as const,
+    targetId: t.partnerId!,
+    amount: t.price,
+    paidAt: t.paidAt!,
+    note: `Show: ${t.title}`,
+    taskId,
+  };
+  if (existing) await db.update(paymentLogs).set(values).where(eq(paymentLogs.id, existing.id));
+  else await db.insert(paymentLogs).values(values);
+}
+
 /** Gọi sau mỗi lần thêm / sửa / đổi trạng thái việc. */
 export async function syncTaskMoney(taskId: string) {
   await syncPartnerItem(taskId);
+  await syncPartnerPayment(taskId);
   await syncTaskPayroll(taskId);
 }
 
@@ -92,5 +118,6 @@ export async function syncTaskMoney(taskId: string) {
 export async function cleanupTaskMoney(taskId: string) {
   const db = await getDb();
   await db.delete(partnerLineItems).where(eq(partnerLineItems.taskId, taskId));
+  await db.delete(paymentLogs).where(eq(paymentLogs.taskId, taskId));
   await db.delete(payrolls).where(and(eq(payrolls.taskId, taskId), eq(payrolls.status, "unpaid")));
 }

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { setTaskStatus } from "@/app/actions";
+import { setTaskPaid, setTaskStatus } from "@/app/actions";
 import { CrewShare } from "@/components/crew-share";
 import { MoneyText } from "@/components/money-text";
 import { PageHeader, SectionTitle } from "@/components/page-header";
@@ -147,6 +147,44 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
         })}
       </div>
 
+      <section className="mb-8" id="chua-thanh-toan">
+        <SectionTitle count={money.unpaidShows.length} tone={money.unpaidShows.length ? "danger" : undefined}>
+          Chưa thanh toán
+        </SectionTitle>
+        {money.unpaidShows.length === 0 ? (
+          <EmptyState>Không có show nào chưa thanh toán.</EmptyState>
+        ) : (
+          <div className="card divide-y divide-line">
+            <div className="flex flex-wrap items-baseline justify-between gap-2 px-4 py-3">
+              <span className="text-sm text-muted">Chưa tính vào doanh thu. Bấm &quot;Đã thanh toán&quot; khi khách / tiệm trả tiền.</span>
+              <strong className="text-lg text-warn tabular-nums">{formatVnd(money.unpaidTotal)}</strong>
+            </div>
+            {money.unpaidShows.map((u) => {
+              const done = u.status === "done";
+              return (
+                <div key={u.id} className="flex flex-wrap items-center gap-x-3 gap-y-1.5 px-4 py-3">
+                  <span className="w-20 shrink-0 text-sm text-muted tabular-nums">
+                    {u.date ? shortDate(u.date) : "Chưa có ngày"}
+                    {u.time ? <span className="block text-xs">{u.time}</span> : null}
+                  </span>
+                  <Link href={`/viec/${u.id}`} className="min-w-0 flex-1 basis-48 hover:underline">
+                    <span className="block font-medium">{u.title}</span>
+                    <span className="block text-xs text-muted">
+                      {u.kind === "partner" ? `Đối tác: ${u.shop ?? "—"}` : u.customer ? `Khách: ${u.customer}` : "Việc của tiệm"}
+                    </span>
+                  </Link>
+                  <span className={`chip ${done ? "bg-ok-bg text-ok" : "bg-bg-alt text-muted"}`}>{done ? "Đã làm xong" : "Chưa làm"}</span>
+                  <strong className="tabular-nums">{formatVnd(u.price)}</strong>
+                  <form action={setTaskPaid.bind(null, u.id, true)}>
+                    <button className="btn btn-primary btn-sm">Đã thanh toán</button>
+                  </form>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </section>
+
       <section className="mb-8">
         <SectionTitle>Doanh thu 6 tháng</SectionTitle>
         <RevenueChart months={chartMonths} slices={money.packages} sliceTitle="6 tháng gần nhất" />
@@ -196,7 +234,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
             </tfoot>
           </table>
         </div>
-        <p className="mt-2 text-xs text-muted">Khách = tiền hợp đồng đã thu (theo ngày thu) + đơn giá việc của tiệm (theo ngày chụp). Đối tác = công chụp của tiệm theo ngày làm. Chi = lương đã chi + chi phí khác.</p>
+        <p className="mt-2 text-xs text-muted">Chỉ tính show đã thanh toán. Khách = tiền hợp đồng đã thu (theo ngày thu) + show của tiệm đã thanh toán (theo ngày chụp). Đối tác = show của tiệm đối tác đã thanh toán + phụ phí (theo ngày làm). Chi = lương đã chi + chi phí khác.</p>
       </section>
 
       <section id="lich-chup" className="scroll-mt-6">

@@ -118,8 +118,24 @@ export function TaskCard({
           {(task.price > 0 || task.crewFee > 0) && (
             <span className="flex flex-wrap items-center gap-x-3 gap-y-1 tabular-nums">
               {task.price > 0 && <span className="text-ink">Đơn giá {formatVnd(task.price)}</span>}
+              {task.price > 0 && task.status !== "cancelled" && (
+                <span className={`chip ${task.paidAt ? "bg-ok-bg text-ok" : "bg-warn-bg text-warn"}`}>
+                  {task.paidAt ? "Đã thanh toán" : "Chưa thanh toán"}
+                </span>
+              )}
               {task.crewFee > 0 && <span>Lương thợ {formatVnd(task.crewFee)}</span>}
             </span>
+          )}
+          {[
+            ["Nhà cô dâu", task.brideAddress],
+            ["Nhà chú rể", task.groomAddress],
+          ].map(([label, addr]) =>
+            addr ? (
+              <a key={label} href={mapsUrl(addr)} target="_blank" rel="noreferrer" className="relative z-10 inline-flex items-start gap-1 hover:text-ink">
+                <IconPin size={14} className="mt-0.5 shrink-0" />
+                <span className="line-clamp-2">{label}: {addr}</span>
+              </a>
+            ) : null,
           )}
           {task.address && (
             <a

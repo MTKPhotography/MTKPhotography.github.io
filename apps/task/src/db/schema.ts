@@ -70,6 +70,10 @@ export const tasks = pgTable(
     bridePhone: text("bride_phone"),
     groomName: text("groom_name"),
     groomPhone: text("groom_phone"),
+    brideAddress: text("bride_address"),
+    groomAddress: text("groom_address"),
+    /** Lúc bấm "Đã thanh toán". Chỉ việc đã thanh toán mới cộng vào doanh thu tháng. */
+    paidAt: timestamp("paid_at", { withTimezone: true }),
     payrollSynced: boolean("payroll_synced").notNull().default(false),
     gcalEventId: text("gcal_event_id").unique(),
     gcalSyncedAt: timestamp("gcal_synced_at", { withTimezone: true }),
@@ -275,6 +279,8 @@ export const paymentLogs = pgTable(
     method: text("method").$type<PaymentMethod>().notNull().default("transfer"),
     paidAt: timestamp("paid_at", { withTimezone: true }).notNull().defaultNow(),
     note: text("note"),
+    /** Đợt thu tạo ra khi bấm "Đã thanh toán" trên một show đối tác */
+    taskId: uuid("task_id").references(() => tasks.id, { onDelete: "set null" }),
   },
   (t) => [index("payment_logs_target_idx").on(t.targetType, t.targetId), index("payment_logs_paid_idx").on(t.paidAt)],
 );

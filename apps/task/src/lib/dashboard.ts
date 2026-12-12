@@ -1,7 +1,7 @@
 import "server-only";
-import { and, asc, eq, gt, gte, inArray, isNull, lte, ne, notExists, or } from "drizzle-orm";
+import { and, asc, eq, gt, gte, inArray, isNotNull, isNull, lte, ne, notExists, or } from "drizzle-orm";
 import { getDb } from "@/db";
-import { contracts, expenses, partnerLineItems, paymentLogs, payrolls, people, shoots, tasks, type CrewRole, type TaskStatus } from "@/db/schema";
+import { contracts, expenses, partnerContracts, partnerLineItems, paymentLogs, payrolls, people, shoots, tasks, type CrewRole, type TaskStatus } from "@/db/schema";
 import { CONFIRM_KEY, CREW_ROLES, listContracts } from "./contracts";
 import { toYmd, vnDateTime } from "./dates";
 import { listPartners } from "./partners";
@@ -32,12 +32,28 @@ export type DashboardMoney = {
   partnerDebtCount: number;
   payrollDebt: number;
   payrollDebtPeople: number;
+  /** Show có đơn giá nhưng chưa bấm "Đã thanh toán" (chưa tính vào doanh thu) */
+  unpaidShows: UnpaidShow[];
+  unpaidTotal: number;
+};
+
+export type UnpaidShow = {
+  id: string;
+  title: string;
+  kind: "studio" | "partner";
+  shop: string | null;
+  customer: string | null;
+  date: string | null;
+  time: string | null;
+  status: TaskStatus;
+  price: number;
 };
 
 /**
  * Số liệu tiền cho trang Tổng quan.
- * Doanh thu khách = tiền hợp đồng thực nhận (theo ngày thu) + đơn giá việc của tiệm (theo ngày chụp).
- * Doanh thu đối tác = công chụp & phụ phí của tiệm, tính theo ngày làm.
+ * Doanh thu khách = tiền hợp đồng thực nhận (theo ngày thu) + đơn giá việc của tiệm ĐÃ THANH TOÁN (theo ngày chụp).
+ * Doanh thu đối tác = show của tiệm ĐÃ THANH TOÁN + phụ phí / công chụp nhập tay, theo ngày làm.
+ * Show có đơn giá mà chưa thanh toán nằm riêng ở unpaidShows.
  * Chi = lương đã chi (theo ngày chi) + chi phí khác (theo ngày chi).
  */
 export async function dashboardMoney(today: string, monthCount = 6): Promise<DashboardMoney> {
@@ -62,11 +78,18 @@ export async function dashboardMoney(today: string, monthCount = 6): Promise<Das
     db.select({ amount: payrolls.amount, personId: payrolls.personId }).from(payrolls).where(eq(payrolls.status, "unpaid")),
     db.select({ amount: expenses.amount, spentOn: expenses.spentOn }).from(expenses).where(gte(expenses.spentOn, startYmd)),
   ]);
-  const [partnerItems, pricedTasks] = await Promise.all([
+  const notContractShoot = notExists(db.select({ one: shoots.id }).from(shoots).where(eq(shoots.taskId, tasks.id)));
+  const [partnerItems, pricedTasks, unpaidRows] = await Promise.all([
     db
       .select({ amount: partnerLineItems.amount, workDate: partnerLineItems.workDate, createdAt: partnerLineItems.createdAt })
       .from(partnerLineItems)
-      .where(or(and(gte(partnerLineItems.workDate, startYmd), lte(partnerLineItems.workDate, endYmd)), and(isNull(partnerLineItems.workDate), gte(partnerLineItems.createdAt, start)))),
+      .leftJoin(tasks, eq(tasks.id, partnerLineItems.taskId))
+      .where(
+        and(
+          or(isNull(partnerLineItems.taskId), isNotNull(tasks.paidAt)),
+          or(and(gte(partnerLineItems.workDate, startYmd), lte(partnerLineItems.workDate, endYmd)), and(isNull(partnerLineItems.workDate), gte(partnerLineItems.createdAt, start))),
+        ),
+      ),
     // Việc của tiệm có đơn giá, không phải buổi chụp của hợp đồng (tiền đó đã tính theo hợp đồng).
     db
       .select({ amount: tasks.price, dueDate: tasks.dueDate })
@@ -76,11 +99,30 @@ export async function dashboardMoney(today: string, monthCount = 6): Promise<Das
           eq(tasks.kind, "studio"),
           gt(tasks.price, 0),
           ne(tasks.status, "cancelled"),
+          isNotNull(tasks.paidAt),
           gte(tasks.dueDate, startYmd),
           lte(tasks.dueDate, endYmd),
-          notExists(db.select({ one: shoots.id }).from(shoots).where(eq(shoots.taskId, tasks.id))),
+          notContractShoot,
         ),
       ),
+    db
+      .select({
+        id: tasks.id,
+        title: tasks.title,
+        kind: tasks.kind,
+        shop: partnerContracts.shopName,
+        customer: tasks.customerName,
+        bride: tasks.brideName,
+        groom: tasks.groomName,
+        date: tasks.dueDate,
+        time: tasks.dueTime,
+        status: tasks.status,
+        price: tasks.price,
+      })
+      .from(tasks)
+      .leftJoin(partnerContracts, eq(partnerContracts.id, tasks.partnerId))
+      .where(and(gt(tasks.price, 0), ne(tasks.status, "cancelled"), isNull(tasks.paidAt), notContractShoot))
+      .orderBy(asc(tasks.dueDate), asc(tasks.dueTime)),
   ]);
 
   const months = new Map<string, MonthStat>(keys.map((k) => [k, { key: k, client: 0, partner: 0, payroll: 0, other: 0 }]));
@@ -126,6 +168,18 @@ export async function dashboardMoney(today: string, monthCount = 6): Promise<Das
     partnerDebtCount: partnerOwing.length,
     payrollDebt: unpaid.reduce((s, p) => s + p.amount, 0),
     payrollDebtPeople: new Set(unpaid.map((p) => p.personId ?? 0)).size,
+    unpaidShows: unpaidRows.map((u) => ({
+      id: u.id,
+      title: u.title,
+      kind: u.kind,
+      shop: u.shop,
+      customer: u.customer ?? ([u.bride, u.groom].filter(Boolean).join(" & ") || null),
+      date: u.date,
+      time: u.time,
+      status: u.status,
+      price: u.price,
+    })),
+    unpaidTotal: unpaidRows.reduce((s, u) => s + u.price, 0),
   };
 }
 

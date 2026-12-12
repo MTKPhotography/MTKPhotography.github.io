@@ -54,6 +54,8 @@ const TaskForm = z.object({
   bridePhone: optText,
   groomName: optText,
   groomPhone: optText,
+  brideAddress: optText,
+  groomAddress: optText,
   description: optText,
   groupId: optInt,
   assigneeId: optInt,
@@ -101,9 +103,18 @@ export async function saveTask(_prev: SaveState, fd: FormData): Promise<SaveStat
   // Người phụ trách gõ tay: tìm theo tên, chưa có thì thêm vào danh sách Thợ.
   const assigneeId = fd.has("assigneeName") ? await resolvePersonByName(String(fd.get("assigneeName") ?? "")) : data.assigneeId;
 
+  // "Đã thanh toán": giữ nguyên ngày đã đánh dấu trước đó, chỉ ghi giờ mới khi vừa tích.
+  const id = String(fd.get("id") ?? "");
+  let paidAt: Date | null = null;
+  if (fd.get("paid") === "on") {
+    const [old] = id ? await db.select({ paidAt: tasks.paidAt }).from(tasks).where(eq(tasks.id, id)) : [];
+    paidAt = old?.paidAt ?? new Date();
+  }
+
   const values: Partial<NewTask> = {
     ...data,
     title,
+    paidAt,
     assigneeId,
     partnerId: data.kind === "partner" ? data.partnerId : null,
     packageKind: data.kind === "partner" ? data.packageKind : null,
@@ -111,7 +122,6 @@ export async function saveTask(_prev: SaveState, fd: FormData): Promise<SaveStat
     updatedAt: new Date(),
   };
 
-  const id = String(fd.get("id") ?? "");
   let taskId: string;
   if (id) {
     const [row] = await db.update(tasks).set(values).where(eq(tasks.id, id)).returning({ id: tasks.id });
@@ -158,6 +168,16 @@ export async function setTaskStatus(id: string, status: (typeof TASK_STATUSES)[n
   await db.update(tasks).set({ status, updatedAt: new Date() }).where(eq(tasks.id, id));
   await syncTaskMoney(id);
   await pushTask(id);
+  revalidateAll();
+}
+
+/** Bấm "Đã thanh toán" / bỏ đánh dấu trên một show: cộng hoặc bỏ khỏi doanh thu tháng. */
+export async function setTaskPaid(id: string, paid: boolean) {
+  await requireUser();
+  const db = await getDb();
+  await db.update(tasks).set({ paidAt: paid ? new Date() : null, updatedAt: new Date() }).where(eq(tasks.id, id));
+  await syncTaskMoney(id);
+  await flash(paid ? "Đã ghi nhận thanh toán, cộng vào doanh thu tháng" : "Đã chuyển về Chưa thanh toán");
   revalidateAll();
 }
 

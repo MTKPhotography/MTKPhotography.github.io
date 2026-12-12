@@ -128,7 +128,8 @@ export function TaskForm({
           <div className="sm:col-span-2">
             <label className="label" htmlFor="price">Đơn giá (tiệm trả MTK)</label>
             <MoneyInput id="price" name="price" value={price} onChange={setPrice} placeholder="Tự điền khi chọn gói" />
-            <p className="mt-1 text-xs text-muted">Tự ghi vào công nợ của tiệm và doanh thu tháng theo ngày chụp.</p>
+            <p className="mt-1 text-xs text-muted">Tự ghi vào công nợ của tiệm. Cộng vào doanh thu tháng khi tiệm đã thanh toán show này.</p>
+            <PaidToggle defaultChecked={Boolean(task?.paidAt)} />
           </div>
         </fieldset>
       )}
@@ -219,24 +220,27 @@ export function TaskForm({
           <legend className="px-1 text-sm font-semibold">Cô dâu (Bride)</legend>
           <input name="brideName" aria-label="Tên cô dâu" defaultValue={task?.brideName ?? ""} placeholder="Tên cô dâu" className="field" />
           <input name="bridePhone" aria-label="SĐT cô dâu" type="tel" inputMode="tel" defaultValue={task?.bridePhone ?? ""} placeholder="Số điện thoại" className="field" />
+          <input name="brideAddress" aria-label="Địa chỉ nhà cô dâu" defaultValue={task?.brideAddress ?? ""} placeholder="Địa chỉ / vị trí nhà cô dâu" className="field" />
         </fieldset>
         <fieldset className="card grid gap-3 p-4">
           <legend className="px-1 text-sm font-semibold">Chú rể (Groom)</legend>
           <input name="groomName" aria-label="Tên chú rể" defaultValue={task?.groomName ?? ""} placeholder="Tên chú rể" className="field" />
           <input name="groomPhone" aria-label="SĐT chú rể" type="tel" inputMode="tel" defaultValue={task?.groomPhone ?? ""} placeholder="Số điện thoại" className="field" />
+          <input name="groomAddress" aria-label="Địa chỉ nhà chú rể" defaultValue={task?.groomAddress ?? ""} placeholder="Địa chỉ / vị trí nhà chú rể" className="field" />
         </fieldset>
         {!linkedToContract && (
           <div className="sm:col-span-2">
             <label className="label" htmlFor="price">Đơn giá</label>
             <MoneyInput id="price" name="price" value={price} onChange={setPrice} placeholder="VD: 8.000.000" />
-            <p className="mt-1 text-xs text-muted">Cộng vào doanh thu tháng có ngày chụp.</p>
+            <p className="mt-1 text-xs text-muted">Cộng vào doanh thu tháng có ngày chụp khi khách đã thanh toán.</p>
+            <PaidToggle defaultChecked={Boolean(task?.paidAt)} />
           </div>
         )}
       </div>
       )}
 
       <div>
-        <label className="label" htmlFor="address">Địa chỉ</label>
+        <label className="label" htmlFor="address">{isPartner ? "Địa chỉ" : "Địa điểm chụp khác (nếu có)"}</label>
         <input id="address" name="address" defaultValue={task?.address ?? ""} placeholder="Nơi chụp, nơi giao ảnh..." className="field" />
       </div>
 
@@ -319,5 +323,18 @@ export function TaskForm({
         )}
       </div>
     </form>
+  );
+}
+
+/** Ô tích "Đã thanh toán": chưa tích thì show nằm ở mục Chưa thanh toán trên Tổng quan. */
+function PaidToggle({ defaultChecked }: { defaultChecked: boolean }) {
+  return (
+    <label className="mt-3 flex cursor-pointer items-center gap-2.5 rounded-xl border border-line px-3 py-2.5 text-sm has-[:checked]:border-ok has-[:checked]:bg-ok-bg">
+      <input type="checkbox" name="paid" defaultChecked={defaultChecked} className="h-5 w-5 accent-[var(--color-ok)]" />
+      <span>
+        <strong className="font-semibold">Đã thanh toán</strong>
+        <span className="block text-xs text-muted">Chưa tích thì show nằm ở mục &quot;Chưa thanh toán&quot; trên Tổng quan</span>
+      </span>
+    </label>
   );
 }
