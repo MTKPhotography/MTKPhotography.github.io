@@ -13,10 +13,12 @@ export type UiPrefs = {
   navHidden: string[];
   /** 4 ô ở thanh dưới trên điện thoại */
   bottom: string[];
+  /** Phiên bản menu: 2 = menu của bản cập nhật mới */
+  v?: number;
 };
 
 /** Mọi mục menu có thể có, theo thứ tự mặc định. */
-export const NAV_HREFS = ["/", "/hop-dong", "/doi-tac", "/nhan-su", "/bao-gia", "/luong", "/viec", "/lich", "/album", "/nhap-nhanh", "/cai-dat"] as const;
+export const NAV_HREFS = ["/", "/tai-chinh", "/khach-hang", "/lich-chup", "/kho-do", "/kanban", "/album", "/nhap-nhanh", "/cai-dat"] as const;
 /** Không được ẩn (để luôn quay lại được Tổng quan và Cài đặt). */
 export const NAV_LOCKED = ["/", "/cai-dat"];
 
@@ -26,7 +28,7 @@ export const DEFAULT_UI: UiPrefs = {
   radius: "round",
   navOrder: [...NAV_HREFS],
   navHidden: [],
-  bottom: ["/", "/hop-dong", "/lich", "/viec"],
+  bottom: ["/", "/lich-chup", "/kanban", "/khach-hang"],
 };
 
 const pick = <T extends string>(v: unknown, allowed: readonly T[], fallback: T): T =>
@@ -34,7 +36,9 @@ const pick = <T extends string>(v: unknown, allowed: readonly T[], fallback: T):
 
 /** Làm sạch dữ liệu đã lưu: bỏ mục lạ, thêm mục mới (nếu sau này CRM có thêm trang) vào cuối. */
 export function normalizeUi(raw: unknown): UiPrefs {
-  const r = (raw && typeof raw === "object" ? raw : {}) as Partial<UiPrefs>;
+  let r = (raw && typeof raw === "object" ? raw : {}) as Partial<UiPrefs>;
+  // Menu lưu từ bản cũ (trang đã đổi hết): giữ giao diện, đặt lại menu về mặc định.
+  if (r.v !== 2) r = { theme: r.theme, fontSize: r.fontSize, radius: r.radius };
   const known = new Set<string>(NAV_HREFS);
   const order = Array.isArray(r.navOrder) ? r.navOrder.filter((h): h is string => typeof h === "string" && known.has(h)) : [];
   const navOrder = [...new Set([...order, ...NAV_HREFS])];
@@ -55,6 +59,7 @@ export function normalizeUi(raw: unknown): UiPrefs {
     navOrder,
     navHidden,
     bottom,
+    v: 2,
   };
 }
 

@@ -3,6 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { startSession } from "@/lib/auth";
 import { appUrl, emailFromIdToken, exchangeCode } from "@/lib/google";
 import { allowedEmails } from "@/lib/session";
+import { emailCanLogin } from "@/lib/v2/access";
 import { getSetting, setSetting } from "@/lib/settings";
 
 function fail(code: string) {
@@ -28,13 +29,14 @@ export async function GET(req: NextRequest) {
   const who = emailFromIdToken(tokens.id_token);
   if (!who || !who.verified) return fail("google");
   const allowed = allowedEmails();
-  if (!allowed.includes(who.email)) return fail("khong-duoc-phep");
+  if (!(await emailCanLogin(who.email))) return fail("khong-duoc-phep");
 
   // Lưu quyền truy cập lịch. Google chỉ trả refresh token khi xin quyền lần đầu / xin lại.
   const prev = await getSetting("google");
   const refreshToken = tokens.refresh_token ?? prev?.refreshToken;
   const hasCalendarScope = (tokens.scope ?? "").includes("calendar");
-  if (refreshToken && hasCalendarScope) {
+  // Chỉ tài khoản Chủ mới lưu quyền Google Calendar (thành viên đăng nhập không ghi đè lịch của studio).
+  if (refreshToken && hasCalendarScope && allowed.includes(who.email.toLowerCase())) {
     await setSetting("google", {
       refreshToken,
       accessToken: tokens.access_token,

@@ -17,8 +17,8 @@ export async function saveUiPrefs(prefs: UiPrefs): Promise<{ ok: true }> {
 }
 
 /** Nút mặt trời/mặt trăng trên đầu trang: chỉ đổi chế độ nền, giữ nguyên phần còn lại. */
-export async function setThemePref(theme: "dark" | "light"): Promise<void> {
+export async function setThemePref(theme: "dark" | "light" | "system"): Promise<void> {
   await requireUser();
   const cur = normalizeUi(await getSetting("ui"));
-  await setSetting("ui", { ...cur, theme: theme === "light" ? "light" : "dark" });
+  await setSetting("ui", { ...cur, theme: theme === "light" || theme === "system" ? theme : "dark" });
 }

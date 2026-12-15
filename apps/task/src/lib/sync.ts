@@ -1,7 +1,8 @@
 import "server-only";
 import { eq } from "drizzle-orm";
 import { getDb } from "@/db";
-import { people, taskGroups, tasks, type Task } from "@/db/schema";
+import { bookings, milestones, people, taskGroups, tasks, type Task } from "@/db/schema";
+import { newBookingCode } from "@/db/convert-v2";
 import { addDays, APP_TZ, toHm, toYmd, todayYmd, vnDateTime } from "./dates";
 import {
   deleteEvent,
@@ -203,6 +204,11 @@ export async function syncCalendar(): Promise<SyncResult> {
             .update(tasks)
             .set({ status: "cancelled", gcalEventId: null, gcalSyncedAt: null, updatedAt: new Date() })
             .where(eq(tasks.id, task.id));
+          // Mọi buổi của lịch chụp đều bị xoá trên lịch → huỷ lịch chụp.
+          if (task.bookingId) {
+            const rest = await db.select({ st: tasks.status }).from(tasks).where(eq(tasks.bookingId, task.bookingId));
+            if (rest.every((r) => r.st === "cancelled")) await db.update(bookings).set({ cancelledAt: new Date() }).where(eq(bookings.id, task.bookingId));
+          }
           result.cancelled++;
         } else if (task) {
           await db.update(tasks).set({ gcalEventId: null, gcalSyncedAt: null }).where(eq(tasks.id, task.id));
@@ -231,7 +237,15 @@ export async function syncCalendar(): Promise<SyncResult> {
         result.updated++;
       } else {
         const text = `${ev.summary ?? ""}\n${ev.description ?? ""}`;
+        // Sự kiện mới trên lịch → một lịch chụp mới (cột "Đã đặt lịch", hoặc "Đã chụp" nếu đã qua).
+        const ms = await db.select().from(milestones).orderBy(milestones.sortOrder);
+        const past = timing.dueDate < today;
+        const [bk] = await db
+          .insert(bookings)
+          .values({ code: newBookingCode(), title: cleanSummary(ev.summary), milestoneId: (past ? ms[2] : ms[1])?.id ?? ms[0]?.id ?? null, notes: "Lấy từ Google Calendar" })
+          .returning({ id: bookings.id });
         await db.insert(tasks).values({
+          bookingId: bk.id,
           title: cleanSummary(ev.summary),
           description: ev.description?.replace(/<[^>]+>/g, " ").trim() || null,
           ...timing,

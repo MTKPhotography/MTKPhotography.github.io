@@ -1,333 +1,229 @@
 import Link from "next/link";
-import { setTaskPaid, setTaskStatus } from "@/app/actions";
-import { CrewShare } from "@/components/crew-share";
-import { MoneyText } from "@/components/money-text";
-import { PageHeader, SectionTitle } from "@/components/page-header";
-import { RevenueChart } from "@/components/revenue-chart";
-import { EmptyState, STATUS_LABEL, STATUS_STYLE } from "@/components/task-bits";
-import { crewLinkPath } from "@/lib/contracts";
-import { CREW_ROLE_LABEL } from "@/lib/crew-message";
-import { addMonths, dashboardMoney, monthEnd, shootSchedule } from "@/lib/dashboard";
-import { MONTH_NAMES, shortDate, todayYmd, weekdayLong, weekdayShort } from "@/lib/dates";
-import { listTasks } from "@/lib/data";
+import { and, asc, desc, eq, gte, inArray, isNull, lte, or, sql } from "drizzle-orm";
+import { getDb } from "@/db";
+import { activityLog, albums, bookings, clients, todos, transactions } from "@/db/schema";
+import { addTodoAction, deleteTodoAction, toggleTodoAction } from "@/app/v2-actions";
+import { IconCheck, IconTrash } from "@/components/icons";
+import { Empty, Stat } from "@/components/ui/kit";
+import { monthEnd } from "@/lib/dashboard";
+import { addDays, friendlyDate, MONTH_NAMES, todayYmd } from "@/lib/dates";
 import { formatVnd } from "@/lib/money";
-import { crmOrigin } from "@/lib/price-lists";
-import { withTimeout } from "@/lib/timeout";
+import { requireAccess } from "@/lib/v2/access";
+import { listBookingCards, listMilestones, listSessions } from "@/lib/v2/bookings";
 
-const monthLabel = (ym: string) => `${MONTH_NAMES[Number(ym.slice(5)) - 1]}/${ym.slice(0, 4)}`;
-const monthShort = (ym: string) => MONTH_NAMES[Number(ym.slice(5)) - 1];
-const pctOf = (part: number, total: number) => (total > 0 ? Math.round((part / total) * 100) : 0);
+const STAGE_LABEL: Record<string, string> = { selecting: "Chờ khách chọn ảnh", editing: "Studio đang sửa ảnh", reviewing: "Chờ khách duyệt" };
 
-const MONTH_FILTERS = [
-  ["ca-hai", "Tháng này & sau"],
-  ["nay", "Tháng này"],
-  ["sau", "Tháng sau"],
-] as const;
-const STATUS_FILTERS = [
-  ["mo", "Chưa xong"],
-  ["xong", "Đã xong"],
-  ["tat-ca", "Tất cả"],
-] as const;
+function greeting() {
+  const h = Number(new Intl.DateTimeFormat("en-GB", { hour: "numeric", hourCycle: "h23", timeZone: "Asia/Ho_Chi_Minh" }).format(new Date()));
+  return h < 11 ? "Chào buổi sáng" : h < 14 ? "Chào buổi trưa" : h < 18 ? "Chào buổi chiều" : "Chào buổi tối";
+}
 
-export default async function Dashboard({ searchParams }: { searchParams: Promise<{ thang?: string; tt?: string }> }) {
+export default async function Overview({ searchParams }: { searchParams: Promise<{ pv?: string }> }) {
+  const a = await requireAccess();
   const sp = await searchParams;
-  const thang = MONTH_FILTERS.some(([k]) => k === sp.thang) ? sp.thang! : "ca-hai";
-  const tt = STATUS_FILTERS.some(([k]) => k === sp.tt) ? sp.tt! : "mo";
-
+  const mineOnly = !a.staff || sp.pv === "toi";
+  const assigneeId = mineOnly ? (a.personId ?? -1) : undefined;
   const today = todayYmd();
-  const thisMonth = today.slice(0, 7);
-  const nextMonth = addMonths(thisMonth, 1);
-  const from = thang === "sau" ? `${nextMonth}-01` : `${thisMonth}-01`;
-  const to = thang === "nay" ? monthEnd(thisMonth) : monthEnd(nextMonth);
+  const month = today.slice(0, 7);
+  const db = await getDb();
 
-  const [money, schedule, overdue, origin] = await Promise.all([
-    withTimeout(dashboardMoney(today), 15_000, "tong-quan/tien"),
-    withTimeout(shootSchedule(from, to), 15_000, "tong-quan/lich-chup"),
-    withTimeout(listTasks({ statuses: ["todo", "doing"], to: today }), 15_000, "tong-quan/viec"),
-    crmOrigin(),
+  const [sessions, cards, ms, albumRows, todoRows, monthTx, newClients, activity] = await Promise.all([
+    listSessions(today, addDays(today, 13), assigneeId),
+    listBookingCards({ month, assigneeId }),
+    listMilestones(),
+    db
+      .select({ id: albums.id, title: albums.title, stage: albums.stage, bookingId: albums.bookingId })
+      .from(albums)
+      .where(and(eq(albums.active, true), inArray(albums.stage, ["selecting", "editing", "reviewing"])))
+      .orderBy(desc(albums.createdAt))
+      .limit(30),
+    db
+      .select()
+      .from(todos)
+      .where(and(or(isNull(todos.doneAt), gte(todos.doneAt, sql`now() - interval '1 day'`)), mineOnly ? eq(todos.personId, a.personId ?? -1) : undefined))
+      .orderBy(sql`${todos.doneAt} is not null`, asc(todos.dueDate), asc(todos.id))
+      .limit(50),
+    a.staff
+      ? db
+          .select({ direction: transactions.direction, total: sql<number>`coalesce(sum(${transactions.amount}),0)::bigint` })
+          .from(transactions)
+          .where(and(gte(transactions.occurredOn, `${month}-01`), lte(transactions.occurredOn, monthEnd(month))))
+          .groupBy(transactions.direction)
+      : Promise.resolve([]),
+    db.select({ n: sql<number>`count(*)::int` }).from(clients).where(gte(clients.createdAt, new Date(`${month}-01T00:00:00+07:00`))),
+    a.staff ? db.select().from(activityLog).orderBy(desc(activityLog.createdAt)).limit(8) : Promise.resolve([]),
   ]);
-  const overdueCount = overdue.filter((t) => t.dueDate && t.dueDate < today).length;
 
-  const cur = money.months[money.months.length - 1];
-  const prev = money.months[money.months.length - 2];
-  const revenue = cur.client + cur.partner;
-  const prevRevenue = prev.client + prev.partner;
-  const change = prevRevenue > 0 ? Math.round(((revenue - prevRevenue) / prevRevenue) * 100) : null;
+  // Photographer: chỉ album của lịch chụp mình phụ trách
+  let myAlbums = albumRows;
+  if (mineOnly) {
+    const ids = albumRows.map((x) => x.bookingId).filter((x): x is string => Boolean(x));
+    const mine = ids.length ? await db.select({ id: bookings.id }).from(bookings).where(and(inArray(bookings.id, ids), eq(bookings.assigneeId, a.personId ?? -1))) : [];
+    const set = new Set(mine.map((m) => m.id));
+    myAlbums = albumRows.filter((x) => x.bookingId && set.has(x.bookingId));
+  }
 
-  const shown = schedule.filter((s) =>
-    tt === "tat-ca" ? true : tt === "xong" ? s.status === "done" : s.status === "todo" || s.status === "doing",
-  );
-  const qs = (k: "thang" | "tt", v: string) => {
-    const p = new URLSearchParams({ thang, tt, [k]: v });
-    if (p.get("thang") === "ca-hai") p.delete("thang");
-    if (p.get("tt") === "mo") p.delete("tt");
-    const s = p.toString();
-    return s ? `/?${s}#lich-chup` : "/#lich-chup";
-  };
-
-  const kpis: { label: string; value: React.ReactNode; sub: React.ReactNode; href?: string; tone?: string }[] = [
-    {
-      label: `Doanh thu ${monthShort(thisMonth).toLowerCase()}`,
-      value: <MoneyText value={revenue} />,
-      sub: (
-        <>
-          Tháng trước <span className="whitespace-nowrap">{formatVnd(prevRevenue)}</span>
-          {change !== null && (
-            <span className={`ml-1 font-semibold ${change >= 0 ? "text-ok" : "text-danger"}`}>
-              {change >= 0 ? "▲" : "▼"} {Math.abs(change)}%
-            </span>
-          )}
-        </>
-      ),
-    },
-    { label: "Khách Studio", value: `${pctOf(cur.client, revenue)}%`, sub: `${formatVnd(cur.client)} tháng này`, href: "/hop-dong" },
-    { label: "Tiệm / Đối tác", value: `${pctOf(cur.partner, revenue)}%`, sub: `${formatVnd(cur.partner)} tháng này`, href: "/doi-tac" },
-    {
-      label: "Khách còn nợ",
-      value: <MoneyText value={money.clientDebt} />,
-      sub: money.clientDebtCount ? `${money.clientDebtCount} hợp đồng` : "Không ai nợ",
-      href: "/hop-dong?loc=no",
-      tone: money.clientDebt > 0 ? "text-danger" : "text-ok",
-    },
-    {
-      label: "Đối tác còn nợ",
-      value: <MoneyText value={money.partnerDebt} />,
-      sub: money.partnerDebtCount ? `${money.partnerDebtCount} tiệm` : "Không tiệm nào nợ",
-      href: "/doi-tac?loc=no",
-      tone: money.partnerDebt > 0 ? "text-danger" : "text-ok",
-    },
-    {
-      label: "Nợ lương",
-      value: <MoneyText value={money.payrollDebt} />,
-      sub: money.payrollDebt ? `${money.payrollDebtPeople} người chưa nhận` : "Đã trả hết",
-      href: "/luong",
-      tone: money.payrollDebt > 0 ? "text-warn" : "text-ok",
-    },
-  ];
-
-  const chartMonths = money.months.map((m) => ({
-    key: m.key,
-    label: monthShort(m.key),
-    client: m.client,
-    partner: m.partner,
-    cost: m.payroll + m.other,
-  }));
-  const tableMonths = [...money.months].reverse();
-  const sum = (f: (m: (typeof money.months)[number]) => number) => money.months.reduce((s, m) => s + f(m), 0);
+  const cashIn = Number(monthTx.find((t) => t.direction === "in")?.total ?? 0);
+  const cashOut = Number(monthTx.find((t) => t.direction === "out")?.total ?? 0);
+  const live = cards.filter((c) => c.milestoneId !== null);
+  const perMs = ms.map((m) => ({ ...m, n: live.filter((c) => c.milestoneId === m.id).length }));
+  const totalMs = perMs.reduce((s, m) => s + m.n, 0);
+  const openTodos = todoRows.filter((t) => !t.doneAt).length;
 
   return (
-    <>
-      <PageHeader eyebrow={`${weekdayLong(today)}, ${shortDate(today)}`} title="Tổng quan" />
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="text-[1.6rem] font-bold tracking-tight sm:text-[2rem]">
+            {greeting()}, {a.name.split(/\s+/).at(-1)}
+          </h1>
+          <p className="mt-1 text-sm text-muted">
+            {friendlyDate(today)} · {MONTH_NAMES[Number(month.slice(5)) - 1]}/{month.slice(0, 4)}
+          </p>
+        </div>
+        {a.staff && a.personId && (
+          <div className="flex rounded-xl border border-line p-0.5 text-sm">
+            <Link href="/" className={`rounded-lg px-3 py-1.5 ${!mineOnly ? "bg-bg-alt font-semibold" : "text-muted"}`}>
+              Cả studio
+            </Link>
+            <Link href="/?pv=toi" className={`rounded-lg px-3 py-1.5 ${mineOnly ? "bg-bg-alt font-semibold" : "text-muted"}`}>
+              Của tôi
+            </Link>
+          </div>
+        )}
+      </div>
 
-      {overdueCount > 0 && (
-        <Link href="/viec?han=qua-han" className="mb-6 flex items-center gap-2 rounded-xl bg-danger-bg px-4 py-3 text-sm text-danger">
-          <strong>{overdueCount} việc quá hạn</strong>
-          <span className="ml-auto underline underline-offset-4">Xem</span>
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {a.staff ? (
+          <Stat label="Thu nhập ròng tháng này" value={formatVnd(cashIn - cashOut)} hint={`Thu ${formatVnd(cashIn)} · Chi ${formatVnd(cashOut)}`} tone={cashIn - cashOut >= 0 ? "ok" : "danger"} />
+        ) : (
+          <Stat label="Buổi chụp 14 ngày tới" value={sessions.length} />
+        )}
+        <Stat label="Lịch chụp trong tháng" value={live.length} />
+        <Stat label="Album đang chọn / sửa" value={`${myAlbums.filter((x) => x.stage === "selecting").length} / ${myAlbums.filter((x) => x.stage === "editing").length}`} />
+        <Stat label="Khách mới tháng này" value={Number(newClients[0]?.n ?? 0)} />
+      </div>
+
+      {totalMs > 0 && (
+        <Link href="/kanban" className="card block p-4 hover:border-line-hover">
+          <div className="mb-2 flex items-center justify-between text-sm">
+            <span className="font-semibold">Tiến độ lịch chụp tháng này</span>
+            <span className="text-muted">Mở Kanban →</span>
+          </div>
+          <div className="flex h-2.5 overflow-hidden rounded-full bg-bg-alt">
+            {perMs.map((m) => (m.n ? <div key={m.id} style={{ width: `${(m.n / totalMs) * 100}%`, background: m.color }} title={`${m.name}: ${m.n}`} /> : null))}
+          </div>
+          <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
+            {perMs.map((m) => (
+              <span key={m.id} className="flex items-center gap-1.5">
+                <span className="h-2 w-2 rounded-full" style={{ background: m.color }} />
+                {m.name} {m.n}
+              </span>
+            ))}
+          </div>
         </Link>
       )}
 
-      <div className="mb-8 grid grid-cols-2 gap-3 lg:grid-cols-3">
-        {kpis.map((k) => {
-          const body = (
-            <>
-              <span className="block text-xs text-muted sm:text-sm">{k.label}</span>
-              <span className={`mt-1 block text-lg font-bold tabular-nums sm:text-2xl ${k.tone ?? ""}`}>{k.value}</span>
-              <span className="mt-1 block text-[0.72rem] text-muted sm:text-xs">{k.sub}</span>
-            </>
-          );
-          return k.href ? (
-            <Link key={k.label} href={k.href} className="card p-3 transition-colors hover:bg-bg-alt sm:p-4">
-              {body}
-            </Link>
-          ) : (
-            <div key={k.label} className="card p-3 sm:p-4">
-              {body}
-            </div>
-          );
-        })}
-      </div>
-
-      <section className="mb-8" id="chua-thanh-toan">
-        <SectionTitle count={money.unpaidShows.length} tone={money.unpaidShows.length ? "danger" : undefined}>
-          Chưa thanh toán
-        </SectionTitle>
-        {money.unpaidShows.length === 0 ? (
-          <EmptyState>Không có show nào chưa thanh toán.</EmptyState>
-        ) : (
+      <div className="grid gap-6 lg:grid-cols-2">
+        <section className="min-w-0">
+          <h2 className="mb-3 flex items-center gap-2 font-semibold">
+            Việc cần làm {openTodos + myAlbums.length > 0 && <span className="rounded-full bg-accent px-1.5 text-xs text-on-inv">{openTodos + myAlbums.length}</span>}
+          </h2>
           <div className="card divide-y divide-line">
-            <div className="flex flex-wrap items-baseline justify-between gap-2 px-4 py-3">
-              <span className="text-sm text-muted">Chưa tính vào doanh thu. Bấm &quot;Đã thanh toán&quot; khi khách / tiệm trả tiền.</span>
-              <strong className="text-lg text-warn tabular-nums">{formatVnd(money.unpaidTotal)}</strong>
-            </div>
-            {money.unpaidShows.map((u) => {
-              const done = u.status === "done";
-              return (
-                <div key={u.id} className="flex flex-wrap items-center gap-x-3 gap-y-1.5 px-4 py-3">
-                  <span className="w-20 shrink-0 text-sm text-muted tabular-nums">
-                    {u.date ? shortDate(u.date) : "Chưa có ngày"}
-                    {u.time ? <span className="block text-xs">{u.time}</span> : null}
-                  </span>
-                  <Link href={`/viec/${u.id}`} className="min-w-0 flex-1 basis-48 hover:underline">
-                    <span className="block font-medium">{u.title}</span>
-                    <span className="block text-xs text-muted">
-                      {u.kind === "partner" ? `Đối tác: ${u.shop ?? "—"}` : u.customer ? `Khách: ${u.customer}` : "Việc của tiệm"}
-                    </span>
-                  </Link>
-                  <span className={`chip ${done ? "bg-ok-bg text-ok" : "bg-bg-alt text-muted"}`}>{done ? "Đã làm xong" : "Chưa làm"}</span>
-                  <strong className="tabular-nums">{formatVnd(u.price)}</strong>
-                  <form action={setTaskPaid.bind(null, u.id, true)}>
-                    <button className="btn btn-primary btn-sm">Đã thanh toán</button>
-                  </form>
-                </div>
-              );
-            })}
+            {myAlbums.map((al) => (
+              <Link key={al.id} href={`/album/${al.id}`} className="flex items-center justify-between gap-2 px-4 py-3 text-sm hover:bg-bg-alt">
+                <span className="min-w-0 truncate font-medium">{al.title}</span>
+                <span className={`chip shrink-0 ${al.stage === "editing" ? "bg-warn-bg text-warn" : ""}`}>{STAGE_LABEL[al.stage]}</span>
+              </Link>
+            ))}
+            {todoRows.map((t) => (
+              <div key={t.id} className="flex items-center gap-3 px-4 py-2.5 text-sm">
+                <form action={toggleTodoAction.bind(null, t.id, !t.doneAt)}>
+                  <button
+                    aria-label={t.doneAt ? "Bỏ đánh dấu xong" : "Đánh dấu xong"}
+                    className={`flex h-5 w-5 items-center justify-center rounded-md border ${t.doneAt ? "border-ok bg-ok text-on-inv" : "border-line hover:border-accent"}`}
+                  >
+                    {t.doneAt && <IconCheck size={13} />}
+                  </button>
+                </form>
+                <span className={`min-w-0 flex-1 break-words ${t.doneAt ? "text-muted line-through" : ""}`}>
+                  {t.title}
+                  {t.dueDate && <span className={`ml-2 text-xs ${!t.doneAt && t.dueDate < today ? "text-danger" : "text-muted"}`}>{friendlyDate(t.dueDate)}</span>}
+                </span>
+                <form action={deleteTodoAction.bind(null, t.id)}>
+                  <button aria-label="Xoá" className="p-1 text-muted hover:text-danger">
+                    <IconTrash size={15} />
+                  </button>
+                </form>
+              </div>
+            ))}
+            <form action={addTodoAction} className="flex flex-wrap gap-2 p-3">
+              <input name="title" required maxLength={200} placeholder="Thêm việc cần làm…" className="field min-w-0 basis-full sm:flex-1 sm:basis-auto" />
+              <input name="due" type="date" className="field min-w-0 flex-1 sm:w-auto sm:flex-none" aria-label="Hạn" />
+              <button className="btn btn-ghost">Thêm</button>
+            </form>
           </div>
-        )}
-      </section>
+        </section>
 
-      <section className="mb-8">
-        <SectionTitle>Doanh thu 6 tháng</SectionTitle>
-        <RevenueChart months={chartMonths} slices={money.packages} sliceTitle="6 tháng gần nhất" />
-      </section>
-
-      <section className="mb-8">
-        <SectionTitle>Doanh thu theo tháng</SectionTitle>
-        <div className="card overflow-x-auto">
-          <table className="w-full text-sm whitespace-nowrap tabular-nums">
-            <thead>
-              <tr className="border-b border-line text-left text-xs text-muted">
-                <th className="px-4 py-2.5 font-semibold">Tháng</th>
-                <th className="px-3 py-2.5 text-right font-semibold">Khách</th>
-                <th className="px-3 py-2.5 text-right font-semibold">Đối tác</th>
-                <th className="px-3 py-2.5 text-right font-semibold">Tổng thu</th>
-                <th className="px-3 py-2.5 text-right font-semibold">Chi</th>
-                <th className="px-4 py-2.5 text-right font-semibold">Còn lại</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-line">
-              {tableMonths.map((m) => {
-                const rev = m.client + m.partner;
-                const cost = m.payroll + m.other;
+        <section className="min-w-0">
+          <h2 className="mb-3 flex items-center justify-between font-semibold">
+            Lịch chụp 14 ngày tới
+            <Link href="/lich-chup" className="text-sm font-normal text-muted hover:text-ink">
+              Xem lịch →
+            </Link>
+          </h2>
+          {sessions.length === 0 ? (
+            <Empty title="Chưa có buổi chụp nào" action={a.staff ? <Link href="/lich-chup/moi" className="btn btn-primary">+ Tạo lịch chụp</Link> : undefined}>
+              Các buổi chụp trong 2 tuần tới sẽ hiện ở đây.
+            </Empty>
+          ) : (
+            <ul className="card divide-y divide-line">
+              {sessions.map((s) => {
+                const m = ms.find((x) => x.id === s.milestoneId);
                 return (
-                  <tr key={m.key} className={m.key === thisMonth ? "font-semibold" : ""}>
-                    <td className="px-4 py-2.5">{monthLabel(m.key)}</td>
-                    <td className="px-3 py-2.5 text-right">{formatVnd(m.client)}</td>
-                    <td className="px-3 py-2.5 text-right">{formatVnd(m.partner)}</td>
-                    <td className="px-3 py-2.5 text-right">{formatVnd(rev)}</td>
-                    <td className="px-3 py-2.5 text-right text-muted" title={`Lương ${formatVnd(m.payroll)} + chi phí ${formatVnd(m.other)}`}>
-                      {formatVnd(cost)}
-                    </td>
-                    <td className={`px-4 py-2.5 text-right ${rev - cost < 0 ? "text-danger" : ""}`}>{formatVnd(rev - cost)}</td>
-                  </tr>
+                  <li key={s.id}>
+                    <Link href={`/lich-chup/${s.bookingId}`} className="flex gap-3 px-4 py-3 text-sm hover:bg-bg-alt">
+                      <span className="w-1 shrink-0 rounded-full" style={{ background: m?.color ?? "var(--color-line)" }} />
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate font-medium">{s.title}</span>
+                        <span className="block truncate text-xs text-muted">
+                          {friendlyDate(s.date!)}
+                          {s.time && ` · ${s.time}${s.endTime ? `–${s.endTime}` : ""}`}
+                          {s.clientName && ` · ${s.clientName}`}
+                        </span>
+                        {s.address && <span className="block truncate text-xs text-muted">{s.address}</span>}
+                      </span>
+                    </Link>
+                  </li>
                 );
               })}
-            </tbody>
-            <tfoot>
-              <tr className="border-t-2 border-line font-bold">
-                <td className="px-4 py-2.5">Cộng 6 tháng</td>
-                <td className="px-3 py-2.5 text-right">{formatVnd(sum((m) => m.client))}</td>
-                <td className="px-3 py-2.5 text-right">{formatVnd(sum((m) => m.partner))}</td>
-                <td className="px-3 py-2.5 text-right">{formatVnd(sum((m) => m.client + m.partner))}</td>
-                <td className="px-3 py-2.5 text-right">{formatVnd(sum((m) => m.payroll + m.other))}</td>
-                <td className="px-4 py-2.5 text-right">{formatVnd(sum((m) => m.client + m.partner - m.payroll - m.other))}</td>
-              </tr>
-            </tfoot>
-          </table>
-        </div>
-        <p className="mt-2 text-xs text-muted">Chỉ tính show đã thanh toán. Khách = tiền hợp đồng đã thu (theo ngày thu) + show của tiệm đã thanh toán (theo ngày chụp). Đối tác = show của tiệm đối tác đã thanh toán + phụ phí (theo ngày làm). Chi = lương đã chi + chi phí khác.</p>
-      </section>
+            </ul>
+          )}
+        </section>
+      </div>
 
-      <section id="lich-chup" className="scroll-mt-6">
-        <SectionTitle count={shown.length}>Lịch chụp</SectionTitle>
-        <div className="mb-4 flex flex-wrap gap-2">
-          <div className="inline-flex rounded-full border border-line p-0.5 text-sm font-semibold">
-            {MONTH_FILTERS.map(([k, label]) => (
-              <Link key={k} href={qs("thang", k)} scroll={false} className={`rounded-full px-3 py-1.5 ${thang === k ? "bg-inv text-on-inv" : "text-muted"}`}>
-                {label}
-              </Link>
+      {activity.length > 0 && (
+        <section className="min-w-0">
+          <h2 className="mb-3 font-semibold">Hoạt động gần đây</h2>
+          <ul className="card divide-y divide-line text-sm">
+            {activity.map((x) => (
+              <li key={x.id} className="flex flex-wrap items-baseline justify-between gap-2 px-4 py-2.5">
+                <span className="min-w-0">
+                  <span className="font-medium">{x.actor}</span> <span className="text-muted">{x.action.toLowerCase()}</span>{" "}
+                  {x.href ? (
+                    <Link href={x.href} className="hover:underline">
+                      {x.detail}
+                    </Link>
+                  ) : (
+                    x.detail
+                  )}
+                </span>
+                <span className="text-xs text-muted">{x.createdAt.toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", dateStyle: "short", timeStyle: "short" })}</span>
+              </li>
             ))}
-          </div>
-          <div className="inline-flex rounded-full border border-line p-0.5 text-sm font-semibold">
-            {STATUS_FILTERS.map(([k, label]) => (
-              <Link key={k} href={qs("tt", k)} scroll={false} className={`rounded-full px-3 py-1.5 ${tt === k ? "bg-inv text-on-inv" : "text-muted"}`}>
-                {label}
-              </Link>
-            ))}
-          </div>
-        </div>
-
-        {shown.length === 0 ? (
-          <EmptyState>Không có buổi chụp nào khớp bộ lọc.</EmptyState>
-        ) : (
-          <div className="card divide-y divide-line">
-            {shown.map((s) => {
-              const allConfirmed = s.crew.length > 0 && s.crew.every((c) => c.confirmed);
-              return (
-                <article key={s.shootId} className="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:gap-5">
-                  <div className="w-24 shrink-0">
-                    <p className={`font-bold ${s.date === today ? "text-accent" : ""}`}>
-                      {weekdayShort(s.date)} {s.date.slice(8)}/{s.date.slice(5, 7)}
-                    </p>
-                    <p className="text-sm text-muted">{s.time ?? "Chưa có giờ"}</p>
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <Link href={`/hop-dong/${s.contractId}`} className="font-semibold underline-offset-4 hover:underline">
-                        {s.clientName}
-                      </Link>
-                      <span className={`chip ${STATUS_STYLE[s.status]}`}>{STATUS_LABEL[s.status]}</span>
-                      {allConfirmed && <span className="chip bg-ok-bg text-ok">✓ Ê-kíp đã nhận</span>}
-                    </div>
-                    <p className="text-sm text-muted">
-                      {s.code} · {s.packageName}
-                      {s.label ? ` · ${s.label}` : ""}
-                    </p>
-                    <p className="mt-1 text-sm">
-                      {s.crew.length ? (
-                        s.crew.map((c, i) => (
-                          <span key={c.role}>
-                            {i > 0 && <span className="text-muted"> · </span>}
-                            <span className="text-muted">{CREW_ROLE_LABEL[c.role]}:</span> {c.name}
-                            {c.confirmed ? <span className="text-ok"> ✓</span> : <span className="text-muted"> (chưa nhận)</span>}
-                          </span>
-                        ))
-                      ) : (
-                        <span className="text-muted">Chưa phân công ê-kíp</span>
-                      )}
-                    </p>
-                    <div className="mt-1 flex flex-wrap items-start gap-2 [&>div:first-child]:flex-1 [&>div:first-child]:border-0">
-                      <CrewShare
-                        brief={{
-                          contractCode: s.code,
-                          clientName: s.clientName,
-                          clientPhone: s.clientPhone,
-                          packageName: s.packageName,
-                          label: s.label,
-                          date: s.date,
-                          time: s.time,
-                          durationMinutes: s.durationMinutes,
-                          locationMode: s.locationMode,
-                          location: s.location,
-                          brideLocation: s.brideLocation,
-                          groomLocation: s.groomLocation,
-                        }}
-                        crew={s.crew.map((c) => ({ ...c, link: origin + crewLinkPath(s.shootId, c.role, s.shareToken) }))}
-                      />
-                      {s.taskId && s.status !== "done" && s.status !== "cancelled" && (
-                        <form action={setTaskStatus.bind(null, s.taskId, "done")} className="pt-3">
-                          <button type="submit" className="btn btn-sm btn-ghost">
-                            ✓ Xong
-                          </button>
-                        </form>
-                      )}
-                    </div>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-        )}
-      </section>
-    </>
+          </ul>
+        </section>
+      )}
+    </div>
   );
 }

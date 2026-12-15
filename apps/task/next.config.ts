@@ -8,8 +8,16 @@ const redirectVercelApp = process.env.VERCEL_ENV === "production" && /^https:\/\
 
 const nextConfig: NextConfig = {
   async redirects() {
-    if (!redirectVercelApp) return [];
+    // Trang cũ đã gộp vào bản mới
+    const moved = [
+      { source: "/luong", destination: "/tai-chinh?section=bang-luong", permanent: false },
+      { source: "/nhan-su/:path*", destination: "/tai-chinh?section=nhan-su", permanent: false },
+      { source: "/bao-gia/:path*", destination: "/lich-chup?section=goi-chup", permanent: false },
+      { source: "/lich", destination: "/lich-chup", permanent: false },
+    ];
+    if (!redirectVercelApp) return moved;
     return [
+      ...moved,
       {
         source: "/:path((?!api(?:/|$)).*)",
         has: [{ type: "host", value: ".*\\.vercel\\.app" }],

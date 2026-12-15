@@ -34,7 +34,24 @@ export type LoginFails = { count: number; since: number };
 /** Tài khoản nhận tiền, dùng để tạo mã VietQR. */
 export type BankSetting = { bin: string; accountNo: string; accountName: string };
 
+/** Khoá sổ: không ghi / sửa / huỷ khoản tiền từ tháng này trở về trước. YYYY-MM */
+export type BooksSetting = { lockedThrough?: string };
+/** Nhiều tài khoản nhận VietQR, một tài khoản mặc định. */
+export type BankAccount = BankSetting & { id: string; isDefault: boolean };
+/** Thuế VAT: rate (%), included = giá đã gồm VAT, taxCode in trên hoá đơn */
+export type TaxSetting = { rate: number; included: boolean; taxCode?: string };
+export type StudioSetting = { name: string; address?: string; phone?: string; logo?: string };
+/** Bật/tắt từng loại thông báo trong CRM */
+export type NotifyPrefs = Record<string, boolean>;
+
 type SettingMap = {
+  books: BooksSetting;
+  banks: BankAccount[];
+  tax: TaxSetting;
+  studio: StudioSetting;
+  notify: NotifyPrefs;
+  convertV2: { done: boolean; at: string };
+  convertV2Report: unknown;
   bank: BankSetting;
   admin: AdminLogin;
   loginFails: LoginFails;
