@@ -1,19 +1,18 @@
-import { and, eq, gte, sql } from "drizzle-orm";
+import { and, eq, gte, inArray, sql } from "drizzle-orm";
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { getDb } from "@/db";
-import { taskGroups, tasks } from "@/db/schema";
-import { isValidYmd, shortDate, todayYmd } from "@/lib/dates";
+import { addOns, bookingRequests, servicePackages } from "@/db/schema";
+import { isValidHm, isValidYmd, shortDate } from "@/lib/dates";
 import { cors } from "@/lib/cors";
-import { pushTask } from "@/lib/sync";
-import { extractPhone, guessGroupId } from "@/lib/text";
+import { extractPhone } from "@/lib/text";
+import { notify } from "@/lib/v2/notify";
+import { freeSlots } from "@/lib/v2/public-booking";
 
 /**
- * Form "Đặt lịch" trên website gửi vào đây. Mỗi yêu cầu thành một việc
- * "Tư vấn khách" hạn hôm nay, mức Gấp, để bạn liên hệ tư vấn. Khách chốt thì bấm "Tạo hợp đồng" trong việc đó.
- * Ngày khách muốn chụp ghi trong tên việc và ghi chú (chưa đưa lên lịch vì chưa chốt).
+ * Form "Đặt lịch" trên website gửi vào đây. Mỗi lần gửi thành một Yêu cầu booking (Lịch chụp › Yêu cầu booking)
+ * và một thông báo trong CRM. Studio bấm Chấp nhận thì CRM tạo khách hàng + lịch chụp ở milestone đầu tiên.
  */
-
 export function OPTIONS(req: NextRequest) {
   return new NextResponse(null, { status: 204, headers: cors(req) });
 }
@@ -35,6 +34,10 @@ const Booking = z.object({
   package: str(120),
   location: str(300),
   message: str(3000),
+  /** Form mới: gói chụp, giờ, dịch vụ thêm */
+  packageId: z.number().int().positive().optional(),
+  time: str(5),
+  addOns: z.array(z.object({ id: z.number().int().positive(), qty: z.number().int().min(1).max(99) })).max(20).optional().default([]),
   /** Ô ẩn chống spam: người thật không điền. */
   website: str(200),
 });
@@ -63,51 +66,67 @@ export async function POST(req: NextRequest) {
   const since = new Date(Date.now() - 60 * 60_000);
   const [{ samePhone }] = await db
     .select({ samePhone: sql<number>`count(*)::int` })
-    .from(tasks)
-    .where(and(eq(tasks.source, "web"), eq(tasks.phone, phone), gte(tasks.createdAt, since)));
-  const [{ total }] = await db
-    .select({ total: sql<number>`count(*)::int` })
-    .from(tasks)
-    .where(and(eq(tasks.source, "web"), gte(tasks.createdAt, since)));
+    .from(bookingRequests)
+    .where(and(eq(bookingRequests.phone, phone), gte(bookingRequests.createdAt, since)));
+  const [{ total }] = await db.select({ total: sql<number>`count(*)::int` }).from(bookingRequests).where(gte(bookingRequests.createdAt, since));
   if (samePhone >= 3 || total >= 40) {
     return reply({ error: "Bạn đã gửi rồi, studio sẽ liên hệ sớm. Cần gấp thì nhắn Zalo giúp mình nhé." }, 429);
   }
 
   const wantedDate = isValidYmd(data.date) ? data.date : null;
-  const groups = await db.select().from(taskGroups);
-  const plan = data.plan || data.package;
+  // Gói chụp (chỉ nhận gói đang hiện trên trang đặt lịch)
+  const [pkg] = data.packageId
+    ? await db
+        .select()
+        .from(servicePackages)
+        .where(and(eq(servicePackages.id, data.packageId), eq(servicePackages.active, true), eq(servicePackages.showOnBooking, true)))
+    : [];
+  let wantedTime: string | null = null;
+  if (pkg && wantedDate && data.time) {
+    if (!isValidHm(data.time)) return reply({ error: "Giờ chụp chưa đúng" }, 400);
+    const slots = await freeSlots(pkg.id, wantedDate);
+    if (!slots?.includes(data.time)) return reply({ error: "Giờ này vừa có người đặt. Bạn chọn giờ khác giúp mình nhé." }, 409);
+    wantedTime = data.time;
+  }
+  const allowed = pkg ? new Set(pkg.addOnIds) : new Set<number>();
+  const wantedExtras = data.addOns.filter((x) => allowed.has(x.id));
+  const extraRows = wantedExtras.length ? await db.select().from(addOns).where(and(inArray(addOns.id, wantedExtras.map((x) => x.id)), eq(addOns.active, true))) : [];
+  const extras = wantedExtras.flatMap((x) => {
+    const row = extraRows.find((r) => r.id === x.id);
+    return row ? [{ id: row.id, name: row.name, qty: Math.min(x.qty, Math.max(1, row.maxQty)) }] : [];
+  });
+
+  const plan = pkg?.name || data.plan || data.package;
   const couple = data.partner ? `${data.name} & ${data.partner}` : data.name;
-  const notes = [
-    "Yêu cầu đặt lịch từ website.",
-    `Khách: ${couple}`,
-    data.email && `Email: ${data.email}`,
+  const message = [
+    data.partner && `Khách: ${couple}`,
     data.contact && `Liên hệ khác: ${data.contact}`,
-    plan && `Kế hoạch: ${plan}`,
-    wantedDate && `Ngày: ${shortDate(wantedDate, "0000")}`,
+    !pkg && plan && `Dịch vụ quan tâm: ${plan}`,
+    data.location && `Địa điểm: ${data.location}`,
     data.budget && `Ngân sách dự kiến: ${data.budget}`,
     data.ready && `Sẵn sàng đặt: ${data.ready}`,
     data.source && `Biết studio qua: ${data.source}`,
-    data.location && `Địa điểm: ${data.location}`,
-    data.message && `\nLời nhắn:\n${data.message}`,
+    data.message && `\n${data.message}`,
   ]
     .filter(Boolean)
     .join("\n");
 
-  const [row] = await db
-    .insert(tasks)
-    .values({
-      title: `Tư vấn khách: ${couple}${plan ? ` · ${plan}` : ""}${wantedDate ? ` · ${shortDate(wantedDate, "0000")}` : ""}`,
-      description: notes,
-      customerName: couple,
-      phone,
-      address: data.location || null,
-      dueDate: todayYmd(),
-      priority: "high",
-      source: "web",
-      groupId: guessGroupId(`${plan} ${data.message}`, groups),
-    })
-    .returning({ id: tasks.id });
-  await pushTask(row.id);
+  await db.insert(bookingRequests).values({
+    packageId: pkg?.id ?? null,
+    packageName: plan || null,
+    wantedDate,
+    wantedTime,
+    name: couple,
+    phone,
+    email: data.email || null,
+    message: message || null,
+    addOns: extras,
+  });
+  await notify(
+    "booking_request",
+    `Yêu cầu đặt lịch mới: ${couple}${plan ? ` · ${plan}` : ""}${wantedDate ? ` · ${shortDate(wantedDate, "0000")}${wantedTime ? ` ${wantedTime}` : ""}` : ""}`,
+    "/lich-chup?section=yeu-cau",
+  );
 
   return reply({ ok: true });
 }

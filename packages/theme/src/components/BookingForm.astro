@@ -49,12 +49,18 @@ const tel = phone.replace(/[^\d+]/g, "");
       </select>
     </label>
   </div>
+  <div class="pkg" hidden></div>
   <div class="field">
     <label>
       <span>Ngày dự kiến *</span>
       <input name="date" type="date" required />
     </label>
     <label class="check"><input type="checkbox" name="dateOpen" value="1" /> Chưa chốt ngày</label>
+  </div>
+  <div class="slots" hidden>
+    <span class="lbl">Giờ chụp *</span>
+    <div class="chips" role="radiogroup" aria-label="Giờ chụp"></div>
+    <p class="hint"></p>
   </div>
   <div class="row2">
     <div class="field">
@@ -117,6 +123,24 @@ const tel = phone.replace(/[^\d+]/g, "");
   input[aria-invalid="true"], select[aria-invalid="true"] { border-color: #a33a2c; }
   .check { display: flex; align-items: center; gap: 10px; font-size: .92rem; color: var(--muted); cursor: pointer; width: fit-content; }
   .check input { width: 18px; height: 18px; min-height: 0; padding: 0; margin: 0; accent-color: var(--text); cursor: pointer; }
+  .lbl, .pkg :global(.lbl) { font-size: .74rem; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; color: var(--text); }
+  .pkg { display: grid; gap: 14px; padding: 18px; background: var(--surface, #faf8f5); border: 1px solid var(--line); border-radius: var(--radius); }
+  .pkg :global(.desc) { margin: 0; color: var(--muted); font-size: .95rem; line-height: 1.6; white-space: pre-line; }
+  .pkg :global(.meta) { margin: 0; font-size: .92rem; }
+  .pkg :global(.extras) { display: grid; gap: 10px; }
+  .pkg :global(.extra) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font-size: .95rem; }
+  .pkg :global(.extra label) { flex: 1 1 12rem; display: flex; align-items: center; gap: 10px; color: var(--text); cursor: pointer; }
+  .pkg :global(.extra input[type="checkbox"]) { width: 18px; height: 18px; margin: 0; accent-color: var(--text); }
+  .pkg :global(.extra .price) { color: var(--muted); font-size: .88rem; white-space: nowrap; }
+  .pkg :global(.extra input[type="number"]) { width: 72px; min-height: 40px; padding: 6px 10px; font: inherit; color: var(--text); background: #fff; border: 1px solid var(--line); border-radius: var(--radius); }
+  .slots { display: grid; gap: 12px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chips :global(button) {
+    min-height: 44px; min-width: 76px; padding: 8px 14px; font: inherit; font-variant-numeric: tabular-nums;
+    color: var(--text); background: #fff; border: 1px solid var(--line); border-radius: var(--radius); cursor: pointer;
+  }
+  .chips :global(button[aria-checked="true"]) { background: var(--text); border-color: var(--text); color: #fff; }
+  .slots .hint { margin: 0; font-size: .9rem; color: var(--muted); }
   .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
   .error { margin: 0; padding: 12px 16px; background: #f0dcd7; color: #8a2f23; font-size: .92rem; }
   .submit { width: 100%; margin-top: 16px; display: inline-flex; align-items: center; justify-content: center; gap: 12px; }
@@ -140,6 +164,112 @@ const tel = phone.replace(/[^\d+]/g, "");
     const submit = form.querySelector<HTMLButtonElement>(".submit")!;
     const dateInput = form.querySelector<HTMLInputElement>('input[name="date"]')!;
     dateInput.min = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
+    const api = endpoint.replace(/\/$/, "");
+    const planSelect = form.querySelector<HTMLSelectElement>('select[name="plan"]')!;
+    const pkgBox = form.querySelector<HTMLElement>(".pkg")!;
+    const slotBox = form.querySelector<HTMLElement>(".slots")!;
+    const chips = slotBox.querySelector<HTMLElement>(".chips")!;
+    const slotHint = slotBox.querySelector<HTMLElement>(".hint")!;
+    const dateOpenBox = form.querySelector<HTMLInputElement>('input[name="dateOpen"]')!;
+    type AddOn = { id: number; name: string; description: string; price: number; maxQty: number; unit: string };
+    type Pkg = { id: number; name: string; description: string; price: number; duration: number; picksTime: boolean; minDate: string; maxDate: string; addOns: AddOn[] };
+    let packages: Pkg[] = [];
+    let chosenTime = "";
+    let slotsShown = false;
+    const vnd = (n: number) => n.toLocaleString("vi-VN") + " ₫";
+    const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+    const currentPkg = () => packages.find((p) => planSelect.value === `pkg:${p.id}`) ?? null;
+
+    // Lấy gói chụp từ MTK CRM (gói bật "Hiện trên trang đặt lịch"). Không có thì giữ danh sách dịch vụ cũ.
+    if (api) {
+      fetch(api + "/api/public/booking-options")
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => {
+          if (!d?.packages?.length) return;
+          packages = d.packages;
+          planSelect.innerHTML = '<option value="">Chọn gói chụp</option>' +
+            packages.map((p) => `<option value="pkg:${p.id}">${esc(p.name)}</option>`).join("") +
+            '<option value="Khác">Khác (ghi trong lời nhắn)</option>';
+        })
+        .catch(() => {});
+    }
+
+    const renderPkg = () => {
+      const p = currentPkg();
+      chosenTime = "";
+      if (!p) {
+        pkgBox.hidden = true;
+        pkgBox.innerHTML = "";
+        dateInput.min = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
+        dateInput.removeAttribute("max");
+        loadSlots();
+        return;
+      }
+      dateInput.min = p.minDate;
+      dateInput.max = p.maxDate;
+      if (dateInput.value && (dateInput.value < p.minDate || dateInput.value > p.maxDate)) dateInput.value = "";
+      const hours = p.duration >= 60 ? `${Math.floor(p.duration / 60)} giờ${p.duration % 60 ? ` ${p.duration % 60} phút` : ""}` : `${p.duration} phút`;
+      pkgBox.innerHTML =
+        (p.description ? `<p class="desc">${esc(p.description)}</p>` : "") +
+        `<p class="meta">${p.price > 0 ? `Giá từ <strong>${vnd(p.price)}</strong> · ` : ""}Thời lượng khoảng ${hours}</p>` +
+        (p.addOns.length
+          ? `<div class="extras"><span class="lbl">Dịch vụ thêm</span>` +
+            p.addOns
+              .map(
+                (x) => `<div class="extra">
+                  <label><input type="checkbox" data-addon="${x.id}" /> ${esc(x.name)}</label>
+                  ${x.maxQty > 1 ? `<input type="number" min="1" max="${x.maxQty}" value="1" data-qty="${x.id}" aria-label="Số lượng ${esc(x.name)}" />` : ""}
+                  ${x.price > 0 ? `<span class="price">${vnd(x.price)}/${esc(x.unit)}</span>` : ""}
+                </div>`,
+              )
+              .join("") +
+            `</div>`
+          : "");
+      pkgBox.hidden = false;
+      loadSlots();
+    };
+    planSelect.addEventListener("change", renderPkg);
+
+    // Giờ còn trống của gói trong ngày đã chọn
+    let slotReq = 0;
+    async function loadSlots() {
+      const p = currentPkg();
+      chosenTime = "";
+      slotsShown = false;
+      chips.innerHTML = "";
+      if (!p || !p.picksTime || dateOpenBox.checked || !dateInput.value) {
+        slotBox.hidden = true;
+        return;
+      }
+      slotBox.hidden = false;
+      slotHint.textContent = "Đang xem giờ còn trống...";
+      const my = ++slotReq;
+      try {
+        const r = await fetch(`${api}/api/public/booking-options?goi=${p.id}&ngay=${dateInput.value}`);
+        const d = await r.json();
+        if (my !== slotReq) return;
+        const slots: string[] = d.slots ?? [];
+        if (!slots.length) {
+          slotHint.textContent = "Ngày này studio không còn giờ trống. Bạn chọn ngày khác, hoặc tích “Chưa chốt ngày” và ghi mong muốn vào lời nhắn nhé.";
+          return;
+        }
+        slotsShown = true;
+        slotHint.textContent = "Giờ bắt đầu chụp. Studio sẽ liên hệ xác nhận lại.";
+        chips.innerHTML = slots.map((t) => `<button type="button" role="radio" aria-checked="false" data-time="${t}">${t}</button>`).join("");
+      } catch {
+        if (my === slotReq) {
+          slotBox.hidden = true;
+        }
+      }
+    }
+    dateInput.addEventListener("change", loadSlots);
+    dateOpenBox.addEventListener("change", loadSlots);
+    chips.addEventListener("click", (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>("button[data-time]");
+      if (!b) return;
+      chosenTime = b.dataset.time!;
+      chips.querySelectorAll("button").forEach((x) => x.setAttribute("aria-checked", String(x === b)));
+    });
 
     const showError = (msg: string) => {
       errorBox.textContent = msg;
@@ -174,6 +304,7 @@ const tel = phone.replace(/[^\d+]/g, "");
         ["phone", digits.length >= 9, "Số điện thoại chưa đúng, bạn kiểm tra lại giúp mình nhé."],
         ["plan", !!raw.plan, "Bạn chọn dịch vụ quan tâm giúp studio nhé."],
         ["date", dateOpen || !!raw.date, "Bạn chọn ngày dự kiến, hoặc tích \"Chưa chốt ngày\" nhé."],
+        ["time", !slotsShown || !!chosenTime, "Bạn chọn giờ chụp giúp studio nhé."],
         ["location", locationOpen || !!raw.location?.trim(), "Bạn cho studio biết địa điểm, hoặc tích \"Chưa chốt địa điểm\" nhé."],
       ];
       let firstBad: string | null = null;
@@ -186,12 +317,21 @@ const tel = phone.replace(/[^\d+]/g, "");
         return;
       }
 
+      const pkg = currentPkg();
+      const extras = pkg
+        ? pkg.addOns
+            .filter((x) => pkgBox.querySelector<HTMLInputElement>(`input[data-addon="${x.id}"]`)?.checked)
+            .map((x) => ({ id: x.id, name: x.name, qty: Math.max(1, Math.min(x.maxQty, Number(pkgBox.querySelector<HTMLInputElement>(`input[data-qty="${x.id}"]`)?.value) || 1)) }))
+        : [];
       const message = [dateOpen && "Ngày: chưa chốt", raw.message?.trim()].filter(Boolean).join("\n");
       const data = {
         name: raw.name,
         email,
         phone: raw.phone,
-        plan: raw.plan,
+        plan: pkg ? pkg.name : raw.plan,
+        packageId: pkg?.id,
+        time: !dateOpen && chosenTime ? chosenTime : "",
+        addOns: extras.map((x) => ({ id: x.id, qty: x.qty })),
         date: dateOpen ? "" : raw.date,
         location: locationOpen ? "Chưa chốt" : (raw.location ?? ""),
         budget: raw.budget ?? "",
@@ -207,7 +347,8 @@ const tel = phone.replace(/[^\d+]/g, "");
           data.email && `- Email: ${data.email}`,
           `- SĐT: ${data.phone}`,
           `- Dịch vụ: ${data.plan}`,
-          `- Ngày: ${dateOpen ? "chưa chốt" : data.date.split("-").reverse().join("/")}`,
+          `- Ngày: ${dateOpen ? "chưa chốt" : data.date.split("-").reverse().join("/")}${data.time ? ` lúc ${data.time}` : ""}`,
+          extras.length && `- Dịch vụ thêm: ${extras.map((x) => `${x.name}${x.qty > 1 ? ` ×${x.qty}` : ""}`).join(", ")}`,
           `- Địa điểm: ${data.location}`,
           data.budget && `- Ngân sách dự kiến: ${data.budget}`,
           raw.message?.trim() && `- Lời nhắn: ${raw.message.trim()}`,
@@ -224,7 +365,7 @@ const tel = phone.replace(/[^\d+]/g, "");
       submit.disabled = true;
       label.textContent = "Đang gửi...";
       try {
-        const res = await fetch(endpoint.replace(/\/$/, "") + "/api/public/booking", {
+        const res = await fetch(api + "/api/public/booking", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(data),
