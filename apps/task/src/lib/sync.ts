@@ -1,7 +1,7 @@
 import "server-only";
 import { eq } from "drizzle-orm";
 import { getDb } from "@/db";
-import { bookings, milestones, people, taskGroups, tasks, type Task } from "@/db/schema";
+import { bookings, milestones, people, taskGroups, tasks, teams, type Task } from "@/db/schema";
 import { newBookingCode } from "@/db/convert-v2";
 import { addDays, APP_TZ, toHm, toYmd, todayYmd, vnDateTime } from "./dates";
 import {
@@ -36,7 +36,7 @@ async function recordError(err: unknown) {
 
 // ---------------- Đẩy task lên Google Calendar ----------------
 
-async function eventBodyFor(task: Task): Promise<GCalEventInput> {
+export async function eventBodyFor(task: Task): Promise<GCalEventInput> {
   const db = await getDb();
   const [group] = task.groupId
     ? await db.select().from(taskGroups).where(eq(taskGroups.id, task.groupId))
@@ -44,6 +44,11 @@ async function eventBodyFor(task: Task): Promise<GCalEventInput> {
   const [person] = task.assigneeId
     ? await db.select().from(people).where(eq(people.id, task.assigneeId))
     : [];
+  // Buổi của lịch chụp: lấy mã lịch chụp và team phụ trách (khi giao cho cả team)
+  const [bk] = task.bookingId
+    ? await db.select({ code: bookings.code, teamId: bookings.teamId }).from(bookings).where(eq(bookings.id, task.bookingId))
+    : [];
+  const [team] = !person && bk?.teamId ? await db.select({ name: teams.name }).from(teams).where(eq(teams.id, bk.teamId)) : [];
 
   const lines: string[] = [];
   if (task.customerName) lines.push(`Khách: ${task.customerName}`);
@@ -53,6 +58,8 @@ async function eventBodyFor(task: Task): Promise<GCalEventInput> {
   if (task.groomName || task.groomPhone) lines.push(`Chú rể: ${[task.groomName, task.groomPhone && formatPhone(task.groomPhone)].filter(Boolean).join(" · ")}`);
   if (task.groomAddress) lines.push(`Nhà chú rể: ${task.groomAddress}`);
   if (person) lines.push(`Phụ trách: ${person.name}`);
+  else if (team) lines.push(`Phụ trách: ${team.name}`);
+  if (bk) lines.push(`Mã lịch chụp: ${bk.code}`);
   if (group) lines.push(`Nhóm: ${group.name}`);
   if (task.description) lines.push("", task.description);
   lines.push("", "— MTK CRM");
@@ -92,6 +99,8 @@ export async function pushTask(taskId: string): Promise<string | null> {
     const db = await getDb();
     const [task] = await db.select().from(tasks).where(eq(tasks.id, taskId));
     if (!task) return null;
+    // Việc lặt vặt cũ (không thuộc lịch chụp, nay ở "Việc cần làm") không tạo sự kiện mới.
+    if (!task.bookingId && !task.gcalEventId) return null;
     // Việc đã huỷ mà chưa có trên lịch thì không tạo mới.
     if (task.status === "cancelled" && !task.gcalEventId) return null;
 
@@ -196,6 +205,8 @@ export async function syncCalendar(): Promise<SyncResult> {
         [task] = await db.select().from(tasks).where(eq(tasks.id, ownId));
       }
       const evUpdated = ev.updated ? new Date(ev.updated) : new Date();
+      // Sự kiện của việc lặt vặt cũ (không thuộc lịch chụp): bỏ qua, không sửa và không tạo lịch chụp trùng.
+      if (task && !task.bookingId) continue;
 
       if (ev.status === "cancelled") {
         // Sự kiện bị xoá trên lịch -> chuyển task sang "Đã huỷ" (không xoá dữ liệu khách).
@@ -269,7 +280,7 @@ export async function syncCalendar(): Promise<SyncResult> {
       const needsPush =
         (t.dueDate && !t.gcalEventId && t.status !== "cancelled") ||
         (t.gcalEventId && (!t.gcalSyncedAt || t.updatedAt.getTime() > t.gcalSyncedAt.getTime() + 1000));
-      if (needsPush && t.dueDate && t.dueDate >= addDays(today, -60)) {
+      if (needsPush && t.bookingId && t.dueDate && t.dueDate >= addDays(today, -60)) {
         const err = await pushTask(t.id);
         if (!err) result.pushed++;
       }

@@ -4,8 +4,8 @@ import BookingForm from "@photo/theme/components/BookingForm.astro";
 import { brand, nav, cta, site } from "../lib/site";
 
 const steps = [
-  ["Gửi thông tin", "Điền form, chưa chốt ngày hay địa điểm cũng không sao. Hoặc nhắn Zalo cho studio."],
-  ["Tư vấn & báo giá", "Studio nhắn Zalo hoặc Facebook, báo lịch trống, tư vấn và gửi báo giá phù hợp. Đặt cọc 30% để giữ ngày."],
+  ["Gửi thông tin", "Chọn gói, ngày và giờ còn trống ngay trên form. Chưa chốt ngày hay địa điểm cũng không sao, cứ gửi để studio tư vấn."],
+  ["Xác nhận & báo giá", "Studio liên hệ qua Zalo hoặc Facebook để xác nhận lịch, tư vấn và gửi báo giá phù hợp. Đặt cọc 30% để giữ ngày."],
   ["Ngày chụp", "Hai bạn cứ tận hưởng, phần lưu giữ khoảnh khắc để studio lo."],
   ["Chọn ảnh & nhận ảnh", "Xem và chọn ảnh yêu thích online, nhận ảnh đã chỉnh qua link tải về."],
 ];
@@ -15,7 +15,7 @@ const steps = [
     <div class="intro">
       <p class="eyebrow">giữ ngày của hai bạn</p>
       <h1>Đặt lịch</h1>
-      <p class="lead">Cho studio biết đôi chút về hai bạn và kế hoạch sắp tới. Mình sẽ liên hệ để tư vấn và gửi báo giá phù hợp.</p>
+      <p class="lead">Chọn gói và ngày giờ còn trống, kèm đôi chút về hai bạn. Studio sẽ liên hệ xác nhận lịch và gửi báo giá phù hợp.</p>
       <ol class="steps">
         {steps.map(([t, d], i) => (
           <li><span class="n">{String(i + 1).padStart(2, "0")}</span><div><strong>{t}</strong><p>{d}</p></div></li>
