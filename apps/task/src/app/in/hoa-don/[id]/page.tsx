@@ -27,6 +27,8 @@ export default async function InvoicePrint({ params }: { params: Promise<{ id: s
         <div className="rounded-2xl border border-zinc-200 p-8 print:border-0 print:p-0">
           <header className="flex flex-wrap items-start justify-between gap-4 border-b border-zinc-200 pb-6">
             <div>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              {studio?.logo && <img src={studio.logo} alt="" className="mb-2 h-14 w-auto object-contain" />}
               <p className="text-xl font-bold">{studio?.name || "MTK Fotography"}</p>
               {studio?.address && <p className="text-sm text-zinc-600">{studio.address}</p>}
               {studio?.phone && <p className="text-sm text-zinc-600">ĐT: {studio.phone}</p>}

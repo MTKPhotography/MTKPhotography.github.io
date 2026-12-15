@@ -178,7 +178,7 @@ export function PaymentDialog({
                   <p className="rounded-xl bg-bg-alt p-4 text-sm text-muted">Thu tiền mặt: không cần mã QR.</p>
                 ) : !bank ? (
                   <p className="rounded-xl bg-warn-bg p-4 text-sm text-warn">
-                    Chưa có tài khoản nhận tiền. Vào <Link href="/cai-dat#ngan-hang" className="underline">Cài đặt</Link> để thêm, mã QR sẽ tự hiện.
+                    Chưa có tài khoản nhận tiền. Vào <Link href="/tai-chinh?section=thanh-toan" className="underline">Cài đặt</Link> để thêm, mã QR sẽ tự hiện.
                   </p>
                 ) : qr ? (
                   <>
