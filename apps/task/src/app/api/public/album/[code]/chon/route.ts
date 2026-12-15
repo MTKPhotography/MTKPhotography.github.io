@@ -1,15 +1,16 @@
-import { and, desc, eq, gte, sql } from "drizzle-orm";
+import { and, eq, gte, isNull, sql } from "drizzle-orm";
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { getDb } from "@/db";
-import { albumSelections, albums, tasks } from "@/db/schema";
-import { isAlbumOpen, lightroomList, normalizeCode } from "@/lib/album";
+import { albumSelections, albums, todos } from "@/db/schema";
+import { notify } from "@/lib/v2/notify";
+import { isAlbumOpen, normalizeCode } from "@/lib/album";
 import { cors } from "@/lib/cors";
 import { todayYmd } from "@/lib/dates";
 
 /**
- * Khách bấm "Gửi studio" trên trang xem ảnh. Lưu danh sách ảnh đã chọn và tạo
- * (hoặc cập nhật) một việc "Khách chọn ảnh" trong CRM để studio xử lý.
+ * Khách bấm "Gửi studio" trên trang xem ảnh. Lưu danh sách ảnh đã chọn, tạo (hoặc cập nhật)
+ * một việc cần làm trên Tổng quan, chuyển album sang bước Studio sửa và báo chuông trong CRM.
  */
 
 export function OPTIONS(req: NextRequest) {
@@ -19,6 +20,7 @@ export function OPTIONS(req: NextRequest) {
 const Body = z.object({
   files: z.array(z.string().trim().min(1).max(200)).min(1, "Bạn chưa chọn ảnh nào").max(10000),
   note: z.string().trim().max(2000).optional().default(""),
+  pin: z.string().max(20).optional(),
 });
 
 export async function POST(req: NextRequest, { params }: { params: Promise<{ code: string }> }) {
@@ -41,6 +43,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ cod
   const [album] = await db.select().from(albums).where(eq(albums.code, code)).limit(1);
   if (!album || !isAlbumOpen(album)) return reply({ error: "Album không còn mở. Bạn nhắn studio giúp mình nhé." }, 404);
   if (!album.allowSelect) return reply({ error: "Album này không dùng chức năng chọn ảnh." }, 400);
+  if (album.pin && data.pin !== album.pin) return reply({ error: "Mã PIN chưa đúng. Bạn tải lại trang và nhập lại nhé.", needPin: true }, 401);
 
   const since = new Date(Date.now() - 60 * 60_000);
   const [{ recent }] = await db
@@ -50,46 +53,24 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ cod
   if (recent >= 20) return reply({ error: "Bạn gửi nhiều lần quá, đợi một lát rồi gửi lại giúp mình nhé." }, 429);
 
   const title = `Khách chọn ảnh: ${album.title} · ${files.length} ảnh`;
-  const description = [
-    `Album ${album.code}`,
-    `Khách đã chọn ${files.length} ảnh.`,
-    data.note && `\nLời nhắn của khách:\n${data.note}`,
-    `\nDanh sách để lọc trong Lightroom (Library Filter → Text → Filename → Contains):\n${lightroomList(files)}`,
-  ]
-    .filter(Boolean)
-    .join("\n");
+  const note = [`Album ${album.code}`, data.note && `Lời nhắn của khách: ${data.note}`].filter(Boolean).join("\n");
 
-  // Lần gửi trước còn chưa xử lý thì cập nhật luôn việc đó, khỏi tạo việc trùng.
+  // Việc cần làm trên Tổng quan: lần gửi trước còn chưa xong thì cập nhật luôn, khỏi tạo trùng.
   const [prev] = await db
-    .select({ taskId: albumSelections.taskId, status: tasks.status })
-    .from(albumSelections)
-    .leftJoin(tasks, eq(tasks.id, albumSelections.taskId))
-    .where(eq(albumSelections.albumId, album.id))
-    .orderBy(desc(albumSelections.createdAt))
+    .select({ todoId: todos.id })
+    .from(todos)
+    .where(and(eq(todos.legacyKey, `album-pick:${album.id}`), isNull(todos.doneAt)))
     .limit(1);
-
-  let taskId: string;
-  if (prev?.taskId && prev.status === "todo") {
-    taskId = prev.taskId;
-    await db
-      .update(tasks)
-      .set({ title, description, dueDate: todayYmd(), updatedAt: new Date() })
-      .where(eq(tasks.id, taskId));
-  } else {
-    const [row] = await db
-      .insert(tasks)
-      .values({
-        title,
-        description,
-        customerName: album.customerName,
-        phone: album.phone,
-        dueDate: todayYmd(),
-        source: "web",
-      })
-      .returning({ id: tasks.id });
-    taskId = row.id;
+  if (prev) await db.update(todos).set({ title, note, dueDate: todayYmd() }).where(eq(todos.id, prev.todoId));
+  else {
+    // legacy_key là duy nhất: việc cũ đã xong thì bỏ khoá để tạo việc mới
+    await db.update(todos).set({ legacyKey: null }).where(eq(todos.legacyKey, `album-pick:${album.id}`));
+    await db.insert(todos).values({ title, note, dueDate: todayYmd(), bookingId: album.bookingId, legacyKey: `album-pick:${album.id}` });
   }
 
-  await db.insert(albumSelections).values({ albumId: album.id, files, note: data.note || null, taskId });
+  await db.insert(albumSelections).values({ albumId: album.id, files, note: data.note || null });
+  // Khách đã chọn xong: chuyển sang bước Studio sửa ảnh
+  if (album.stage === "not_started" || album.stage === "selecting") await db.update(albums).set({ stage: "editing", updatedAt: new Date() }).where(eq(albums.id, album.id));
+  await notify("album_selected", title, `/album/${album.id}`);
   return reply({ ok: true, count: files.length });
 }

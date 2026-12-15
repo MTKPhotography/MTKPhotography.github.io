@@ -28,6 +28,10 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ code
     return reply({ error: "Album đã hết hạn lưu trữ. Bạn nhắn studio nếu cần xem lại nhé.", expired: true }, 410);
   }
 
+  if (album.pin && req.nextUrl.searchParams.get("pin") !== album.pin) {
+    return reply({ error: "Album này cần mã PIN", needPin: true }, 401);
+  }
+
   const apiKey = process.env.GOOGLE_API_KEY;
   if (!apiKey) return reply({ error: "Studio chưa cài đặt xong phần xem ảnh. Bạn thử lại sau nhé." }, 503);
 

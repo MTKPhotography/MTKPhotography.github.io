@@ -26,6 +26,8 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+  // Ảnh món đồ (đã nén) gửi kèm form
+  experimental: { serverActions: { bodySizeLimit: "4mb" } },
   serverExternalPackages: ["@electric-sql/pglite"],
   turbopack: {
     rules: {

@@ -4,7 +4,7 @@ import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { requireUser } from "@/lib/auth";
+import { requireAccess } from "@/lib/v2/access";
 import { isValidYmd } from "@/lib/dates";
 import { parseMoney } from "@/lib/money";
 import { addPartnerItem, createPartner, deletePartner, deletePartnerItem, updatePartner } from "@/lib/partners";
@@ -35,7 +35,7 @@ const PartnerSchema = z.object({
 export type PartnerFormState = { error?: string } | null;
 
 export async function savePartnerAction(_prev: PartnerFormState, fd: FormData): Promise<PartnerFormState> {
-  await requireUser();
+  await requireAccess({ staff: true });
   const parsed = PartnerSchema.safeParse(Object.fromEntries(fd));
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Dữ liệu chưa hợp lệ" };
   const { id, ...v } = parsed.data;
@@ -52,7 +52,7 @@ export async function savePartnerAction(_prev: PartnerFormState, fd: FormData): 
 }
 
 export async function deletePartnerAction(fd: FormData) {
-  await requireUser();
+  await requireAccess({ staff: true });
   const id = String(fd.get("id") ?? "");
   if (!/^[0-9a-f-]{36}$/i.test(id)) return;
   await deletePartner(id);
@@ -73,7 +73,7 @@ const ItemSchema = z.object({
 });
 
 export async function addPartnerItemAction(_prev: PartnerFormState, fd: FormData): Promise<PartnerFormState> {
-  await requireUser();
+  await requireAccess({ staff: true });
   const parsed = ItemSchema.safeParse(Object.fromEntries(fd));
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Dữ liệu chưa hợp lệ" };
   await addPartnerItem(parsed.data);
@@ -83,7 +83,7 @@ export async function addPartnerItemAction(_prev: PartnerFormState, fd: FormData
 }
 
 export async function deletePartnerItemAction(fd: FormData) {
-  await requireUser();
+  await requireAccess({ staff: true });
   const id = Number(fd.get("id"));
   if (!id) return;
   await deletePartnerItem(id);

@@ -6,8 +6,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { getDb } from "@/db";
+import { requireAccess } from "@/lib/v2/access";
 import { priceLists } from "@/db/schema";
-import { requireUser } from "@/lib/auth";
 import { slugify, uniqueSlug } from "@/lib/price-lists";
 
 async function flash(message: string) {
@@ -38,7 +38,7 @@ const PriceListSchema = z.object({
 export type PriceListActionResult = { error?: string };
 
 export async function savePriceListAction(raw: unknown): Promise<PriceListActionResult> {
-  await requireUser();
+  await requireAccess({ staff: true });
   const parsed = PriceListSchema.safeParse(raw);
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Dữ liệu chưa hợp lệ" };
   const v = parsed.data;
@@ -60,7 +60,7 @@ export async function savePriceListAction(raw: unknown): Promise<PriceListAction
 }
 
 export async function createPriceListAction(fd: FormData) {
-  await requireUser();
+  await requireAccess({ staff: true });
   const name = String(fd.get("name") ?? "").trim();
   if (!name) return;
   const db = await getDb();
@@ -74,7 +74,7 @@ export async function createPriceListAction(fd: FormData) {
 }
 
 export async function deletePriceListAction(fd: FormData) {
-  await requireUser();
+  await requireAccess({ staff: true });
   const id = Number(fd.get("id"));
   if (!id) return;
   const db = await getDb();

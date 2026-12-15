@@ -6,8 +6,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { getDb } from "@/db";
+import { requireAccess } from "@/lib/v2/access";
 import { expenses, LOCATION_MODES, PAYMENT_METHODS, payrolls, PAYROLL_ROLES, servicePackages } from "@/db/schema";
-import { requireUser } from "@/lib/auth";
 import { BANKS } from "@/lib/banks";
 import {
   deleteContract,
@@ -71,7 +71,7 @@ const ContractSchema = z.object({
 export type ContractActionResult = { error?: string } | undefined;
 
 export async function saveContractAction(raw: unknown): Promise<ContractActionResult> {
-  await requireUser();
+  await requireAccess({ staff: true });
   const parsed = ContractSchema.safeParse(raw);
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Dữ liệu chưa hợp lệ" };
   const input = parsed.data;
@@ -90,7 +90,7 @@ export async function saveContractAction(raw: unknown): Promise<ContractActionRe
 }
 
 export async function deleteContractAction(id: string) {
-  await requireUser();
+  await requireAccess({ staff: true });
   await deleteContract(id);
   await flash("Đã xoá hợp đồng");
   revalidateAll();
@@ -108,7 +108,7 @@ const PaymentSchema = z.object({
 });
 
 export async function addPaymentAction(raw: unknown): Promise<{ error?: string; ok?: boolean }> {
-  await requireUser();
+  await requireAccess({ staff: true });
   const parsed = PaymentSchema.safeParse(raw);
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Dữ liệu chưa hợp lệ" };
   await recordPayment(parsed.data);
@@ -118,7 +118,7 @@ export async function addPaymentAction(raw: unknown): Promise<{ error?: string; 
 }
 
 export async function deletePaymentAction(fd: FormData) {
-  await requireUser();
+  await requireAccess({ staff: true });
   const id = Number(fd.get("id"));
   if (id) await deletePayment(id);
   await flash("Đã xoá đợt thu");
@@ -128,7 +128,7 @@ export async function deletePaymentAction(fd: FormData) {
 // ---------------- Lương & chi phí ----------------
 
 export async function payPayrollAction(fd: FormData) {
-  await requireUser();
+  await requireAccess({ staff: true });
   const ids = fd.getAll("id").map(Number).filter(Boolean);
   await payPayroll(ids);
   await flash(ids.length > 1 ? `Đã chi trả ${ids.length} khoản` : "Đã chi trả");
@@ -136,7 +136,7 @@ export async function payPayrollAction(fd: FormData) {
 }
 
 export async function unpayPayrollAction(fd: FormData) {
-  await requireUser();
+  await requireAccess({ staff: true });
   const id = Number(fd.get("id"));
   if (id) await unpayPayroll(id);
   await flash("Đã chuyển lại sang Chưa chi");
@@ -144,7 +144,7 @@ export async function unpayPayrollAction(fd: FormData) {
 }
 
 export async function addPayrollAction(fd: FormData) {
-  await requireUser();
+  await requireAccess({ staff: true });
   const personId = Number(fd.get("personId")) || null;
   const role = String(fd.get("role") ?? "other");
   const amount = parseMoney(String(fd.get("amount") ?? ""));
@@ -165,7 +165,7 @@ export async function addPayrollAction(fd: FormData) {
 }
 
 export async function deletePayrollAction(fd: FormData) {
-  await requireUser();
+  await requireAccess({ staff: true });
   const id = Number(fd.get("id"));
   const db = await getDb();
   await db.delete(payrolls).where(and(eq(payrolls.id, id), eq(payrolls.status, "unpaid")));
@@ -174,7 +174,7 @@ export async function deletePayrollAction(fd: FormData) {
 }
 
 export async function addExpenseAction(fd: FormData) {
-  await requireUser();
+  await requireAccess({ staff: true });
   const spentOn = String(fd.get("spentOn") ?? "");
   const category = String(fd.get("category") ?? "").trim();
   const amount = parseMoney(String(fd.get("amount") ?? ""));
@@ -194,7 +194,7 @@ export async function addExpenseAction(fd: FormData) {
 }
 
 export async function deleteExpenseAction(fd: FormData) {
-  await requireUser();
+  await requireAccess({ staff: true });
   const id = Number(fd.get("id"));
   const db = await getDb();
   await db.delete(expenses).where(eq(expenses.id, id));
@@ -215,7 +215,7 @@ function packageValues(fd: FormData) {
 }
 
 export async function addPackageAction(fd: FormData) {
-  await requireUser();
+  await requireAccess({ staff: true });
   const v = packageValues(fd);
   if (!v.name) return;
   const db = await getDb();
@@ -225,7 +225,7 @@ export async function addPackageAction(fd: FormData) {
 }
 
 export async function updatePackageAction(fd: FormData) {
-  await requireUser();
+  await requireAccess({ staff: true });
   const id = Number(fd.get("id"));
   const v = packageValues(fd);
   if (!id || !v.name) return;
@@ -239,7 +239,7 @@ export async function updatePackageAction(fd: FormData) {
 }
 
 export async function deletePackageAction(fd: FormData) {
-  await requireUser();
+  await requireAccess({ staff: true });
   const id = Number(fd.get("id"));
   const db = await getDb();
   // Hợp đồng cũ vẫn giữ tên gói (package_name), chỉ mất liên kết.
@@ -248,7 +248,7 @@ export async function deletePackageAction(fd: FormData) {
 }
 
 export async function saveBankAction(fd: FormData) {
-  await requireUser();
+  await requireAccess({ staff: true });
   const bin = String(fd.get("bin") ?? "");
   const accountNo = String(fd.get("accountNo") ?? "").replace(/\s/g, "");
   const accountName = String(fd.get("accountName") ?? "").trim().toUpperCase();

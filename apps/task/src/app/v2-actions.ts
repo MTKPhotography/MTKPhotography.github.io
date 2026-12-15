@@ -5,7 +5,7 @@ import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getDb } from "@/db";
-import { addOns, bookingRequests, bookings, clientContacts, milestones, servicePackages, todos, transactions } from "@/db/schema";
+import { addOns, albums, bookingRequests, bookings, clientContacts, milestones, servicePackages, todos, transactions } from "@/db/schema";
 import { isValidHm, isValidYmd, todayYmd } from "@/lib/dates";
 import { requireAccess } from "@/lib/v2/access";
 import { cancelBooking, moveBooking, saveBooking } from "@/lib/v2/bookings";
@@ -302,4 +302,15 @@ export async function markAllReadAction() {
   const a = await requireAccess();
   await markAllRead(a);
   revalidatePath("/", "layout");
+}
+
+// ---------------- Album ----------------
+
+export async function setAlbumStageAction(id: string, stage: "not_started" | "selecting" | "editing" | "reviewing" | "done") {
+  const a = await requireAccess({ staff: true });
+  const db = await getDb();
+  const [al] = await db.update(albums).set({ stage, updatedAt: new Date() }).where(eq(albums.id, id)).returning({ title: albums.title });
+  const label = { not_started: "Chưa bắt đầu", selecting: "Khách chọn ảnh", editing: "Studio sửa ảnh", reviewing: "Khách duyệt", done: "Hoàn tất" }[stage];
+  await logActivity(a.name, `Album sang bước ${label}`, al?.title, `/album/${id}`);
+  await done(`Album: ${label}`);
 }

@@ -8,6 +8,12 @@ import { AlbumForm } from "@/components/album-form";
 import { CopyButton } from "@/components/copy-button";
 import { PageHeader, SectionTitle } from "@/components/page-header";
 import { albumExpiresAt, albumLink, isAlbumOpen, lightroomList } from "@/lib/album";
+import { setAlbumStageAction } from "@/app/v2-actions";
+import { ALBUM_STAGES, bookings, clients } from "@/db/schema";
+import { requireAccess } from "@/lib/v2/access";
+import { albumOptions } from "@/lib/v2/album-options";
+
+const STAGE_LABEL: Record<string, string> = { not_started: "Chưa bắt đầu", selecting: "Khách chọn ảnh", editing: "Studio sửa ảnh", reviewing: "Khách duyệt", done: "Hoàn tất" };
 
 export const metadata: Metadata = { title: "Album" };
 
@@ -15,6 +21,7 @@ const fmt = new Intl.DateTimeFormat("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", dat
 const day = new Intl.DateTimeFormat("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", day: "2-digit", month: "2-digit", year: "numeric" });
 
 export default async function AlbumPage({ params }: { params: Promise<{ id: string }> }) {
+  await requireAccess({ staff: true });
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const db = await getDb();
@@ -26,12 +33,19 @@ export default async function AlbumPage({ params }: { params: Promise<{ id: stri
     .where(eq(albumSelections.albumId, album.id))
     .orderBy(desc(albumSelections.createdAt));
 
+  const [options, [client], [booking]] = await Promise.all([
+    albumOptions(),
+    album.clientId ? db.select({ id: clients.id, name: clients.name }).from(clients).where(eq(clients.id, album.clientId)) : Promise.resolve([]),
+    album.bookingId ? db.select({ id: bookings.id, title: bookings.title }).from(bookings).where(eq(bookings.id, album.bookingId)) : Promise.resolve([]),
+  ]);
+  const stageIdx = ALBUM_STAGES.indexOf(album.stage);
   const link = albumLink(album.code);
   const expires = day.format(albumExpiresAt(album));
   const zaloMsg = [
     `MTK Fotography gửi ${album.customerName ? `${album.customerName} ` : ""}album "${album.title}" ạ.`,
     `Xem${album.allowDownload ? ", tải" : ""}${album.allowSelect ? " và chọn" : ""} ảnh tại: ${link}`,
     album.allowSelect ? "Chọn xong mình bấm “Gửi studio” nhé." : "",
+    album.pin ? `Mã PIN để mở album: ${album.pin}` : "",
     `Album được lưu đến ngày ${expires}, mình nhớ tải ảnh về máy trước thời gian này nha.`,
   ]
     .filter(Boolean)
@@ -40,6 +54,49 @@ export default async function AlbumPage({ params }: { params: Promise<{ id: stri
   return (
     <div className="max-w-3xl">
       <PageHeader eyebrow="Album giao ảnh" title={album.title} />
+
+      <section className="card mb-6 p-4 sm:p-5">
+        <p className="label">Tiến độ</p>
+        <ol className="mb-3 grid grid-cols-5 gap-1 text-center text-[0.7rem] sm:text-xs">
+          {ALBUM_STAGES.map((st, i) => (
+            <li key={st}>
+              <form action={setAlbumStageAction.bind(null, album.id, st)}>
+                <button className={`w-full rounded-lg px-1 py-2 ${i === stageIdx ? "bg-accent font-semibold text-on-inv" : i < stageIdx ? "bg-accent/15 text-accent" : "bg-bg-alt text-muted hover:text-ink"}`}>
+                  {STAGE_LABEL[st]}
+                </button>
+              </form>
+            </li>
+          ))}
+        </ol>
+        <p className="text-sm text-muted">
+          {client ? (
+            <>
+              Khách:{" "}
+              <Link href={`/khach-hang?xem=${client.id}`} className="text-ink hover:underline">
+                {client.name}
+              </Link>
+            </>
+          ) : (
+            "Chưa gắn khách"
+          )}
+          {" · "}
+          {booking ? (
+            <>
+              Lịch chụp:{" "}
+              <Link href={`/lich-chup/${booking.id}`} className="text-ink hover:underline">
+                {booking.title}
+              </Link>
+            </>
+          ) : (
+            "Chưa gắn lịch chụp"
+          )}
+          {album.pin && (
+            <>
+              {" · "}PIN: <b className="font-mono text-ink">{album.pin}</b>
+            </>
+          )}
+        </p>
+      </section>
 
       <section className="card mb-8 p-4 sm:p-5">
         <p className="label">Link gửi khách {isAlbumOpen(album) ? `· mở đến ${expires}` : "· đang đóng"}</p>
@@ -56,7 +113,7 @@ export default async function AlbumPage({ params }: { params: Promise<{ id: stri
       <section className="mb-10">
         <SectionTitle count={picks.length}>Ảnh khách đã chọn</SectionTitle>
         {picks.length === 0 ? (
-          <p className="text-sm text-muted">Khách chưa gửi danh sách. Khi khách bấm “Gửi studio”, danh sách hiện ở đây và trong Công việc.</p>
+          <p className="text-sm text-muted">Khách chưa gửi danh sách. Khi khách bấm “Gửi studio”, danh sách hiện ở đây, trong Việc cần làm và trên chuông thông báo.</p>
         ) : (
           <ul className="flex flex-col gap-3">
             {picks.map((p, i) => (
@@ -65,7 +122,6 @@ export default async function AlbumPage({ params }: { params: Promise<{ id: stri
                   <b>{p.files.length} ảnh</b>
                   <span className="text-sm text-muted">· gửi lúc {fmt.format(p.createdAt)}{i === 0 ? " (mới nhất)" : ""}</span>
                   <span className="ml-auto flex gap-2">
-                    {p.taskId && <Link href={`/viec/${p.taskId}`} className="btn btn-ghost btn-sm">Xem việc</Link>}
                     <CopyButton text={lightroomList(p.files)} label="Copy cho Lightroom" className="btn btn-primary btn-sm" />
                   </span>
                 </div>
@@ -83,7 +139,7 @@ export default async function AlbumPage({ params }: { params: Promise<{ id: stri
       </section>
 
       <SectionTitle>Sửa thông tin album</SectionTitle>
-      <AlbumForm album={album} />
+      <AlbumForm album={album} options={options} />
     </div>
   );
 }

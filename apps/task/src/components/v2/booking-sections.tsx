@@ -7,6 +7,7 @@ import { ConfirmButton } from "@/components/confirm-button";
 import { Empty, Tabs } from "@/components/ui/kit";
 import { InvoicesSection, MonthNav, PaymentSettingsSection } from "@/components/v2/finance-sections";
 import { todayYmd } from "@/lib/dates";
+import { AddOnsSection, AvailabilitySection, PackagesSection } from "@/components/v2/catalog-sections";
 
 const REQ_TABS = [
   { key: "pending", label: "Đang chờ" },
@@ -17,6 +18,9 @@ const REQ_TABS = [
 /** Các mục con của Lịch chụp (trừ Lịch tháng). */
 export async function BookingSections({ section, sp }: { section: string; sp: Record<string, string | undefined> }) {
   if (section === "yeu-cau") return <Requests status={(REQ_TABS.find((t) => t.key === sp.tt)?.key ?? "pending") as (typeof REQ_TABS)[number]["key"]} />;
+  if (section === "goi-chup") return <PackagesSection />;
+  if (section === "dich-vu") return <AddOnsSection />;
+  if (section === "lich-lam-viec") return <AvailabilitySection />;
   if (section === "thanh-toan") return <PaymentSettingsSection />;
   if (section === "hoa-don") {
     const ym = /^\d{4}-(0[1-9]|1[0-2])$/.test(sp.thang ?? "") ? sp.thang! : todayYmd().slice(0, 7);
@@ -29,14 +33,7 @@ export async function BookingSections({ section, sp }: { section: string; sp: Re
       </div>
     );
   }
-  const titles: Record<string, string> = {
-    "goi-chup": "Gói chụp",
-    "dich-vu": "Dịch vụ thêm",
-    "lich-lam-viec": "Lịch làm việc",
-    "thanh-toan": "Thanh toán",
-    "hoa-don": "Hoá đơn",
-  };
-  return <Empty title={titles[section] ?? "Không tìm thấy mục này"}>Mục này đang được hoàn thiện.</Empty>;
+  return <Empty title="Không tìm thấy mục này" />;
 }
 
 async function Requests({ status }: { status: "pending" | "accepted" | "declined" }) {

@@ -6,12 +6,16 @@ import { ALBUM_CATEGORIES, type Album } from "@/db/schema";
 import { CATEGORY_LABEL } from "@/lib/album";
 import { IconTrash } from "./icons";
 
-export function AlbumForm({ album }: { album?: Album | null }) {
+export type AlbumOptions = { clients: { id: string; name: string }[]; bookings: { id: string; title: string; clientId: string | null }[] };
+type Preset = Partial<Pick<Album, "title" | "customerName" | "phone" | "shootDate" | "clientId" | "bookingId">>;
+
+export function AlbumForm({ album, options, preset }: { album?: Album | null; options: AlbumOptions; preset?: Preset }) {
   const [state, action, saving] = useActionState(saveAlbum, undefined);
   const [deleting, startDelete] = useTransition();
   const v = state?.values;
   // Sau khi báo lỗi: hiện lại đúng chữ đã nhập (key đổi để ô nhập nhận giá trị mới).
   const val = (name: string, fallback: string | number | null | undefined) => v?.[name] ?? (fallback == null ? "" : String(fallback));
+  const src = album ?? preset ?? {};
   const checked = (name: string, fallback: boolean) => (v ? v[name] === "on" : fallback);
   const driveLink = album ? `https://drive.google.com/drive/folders/${album.driveFolderId}` : "";
 
@@ -21,7 +25,7 @@ export function AlbumForm({ album }: { album?: Album | null }) {
 
       <div>
         <label className="label" htmlFor="title">Tên album *</label>
-        <input id="title" name="title" required defaultValue={val("title", album?.title)} placeholder="VD: Thắm & Phước" className="field text-base font-medium" autoFocus={!album} />
+        <input id="title" name="title" required defaultValue={val("title", src.title)} placeholder="VD: Thắm & Phước" className="field text-base font-medium" autoFocus={!album} />
       </div>
 
       <div className="grid gap-5 sm:grid-cols-2">
@@ -36,7 +40,7 @@ export function AlbumForm({ album }: { album?: Album | null }) {
         </div>
         <div>
           <label className="label" htmlFor="shootDate">Ngày chụp</label>
-          <input id="shootDate" name="shootDate" type="date" defaultValue={val("shootDate", album?.shootDate)} className="field" />
+          <input id="shootDate" name="shootDate" type="date" defaultValue={val("shootDate", src.shootDate)} className="field" />
           <p className="mt-1.5 text-xs text-muted">Để trống thì lấy theo ngày trong ảnh.</p>
         </div>
       </div>
@@ -56,17 +60,40 @@ export function AlbumForm({ album }: { album?: Album | null }) {
 
       <div className="grid gap-5 sm:grid-cols-2">
         <div>
+          <label className="label" htmlFor="clientId">Khách hàng (trong CRM)</label>
+          <select id="clientId" name="clientId" defaultValue={val("clientId", src.clientId)} className="field">
+            <option value="">Chưa gắn</option>
+            {options.clients.map((c) => (
+              <option key={c.id} value={c.id}>{c.name}</option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <label className="label" htmlFor="bookingId">Lịch chụp</label>
+          <select id="bookingId" name="bookingId" defaultValue={val("bookingId", src.bookingId)} className="field">
+            <option value="">Chưa gắn</option>
+            {options.bookings.map((b) => (
+              <option key={b.id} value={b.id}>{b.title}</option>
+            ))}
+          </select>
+        </div>
+        <div>
           <label className="label" htmlFor="customerName">Tên khách</label>
-          <input id="customerName" name="customerName" defaultValue={val("customerName", album?.customerName)} className="field" />
+          <input id="customerName" name="customerName" defaultValue={val("customerName", src.customerName)} className="field" />
         </div>
         <div>
           <label className="label" htmlFor="phone">Số điện thoại</label>
-          <input id="phone" name="phone" defaultValue={val("phone", album?.phone)} className="field" inputMode="tel" />
+          <input id="phone" name="phone" defaultValue={val("phone", src.phone)} className="field" inputMode="tel" />
         </div>
         <div>
           <label className="label" htmlFor="keepDays">Lưu trữ (số ngày)</label>
           <input id="keepDays" name="keepDays" type="number" min={1} max={3650} required defaultValue={val("keepDays", album?.keepDays ?? 60)} className="field" />
           <p className="mt-1.5 text-xs text-muted">Tính từ ngày tạo album. Hết hạn thì link tự đóng.</p>
+        </div>
+        <div>
+          <label className="label" htmlFor="pin">Mã PIN (không bắt buộc)</label>
+          <input id="pin" name="pin" inputMode="numeric" pattern="\d{4,8}" maxLength={8} defaultValue={val("pin", album?.pin)} className="field" placeholder="4–8 chữ số" />
+          <p className="mt-1.5 text-xs text-muted">Có PIN thì khách phải nhập mã mới xem được album.</p>
         </div>
       </div>
 

@@ -6,10 +6,11 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { getDb } from "@/db";
-import { ALBUM_CATEGORIES, albums, PACKAGE_KIND_LABEL, PACKAGE_KINDS, partnerContracts, people, taskGroups, tasks, TASK_KINDS, TASK_STATUSES, type NewTask } from "@/db/schema";
+import { requireAccess } from "@/lib/v2/access";
+import { ALBUM_CATEGORIES, albums, bookings, PACKAGE_KIND_LABEL, PACKAGE_KINDS, partnerContracts, people, taskGroups, tasks, TASK_KINDS, TASK_STATUSES, type NewTask } from "@/db/schema";
 import { newAlbumCode, parseDriveFolderId } from "@/lib/album";
 import { checkDriveFolder } from "@/lib/drive";
-import { endSession, requireUser } from "@/lib/auth";
+import { endSession } from "@/lib/auth";
 import { isValidHm, isValidYmd, todayYmd } from "@/lib/dates";
 import { deleteSetting, getCalendarSettings, getSetting, setSetting } from "@/lib/settings";
 import { pushTask, removeTaskEvent, syncCalendar } from "@/lib/sync";
@@ -84,7 +85,7 @@ function revalidateAll() {
 export type SaveState = { error?: string } | undefined;
 
 export async function saveTask(_prev: SaveState, fd: FormData): Promise<SaveState> {
-  await requireUser();
+  await requireAccess({ staff: true });
   const parsed = TaskForm.safeParse(formObject(fd));
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Dữ liệu chưa hợp lệ" };
   const data = parsed.data;
@@ -146,7 +147,7 @@ export async function saveTask(_prev: SaveState, fd: FormData): Promise<SaveStat
 
 /** Lưu một bản nháp do AI tạo ra (từ trang Nhập nhanh). */
 export async function createFromDraft(draft: Record<string, string>): Promise<{ id?: string; error?: string; warning?: string }> {
-  await requireUser();
+  await requireAccess({ staff: true });
   const parsed = TaskForm.safeParse(draft);
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Dữ liệu chưa hợp lệ" };
   const { title, ...data } = parsed.data;
@@ -162,7 +163,7 @@ export async function createFromDraft(draft: Record<string, string>): Promise<{ 
 }
 
 export async function setTaskStatus(id: string, status: (typeof TASK_STATUSES)[number]) {
-  await requireUser();
+  await requireAccess({ staff: true });
   if (!TASK_STATUSES.includes(status)) return;
   const db = await getDb();
   await db.update(tasks).set({ status, updatedAt: new Date() }).where(eq(tasks.id, id));
@@ -173,7 +174,7 @@ export async function setTaskStatus(id: string, status: (typeof TASK_STATUSES)[n
 
 /** Bấm "Đã thanh toán" / bỏ đánh dấu trên một show: cộng hoặc bỏ khỏi doanh thu tháng. */
 export async function setTaskPaid(id: string, paid: boolean) {
-  await requireUser();
+  await requireAccess({ staff: true });
   const db = await getDb();
   await db.update(tasks).set({ paidAt: paid ? new Date() : null, updatedAt: new Date() }).where(eq(tasks.id, id));
   await syncTaskMoney(id);
@@ -183,7 +184,7 @@ export async function setTaskPaid(id: string, paid: boolean) {
 
 /** Đánh dấu "Xong" mọi việc quá hạn còn mở (vd: buổi chụp cũ kéo về từ lịch). */
 export async function markOverdueDone() {
-  await requireUser();
+  await requireAccess({ staff: true });
   const db = await getDb();
   const rows = await db
     .update(tasks)
@@ -196,7 +197,7 @@ export async function markOverdueDone() {
 }
 
 export async function deleteTask(id: string) {
-  await requireUser();
+  await requireAccess({ staff: true });
   const db = await getDb();
   await cleanupTaskMoney(id);
   const [row] = await db.delete(tasks).where(eq(tasks.id, id)).returning({ gcalEventId: tasks.gcalEventId });
@@ -209,7 +210,7 @@ export async function deleteTask(id: string) {
 // ---------------- Nhóm việc ----------------
 
 export async function addGroup(fd: FormData) {
-  await requireUser();
+  await requireAccess({ staff: true });
   const name = String(fd.get("name") ?? "").trim();
   const color = String(fd.get("color") ?? "#7d6443");
   if (!name) return;
@@ -220,7 +221,7 @@ export async function addGroup(fd: FormData) {
 }
 
 export async function updateGroup(fd: FormData) {
-  await requireUser();
+  await requireAccess({ staff: true });
   const id = Number(fd.get("id"));
   const name = String(fd.get("name") ?? "").trim();
   const color = String(fd.get("color") ?? "#7d6443");
@@ -231,7 +232,7 @@ export async function updateGroup(fd: FormData) {
 }
 
 export async function deleteGroup(fd: FormData) {
-  await requireUser();
+  await requireAccess({ staff: true });
   const id = Number(fd.get("id"));
   const db = await getDb();
   await db.delete(taskGroups).where(eq(taskGroups.id, id));
@@ -241,7 +242,7 @@ export async function deleteGroup(fd: FormData) {
 // ---------------- Người phụ trách ----------------
 
 export async function addPerson(fd: FormData) {
-  await requireUser();
+  await requireAccess({ staff: true });
   const name = String(fd.get("name") ?? "").trim();
   if (!name) return;
   const db = await getDb();
@@ -254,7 +255,7 @@ export async function addPerson(fd: FormData) {
 }
 
 export async function updatePerson(fd: FormData) {
-  await requireUser();
+  await requireAccess({ staff: true });
   const id = Number(fd.get("id"));
   const name = String(fd.get("name") ?? "").trim();
   if (!id || !name) return;
@@ -272,7 +273,7 @@ export async function updatePerson(fd: FormData) {
 }
 
 export async function deletePerson(fd: FormData) {
-  await requireUser();
+  await requireAccess({ staff: true });
   const id = Number(fd.get("id"));
   const db = await getDb();
   await db.delete(people).where(eq(people.id, id));
@@ -282,7 +283,7 @@ export async function deletePerson(fd: FormData) {
 // ---------------- Google Calendar ----------------
 
 export async function chooseCalendar(fd: FormData) {
-  await requireUser();
+  await requireAccess({ staff: true });
   const calendarId = String(fd.get("calendarId") ?? "primary");
   const current = await getCalendarSettings();
   let calendarName: string | undefined;
@@ -303,7 +304,7 @@ export async function chooseCalendar(fd: FormData) {
 }
 
 export async function syncNow(): Promise<{ message: string; ok: boolean }> {
-  await requireUser();
+  await requireAccess({ staff: true });
   try {
     const r = await syncCalendar();
     revalidateAll();
@@ -320,7 +321,7 @@ export async function syncNow(): Promise<{ message: string; ok: boolean }> {
 }
 
 export async function disconnectGoogle() {
-  await requireUser();
+  await requireAccess({ staff: true });
   const tokens = await getSetting("google");
   if (tokens?.refreshToken) {
     // Thu hồi quyền phía Google (không bắt buộc thành công).
@@ -352,12 +353,19 @@ const AlbumForm = z.object({
   allowSelect: z.string().optional().transform((v) => v === "on"),
   allowDownload: z.string().optional().transform((v) => v === "on"),
   active: z.string().optional().transform((v) => v === "on"),
+  clientId: z.string().optional().transform((v) => (v && /^[0-9a-f-]{36}$/i.test(v) ? v : null)),
+  bookingId: z.string().optional().transform((v) => (v && /^[0-9a-f-]{36}$/i.test(v) ? v : null)),
+  pin: z
+    .string()
+    .optional()
+    .transform((v) => v?.trim() || null)
+    .refine((v) => v === null || /^\d{4,8}$/.test(v), "Mã PIN gồm 4–8 chữ số"),
 });
 
 export type AlbumSaveState = { error?: string; values?: Record<string, string> } | undefined;
 
 export async function saveAlbum(_prev: AlbumSaveState, fd: FormData): Promise<AlbumSaveState> {
-  await requireUser();
+  await requireAccess({ staff: true });
   const raw = formObject(fd);
   // Trả lại chữ đã nhập để form không bị xoá trắng khi báo lỗi.
   const fail = (error: string) => ({ error, values: raw });
@@ -371,6 +379,11 @@ export async function saveAlbum(_prev: AlbumSaveState, fd: FormData): Promise<Al
 
   const db = await getDb();
   const id = String(fd.get("id") ?? "");
+  // Chọn lịch chụp mà chưa chọn khách: lấy khách của lịch chụp
+  if (data.bookingId && !data.clientId) {
+    const [b] = await db.select({ clientId: bookings.clientId }).from(bookings).where(eq(bookings.id, data.bookingId));
+    data.clientId = b?.clientId ?? null;
+  }
   const values = { ...data, maxSelect: null, driveFolderId, updatedAt: new Date() };
   let albumId: string;
   if (id) {
@@ -395,7 +408,7 @@ export async function saveAlbum(_prev: AlbumSaveState, fd: FormData): Promise<Al
 }
 
 export async function deleteAlbum(id: string) {
-  await requireUser();
+  await requireAccess({ staff: true });
   const db = await getDb();
   await db.delete(albums).where(eq(albums.id, id));
   await flash("Đã xoá album (ảnh trên Google Drive vẫn còn nguyên)");
@@ -408,7 +421,7 @@ export async function deleteAlbum(id: string) {
 export type AdminPwState = { ok?: string; error?: string } | undefined;
 
 export async function saveAdminLogin(_prev: AdminPwState, fd: FormData): Promise<AdminPwState> {
-  await requireUser();
+  await requireAccess({ staff: true });
   const username = String(fd.get("username") ?? "").trim();
   const password = String(fd.get("password") ?? "");
   const confirm = String(fd.get("confirm") ?? "");
@@ -424,7 +437,7 @@ export async function saveAdminLogin(_prev: AdminPwState, fd: FormData): Promise
 }
 
 export async function removeAdminLogin() {
-  await requireUser();
+  await requireAccess({ staff: true });
   await deleteSetting("admin");
   revalidatePath("/cai-dat");
 }

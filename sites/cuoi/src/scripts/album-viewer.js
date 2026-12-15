@@ -60,6 +60,7 @@ function brandBlock() {
 /* ---------- trạng thái ---------- */
 const params = new URLSearchParams(location.search);
 const CODE = (params.get("k") || params.get("ma") || "").trim().toUpperCase();
+let ALBUM_PIN = "";
 let album = null, photos = [], view = "all", visible = [], lbIndex = -1, group = "";
 let density = "many";
 try { if (localStorage.getItem("density") === "few") density = "few"; } catch (e) {}
@@ -514,7 +515,7 @@ function sendToStudio() {
     try {
       const res = await fetch(`${API}/api/public/album/${encodeURIComponent(album.code)}/chon`, {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ files: list.map((p) => p.name), note: note.value }),
+        body: JSON.stringify({ files: list.map((p) => p.name), note: note.value, pin: ALBUM_PIN }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || "Chưa gửi được, bạn thử lại nhé.");
@@ -745,9 +746,23 @@ async function boot() {
   $("foot").textContent = [BRAND.name, BRAND.contact].filter(Boolean).join(" · ");
   if (!CODE) { location.replace("/chon-anh/"); return; }
   if (!API) return showMessage("Chưa mở được album", "Phần xem ảnh đang được cài đặt. Vui lòng nhắn studio để được hỗ trợ.");
-  let res;
-  try { res = await fetch(`${API}/api/public/album/${encodeURIComponent(CODE)}`, { cache: "no-store" }); } catch (e) { return showMessage("Không kết nối được", "Vui lòng kiểm tra mạng và tải lại trang."); }
-  const data = await res.json().catch(() => ({}));
+  let res, data;
+  // Album có mã PIN: hỏi khách, nhớ trong phiên này để không phải nhập lại
+  const pinKey = "mtk-pin:" + CODE;
+  let pin = sessionStorage.getItem(pinKey) || "";
+  for (let tries = 0; ; tries++) {
+    const q = pin ? `?pin=${encodeURIComponent(pin)}` : "";
+    try { res = await fetch(`${API}/api/public/album/${encodeURIComponent(CODE)}${q}`, { cache: "no-store" }); } catch (e) { return showMessage("Không kết nối được", "Vui lòng kiểm tra mạng và tải lại trang."); }
+    data = await res.json().catch(() => ({}));
+    if (res.status !== 401 || !data.needPin) break;
+    sessionStorage.removeItem(pinKey);
+    if (tries >= 5) return showMessage("Sai mã PIN", "Bạn nhắn studio để lấy lại mã PIN của album nhé.");
+    const typed = window.prompt(tries ? "Mã PIN chưa đúng, bạn nhập lại giúp mình nhé:" : "Album này có mã PIN. Bạn nhập mã studio đã gửi:");
+    if (!typed) return showMessage("Cần mã PIN", "Album được bảo vệ bằng mã PIN. Tải lại trang để nhập mã.");
+    pin = typed.trim();
+  }
+  if (pin) sessionStorage.setItem(pinKey, pin);
+  ALBUM_PIN = pin;
   if (res.status === 410) return showMessage("Album đã hết hạn", "Link ảnh này đã hết hạn. Vui lòng liên hệ studio để được hỗ trợ.");
   if (!res.ok) return showMessage("Không tìm thấy album", data.error || "Đường link có thể bị thiếu hoặc sai. Vui lòng kiểm tra lại link studio đã gửi.");
   album = data; album.expires_at = Date.parse(data.expiresAt);
