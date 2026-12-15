@@ -237,6 +237,17 @@ export default async function SettingsPage() {
         <AdminLoginForm username={admin?.username ?? null} updatedAt={admin?.updatedAt ?? null} />
       </section>
 
+      {/* ---------- Sao lưu ---------- */}
+      <section id="sao-luu">
+        <SectionTitle>Sao lưu dữ liệu</SectionTitle>
+        <div className="card flex flex-wrap items-center justify-between gap-3 p-4">
+          <p className="max-w-md text-sm text-muted">
+            Tải toàn bộ khách, hợp đồng, công việc, thanh toán, lương, chi phí, album về máy thành một file. Nên tải trước mỗi lần cập nhật lớn và cất kỹ (file có thông tin khách).
+          </p>
+          <a href="/api/backup" download className="btn btn-primary">Tải toàn bộ dữ liệu</a>
+        </div>
+      </section>
+
       {/* ---------- Tài khoản ---------- */}
       <section>
         <SectionTitle>Tài khoản</SectionTitle>
