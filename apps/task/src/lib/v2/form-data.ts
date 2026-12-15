@@ -6,6 +6,7 @@ import { addDays, todayYmd } from "@/lib/dates";
 import { getSetting } from "@/lib/settings";
 import { clientOptions } from "./clients";
 import { listMilestones } from "./bookings";
+import { rulesFor } from "./finance";
 
 /** Mọi thứ form Tạo / Sửa lịch chụp cần. */
 export async function bookingFormData() {
@@ -28,11 +29,12 @@ export async function bookingFormData() {
       .where(and(isNotNull(tasks.dueDate), gte(tasks.dueDate, from), isNull(bookings.cancelledAt), sql`${tasks.status} <> 'cancelled'`)),
     getSetting("tax"),
   ]);
+  const rules = await rulesFor(todayYmd().slice(0, 7));
   return {
     clients,
     packages: packages.map((p) => ({ id: p.id, name: p.name, price: p.defaultPrice, duration: p.durationMinutes, location: p.defaultLocation, locationMode: p.locationMode, addOnIds: p.addOnIds })),
     addOns: extras.map((x) => ({ id: x.id, name: x.name, price: x.price, cost: x.cost, maxQty: x.maxQty, unit: x.unit })),
-    staff: staff.map((p) => ({ id: p.id, name: p.name, internal: p.internal })),
+    staff: staff.map((p) => ({ id: p.id, name: p.name, internal: p.internal, perShoot: rules.get(p.id)?.perShoot ?? 0 })),
     teams: teamRows.map((t) => ({ id: t.id, name: t.name, members: members.filter((m) => m.teamId === t.id).map((m) => m.personId) })),
     milestones: ms.map((m) => ({ id: m.id, name: m.name, color: m.color })),
     availability: avail.map((a) => ({ personId: a.personId, weekday: a.weekday, enabled: a.enabled, start: a.start, end: a.end })),

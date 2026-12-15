@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { getDb } from "@/db";
 import * as schema from "@/db/schema";
 import { getUser } from "@/lib/auth";
+import { getAccess } from "@/lib/v2/access";
 import { todayYmd } from "@/lib/dates";
 
 export const dynamic = "force-dynamic";
@@ -28,12 +29,35 @@ const TABLES = [
   schema.partnerLineItems,
   schema.expenses,
   schema.priceLists,
+  // Bản CRM mới
+  schema.clients,
+  schema.clientContacts,
+  schema.milestones,
+  schema.teams,
+  schema.teamMembers,
+  schema.bookings,
+  schema.addOns,
+  schema.bookingAddOns,
+  schema.transactions,
+  schema.invoices,
+  schema.salaryRules,
+  schema.availability,
+  schema.timeOff,
+  schema.bookingRequests,
+  schema.todos,
+  schema.items,
+  schema.itemPhotos,
+  schema.rentals,
+  schema.rentalItems,
+  schema.notifications,
+  schema.activityLog,
 ];
 
 /** Tải toàn bộ dữ liệu CRM thành một file JSON (để giữ trên máy trước khi cập nhật lớn). */
 export async function GET() {
   const user = await getUser();
-  if (!user) return NextResponse.json({ error: "Chưa đăng nhập" }, { status: 401 });
+  const access = user ? await getAccess() : null;
+  if (!user || !access?.staff) return NextResponse.json({ error: "Chưa đăng nhập" }, { status: 401 });
   const db = await getDb();
   const data: Record<string, unknown[]> = {};
   for (const t of TABLES) {

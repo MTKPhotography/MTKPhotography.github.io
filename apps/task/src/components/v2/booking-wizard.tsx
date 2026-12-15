@@ -359,7 +359,9 @@ export function BookingWizard({ data, initial }: { data: BookingFormData; initia
                   value={v.assigneeId ? `p${v.assigneeId}` : v.teamId ? `t${v.teamId}` : ""}
                   onChange={(e) => {
                     const val = e.target.value;
-                    set({ assigneeId: val.startsWith("p") ? Number(val.slice(1)) : null, teamId: val.startsWith("t") ? Number(val.slice(1)) : null });
+                    const pid = val.startsWith("p") ? Number(val.slice(1)) : null;
+                    const fee = data.staff.find((p) => p.id === pid)?.perShoot ?? 0;
+                    set({ assigneeId: pid, teamId: val.startsWith("t") ? Number(val.slice(1)) : null, crewFee: v.crewFee || fee * Math.max(1, v.sessions.length) });
                   }}
                 >
                   <option value="">Chưa giao</option>

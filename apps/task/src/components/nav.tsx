@@ -38,7 +38,7 @@ export type Item = {
 
 export const ITEMS: Item[] = [
   { href: "/", label: "Tổng quan", icon: IconHome },
-  { href: "/tai-chinh", label: "Tài chính", icon: IconWallet, staff: true },
+  { href: "/tai-chinh", label: "Tài chính", icon: IconWallet },
   { href: "/khach-hang", label: "Khách hàng", icon: IconUsers, staff: true },
   { href: "/lich-chup", label: "Lịch chụp", icon: IconCalendar },
   { href: "/kho-do", label: "Kho đồ", icon: IconBox, staff: true },
