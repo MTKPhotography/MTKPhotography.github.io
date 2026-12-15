@@ -8,6 +8,7 @@ import { drizzle } from "drizzle-orm/postgres-js";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
 import * as schema from "./schema";
 import { DEFAULT_GROUPS } from "./defaults";
+import { convertV2IfNeeded } from "./convert-v2";
 
 async function main() {
   const url = process.env.DATABASE_URL;
@@ -22,6 +23,8 @@ async function main() {
   if (existing.length === 0) {
     await db.insert(schema.taskGroups).values(DEFAULT_GROUPS.map((g, i) => ({ ...g, sortOrder: i })));
   }
+  const report = await convertV2IfNeeded(db as never);
+  if (report) console.log("[db] Đã chuyển dữ liệu sang bản mới:", JSON.stringify(report.counts));
   await client.end();
   console.log("[db] Migration xong.");
 }

@@ -57,6 +57,13 @@
       "when": 1797085856886,
       "tag": "0007_task_paid",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797329712934,
+      "tag": "0008_redesign",
+      "breakpoints": true
     }
   ]
 }

@@ -4,6 +4,7 @@ import { drizzle as drizzlePostgres } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import * as schema from "./schema";
 import { DEFAULT_GROUPS } from "./defaults";
+import { convertV2IfNeeded } from "./convert-v2";
 
 export type Db = ReturnType<typeof drizzlePostgres<typeof schema>>;
 
@@ -37,6 +38,7 @@ async function connect(): Promise<Db> {
   const db = drizzle(client, { schema });
   await migrate(db, { migrationsFolder: MIGRATIONS });
   await seedDefaults(db as unknown as Db);
+  await convertV2IfNeeded(db as never);
   return db as unknown as Db;
 }
 
