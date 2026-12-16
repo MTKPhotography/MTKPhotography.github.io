@@ -100,7 +100,6 @@ const contact = site.phone ? `Liên hệ: ${site.phone} (gọi hoặc Zalo)` : "
           <button id="zIn" aria-label="Phóng to" title="Phóng to">+</button>
         </div>
         <div class="zoomhint" id="zoomHint"></div>
-        <div class="zoomload" id="zoomLoad" role="status" aria-live="polite"><i></i>Đang tải ảnh nét…</div>
       </div>
       <div class="slide hidden" id="lbSlide"><div class="pbar"><i id="lbProg"></i></div>
         <div class="sc"><button class="ib" id="slPrev" aria-label="Ảnh trước"></button><button class="ib big" id="slPlay" aria-label="Tạm dừng"></button><button class="ib" id="slNext" aria-label="Ảnh sau"></button>
@@ -165,7 +164,7 @@ const contact = site.phone ? `Liên hệ: ${site.phone} (gọi hoặc Zalo)` : "
   .expiry.warn b{color:var(--danger)}
   .toolbar{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line);margin-top:18px;transition:transform .2s ease}
   .toolbar.tuck{transform:translateY(-100%)}
-  @media(prefers-reduced-motion:reduce){.toolbar{transition:none}.lb .zoomload i{animation:none}}
+  @media(prefers-reduced-motion:reduce){.toolbar{transition:none}}
   .toolbar .wrap{display:flex;gap:10px;align-items:center;justify-content:space-between;padding-top:10px;padding-bottom:10px;flex-wrap:wrap}
   .tbl{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
   .tbr{display:flex;gap:8px;flex-wrap:wrap}
@@ -219,7 +218,7 @@ const contact = site.phone ? `Liên hệ: ${site.phone} (gọi hoặc Zalo)` : "
   .lb .ib svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2}.lb .ib svg.i{width:20px;height:20px}
   .lb .ib.on{color:#ff5a6e}.lb .ib.on svg{fill:currentColor}
   .lb .stage{flex:1;min-height:0;position:relative;overflow:hidden}
-  .lb .stage img{position:absolute;left:54px;right:54px;top:0;bottom:14px;width:calc(100% - 108px);height:calc(100% - 14px);object-fit:contain;display:block;touch-action:none;transform-origin:50% 50%;cursor:zoom-in;user-select:none;-webkit-user-select:none;-webkit-user-drag:none}
+  .lb .stage img{position:absolute;left:54px;right:54px;top:0;bottom:14px;width:calc(100% - 108px);height:calc(100% - 14px);object-fit:contain;display:block;touch-action:none;transform-origin:50% 50%;will-change:transform;cursor:zoom-in;user-select:none;-webkit-user-select:none;-webkit-user-drag:none}
   .lb .stage img.zoomed{cursor:grab}.lb .stage img.panning{cursor:grabbing}
   .lb .zoomctl{position:absolute;right:14px;bottom:24px;display:flex;align-items:center;background:rgba(20,20,19,.82);border:1px solid #333;border-radius:999px;overflow:hidden;backdrop-filter:blur(6px);z-index:3}
   .lb .zoomctl button{border:0;background:transparent;color:var(--ink);height:38px;min-width:42px;font-size:20px;line-height:1;padding:0 6px}
@@ -228,10 +227,6 @@ const contact = site.phone ? `Liên hệ: ${site.phone} (gọi hoặc Zalo)` : "
   .lb .zoomctl #zPct{font-size:12.5px;min-width:56px;border-left:1px solid #333;border-right:1px solid #333;color:var(--muted)}
   .lb .zoomhint{position:absolute;left:50%;bottom:30px;transform:translateX(-50%);background:rgba(20,20,19,.85);border:1px solid #333;color:var(--ink);font-size:13px;padding:8px 14px;border-radius:999px;pointer-events:none;opacity:0;transition:opacity .4s;white-space:nowrap;z-index:3}
   .lb .zoomhint.show{opacity:1}
-  .lb .zoomload{position:absolute;left:50%;top:12px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;background:rgba(20,20,19,.85);border:1px solid #333;color:var(--ink);font-size:12.5px;padding:6px 12px;border-radius:999px;pointer-events:none;opacity:0;transition:opacity .25s;white-space:nowrap;z-index:3}
-  .lb .zoomload.show{opacity:1}
-  .lb .zoomload i{width:12px;height:12px;border-radius:50%;border:2px solid rgba(255,255,255,.25);border-top-color:var(--accent);animation:zspin .8s linear infinite}
-  @keyframes zspin{to{transform:rotate(360deg)}}
   @media(max-width:640px){.lb .zoomctl{right:10px;bottom:18px}.lb .zoomctl button{height:34px;min-width:38px}.lb .zoomhint{bottom:64px;font-size:12.5px}}
   .lb .nav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:#fff;display:grid;place-items:center}
   .lb .nav:hover{background:rgba(255,255,255,.2)}

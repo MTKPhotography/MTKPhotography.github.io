@@ -418,16 +418,7 @@ function zApply(anim) {
   if (Z.s > 1 && playing) { playing = false; renderSlideUI(); scheduleNext(); } // đang phóng to thì tạm dừng trình chiếu
   if (Z.s > 1.4) zLoadFull();
 }
-function zReset(instant) { Z.s = 1; Z.x = Z.y = 0; Z.full = null; zBusy(false); zApply(!instant); }
-// Chỉ bật will-change trong lúc đang chụm/kéo/cuộn để chuyển động mượt. Khi dừng tay thì tắt,
-// để trình duyệt vẽ lại ảnh đúng độ nét ở mức phóng hiện tại (bật mãi thì iPhone kéo giãn ảnh cũ nên bị mờ/vỡ).
-let zLiveT = 0;
-function zLive(on) {
-  const im = $("lbImg"); clearTimeout(zLiveT);
-  if (on) { im.style.willChange = "transform"; zLiveT = setTimeout(() => zLive(false), 250); }
-  else im.style.willChange = "";
-}
-function zBusy(on) { $("zoomLoad").classList.toggle("show", !!on); }
+function zReset(instant) { Z.s = 1; Z.x = Z.y = 0; Z.full = null; zApply(!instant); }
 function zoomAt(ns, cx, cy, anim) {
   ns = Math.min(Z.max, Math.max(1, ns));
   const im = $("lbImg"), r = im.getBoundingClientRect();
@@ -439,10 +430,8 @@ function zoomBy(f) { const r = $("stage").getBoundingClientRect(); zoomAt(Z.s * 
 function zLoadFull() { // phóng to nhiều thì mới tải ảnh gốc để nét
   const p = visible[lbIndex]; if (!p || Z.full === p || Z.loading === p) return;
   Z.loading = p; const o = new Image();
-  const busyT = setTimeout(() => { if (Z.loading === p && visible[lbIndex] === p) zBusy(true); }, 250); // tải nhanh thì không cần hiện
-  const done = () => { clearTimeout(busyT); if (Z.loading === p) Z.loading = null; if (visible[lbIndex] === p) zBusy(false); };
-  o.onload = () => { done(); if (visible[lbIndex] !== p || !o.naturalWidth) return; Z.full = p; $("lbImg").src = o.src; };
-  o.onerror = () => { done(); Z.full = p; }; // ảnh gốc không mở được thì giữ ảnh đang xem
+  o.onload = () => { if (Z.loading === p) Z.loading = null; if (visible[lbIndex] !== p || !o.naturalWidth) return; Z.full = p; $("lbImg").src = o.src; };
+  o.onerror = () => { if (Z.loading === p) Z.loading = null; Z.full = p; }; // ảnh gốc không mở được thì giữ ảnh đang xem
   o.src = U(p, "o");
 }
 function zHint() {
@@ -453,7 +442,7 @@ function zHint() {
 $("zIn").onclick = () => zoomBy(1.5); $("zOut").onclick = () => zoomBy(1 / 1.5); $("zPct").onclick = () => zReset();
 $("stage").addEventListener("wheel", (e) => {
   if (lbIndex < 0) return; e.preventDefault();
-  zLive(true); zoomAt(Z.s * Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.002)), e.clientX, e.clientY, false);
+  zoomAt(Z.s * Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.002)), e.clientX, e.clientY, false);
 }, { passive: false });
 (function () {
   const im = $("lbImg"), pts = new Map(); let lastTap = null, moved = 0, pinch = null;
@@ -468,7 +457,6 @@ $("stage").addEventListener("wheel", (e) => {
   im.addEventListener("pointermove", (e) => {
     const q = pts.get(e.pointerId); if (!q) return;
     const dx = e.clientX - q.x, dy = e.clientY - q.y; q.x = e.clientX; q.y = e.clientY; moved += Math.abs(dx) + Math.abs(dy);
-    if (pts.size >= 2 || Z.s > 1) zLive(true);
     if (pts.size >= 2 && pinch) {
       const m = mid(), ns = Z.s * (m.d / pinch.d);
       const px = m.x - pinch.x, py = m.y - pinch.y;
@@ -478,7 +466,6 @@ $("stage").addEventListener("wheel", (e) => {
   const up = (e) => {
     if (!pts.has(e.pointerId)) return;
     const wasPinch = pts.size >= 2; pts.delete(e.pointerId); im.classList.remove("panning"); pinch = pts.size >= 2 ? mid() : null;
-    if (!pts.size) zLive(false);
     if (wasPinch) { lastTap = null; return; }
     if (e.type !== "pointerup" || moved > 10) { lastTap = null; return; }
     const now = Date.now(); // chạm đúp / nhấp đúp: phóng to tại điểm chạm, chạm đúp lần nữa để về cỡ vừa khung
