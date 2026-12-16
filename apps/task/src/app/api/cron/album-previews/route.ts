@@ -73,10 +73,13 @@ async function preview(a: Album, key: string | undefined) {
   const base = { code: a.code, title: a.title, description, locked: Boolean(a.pin), coverId: null as string | null, coverUrl: null as string | null };
   if (a.pin || !key) return base; // album có PIN: không đưa ảnh bìa ra ngoài
   try {
-    const c = pickCover(await listPhotos(a.driveFolderId, key));
+    const photos = await listPhotos(a.driveFolderId, key);
+    const c = pickCover(photos);
     if (!c) return base;
     return {
       ...base,
+      // giống Google Photos: số ảnh đứng đầu dòng mô tả
+      description: [`${photos.length} ảnh`, description].join(" · "),
       coverId: c.id,
       coverUrl: c.thumb ? `${c.thumb}=s1600` : `https://drive.google.com/thumbnail?id=${encodeURIComponent(c.id)}&sz=w1600`,
     };

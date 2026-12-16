@@ -7,7 +7,7 @@ import { albumSelections, albums } from "@/db/schema";
 import { AlbumForm } from "@/components/album-form";
 import { CopyButton } from "@/components/copy-button";
 import { PageHeader, SectionTitle } from "@/components/page-header";
-import { albumExpiresAt, albumLink, albumPageStatus, isAlbumOpen, lightroomList } from "@/lib/album";
+import { albumExpiresAt, albumLink, albumLinkLegacy, albumPageStatus, isAlbumOpen, lightroomList } from "@/lib/album";
 import { setAlbumStageAction } from "@/app/v2-actions";
 import { ALBUM_STAGES, bookings, clients } from "@/db/schema";
 import { requireAccess } from "@/lib/v2/access";
@@ -41,7 +41,8 @@ export default async function AlbumPage({ params }: { params: Promise<{ id: stri
     open ? albumPageStatus(album.code) : Promise.resolve("unknown" as const),
   ]);
   const stageIdx = ALBUM_STAGES.indexOf(album.stage);
-  const link = albumLink(album.code);
+  // Trang riêng (có ảnh bìa) chưa có trên website thì dùng link cũ, để khung xem trước không hiện "Không tìm thấy trang"
+  const link = pageStatus === "ready" ? albumLink(album.code) : albumLinkLegacy(album.code);
   const expires = day.format(albumExpiresAt(album));
   const zaloMsg = [
     `MTK Fotography gửi ${album.customerName ? `${album.customerName} ` : ""}album "${album.title}" ạ.`,
@@ -108,8 +109,8 @@ export default async function AlbumPage({ params }: { params: Promise<{ id: stri
         )}
         {pageStatus === "pending" && (
           <p className="mb-3 rounded-xl bg-bg-alt px-3 py-2 text-sm text-muted">
-            ◌ Link có ảnh bìa đang được chuẩn bị, khoảng 15–20 phút nữa gửi khách thì sẽ hiện tên và ảnh bìa. Mở lại trang này để kiểm tra.
-            Gửi ngay bây giờ khách vẫn xem được ảnh, nhưng Messenger/Zalo có thể nhớ khung xem trước trống một thời gian.
+            ◌ Link có ảnh bìa đang được chuẩn bị, khoảng 15–20 phút nữa mở lại trang này sẽ có link mới hiện tên album và ảnh bìa.
+            Trong lúc chờ, nút Copy dùng link thường: khách vẫn xem được ảnh, khung xem trước chỉ có logo studio.
           </p>
         )}
         {pageStatus === "unknown" && <div className="mb-3" />}

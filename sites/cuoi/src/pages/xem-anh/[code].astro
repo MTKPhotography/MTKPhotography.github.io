@@ -16,8 +16,9 @@ export async function getStaticPaths() {
 const { album } = Astro.props as { album: AlbumPreview };
 const page = new URL(`/xem-anh/${album.code}/`, Astro.site).href;
 const image = new URL(`/xem-anh/${album.code}/cover.jpg`, Astro.site).href;
+// Gọn như Google Photos: "23 ảnh · Album ngày cưới · 12/12/2026 · MTK Fotography"
 const description = album.locked
   ? `${album.description} · Album có mã bảo vệ · ${brand.name}`
-  : `${album.description} · Bấm để xem và tải ảnh · ${brand.name}`;
+  : `${album.description} · ${brand.name}`;
 ---
 <AlbumViewer title={album.title} description={description} image={image} url={page} code={album.code} />

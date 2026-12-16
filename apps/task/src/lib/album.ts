@@ -54,6 +54,12 @@ export function albumLink(code: string) {
   return `${site}/xem-anh/${encodeURIComponent(code)}/`;
 }
 
+/** Link dạng cũ /xem-anh/?k=MTK-XXXXXX: luôn mở được, nhưng khung xem trước chỉ có logo studio. */
+export function albumLinkLegacy(code: string) {
+  const site = (process.env.SITE_ORIGINS ?? "https://mtkphotography.io.vn").split(",")[0].trim().replace(/\/$/, "");
+  return `${site}/xem-anh/?k=${encodeURIComponent(code)}`;
+}
+
 /** Website đã có trang riêng (có ảnh bìa) cho album này chưa. "unknown" khi không kiểm tra được. */
 export async function albumPageStatus(code: string): Promise<"ready" | "pending" | "unknown"> {
   try {
