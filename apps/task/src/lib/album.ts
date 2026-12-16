@@ -43,10 +43,27 @@ export function isAlbumOpen(a: Pick<Album, "createdAt" | "keepDays" | "active">)
   return a.active && albumExpiresAt(a).getTime() > Date.now();
 }
 
-/** Địa chỉ trang xem ảnh trên website để gửi khách. */
+/**
+ * Địa chỉ trang xem ảnh trên website để gửi khách: /xem-anh/MTK-XXXXXX/
+ * Trang này có sẵn tên album + ảnh bìa nên gửi qua Messenger, Zalo sẽ hiện khung xem trước.
+ * Website tạo trang này khoảng 15–20 phút sau khi có album mới; trước đó link vẫn mở được ảnh
+ * (website tự chuyển sang /xem-anh/?k=MTK-XXXXXX), chỉ chưa có ảnh bìa. Link cũ dạng ?k= vẫn dùng được.
+ */
 export function albumLink(code: string) {
   const site = (process.env.SITE_ORIGINS ?? "https://mtkphotography.io.vn").split(",")[0].trim().replace(/\/$/, "");
-  return `${site}/xem-anh/?k=${encodeURIComponent(code)}`;
+  return `${site}/xem-anh/${encodeURIComponent(code)}/`;
+}
+
+/** Website đã có trang riêng (có ảnh bìa) cho album này chưa. "unknown" khi không kiểm tra được. */
+export async function albumPageStatus(code: string): Promise<"ready" | "pending" | "unknown"> {
+  try {
+    const res = await fetch(albumLink(code), { method: "HEAD", cache: "no-store", redirect: "manual", signal: AbortSignal.timeout(2500) });
+    if (res.status === 200) return "ready";
+    if (res.status === 404) return "pending";
+    return "unknown";
+  } catch {
+    return "unknown";
+  }
 }
 
 /** Danh sách tên ảnh (bỏ đuôi) cách nhau dấu phẩy: dán vào Lightroom → Library Filter → Text → Filename → Contains. */

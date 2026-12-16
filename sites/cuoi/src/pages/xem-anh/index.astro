@@ -1,0 +1,7 @@
+---
+/** Trang chung: /xem-anh/?k=MTK-XXXXXX (link cũ đã gửi khách vẫn dùng được). */
+import AlbumViewer from "../../components/AlbumViewer.astro";
+
+const image = new URL("/xem-anh/cover.jpg", Astro.site).href;
+---
+<AlbumViewer image={image} />

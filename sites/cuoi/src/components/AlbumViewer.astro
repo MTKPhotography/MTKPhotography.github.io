@@ -1,26 +1,61 @@
 ---
 /**
- * Trang khách xem, chọn và tải ảnh: /xem-anh/?k=MTK-XXXXXX
+ * Trang khách xem, chọn và tải ảnh. Dùng cho 2 kiểu link:
+ *   /xem-anh/?k=MTK-XXXXXX      (trang chung, mã album nằm sau ?k=)
+ *   /xem-anh/MTK-XXXXXX/        (trang riêng từng album, có tên + ảnh bìa khi gửi link)
  * Giao diện giữ theo trang chia sẻ ảnh cũ (anh.mtkphotography.io.vn): nền tối, điểm nhấn vàng đồng.
  * Thông tin album lấy từ MTK CRM, ảnh đọc thẳng từ thư mục Google Drive của album.
  */
 import { getImage } from "astro:assets";
 import { brand, site } from "../lib/site";
 
+interface Props {
+  /** Tiêu đề khi gửi link (Messenger, Zalo...). */
+  title?: string;
+  description?: string;
+  /** Đường dẫn tuyệt đối tới ảnh xem trước 1200×630. */
+  image?: string;
+  /** Link chuẩn của trang. */
+  url?: string;
+  /** Mã album khi là trang riêng. */
+  code?: string;
+}
+const {
+  title = `Album ảnh · ${brand.name}`,
+  description = "Ảnh của bạn đã sẵn sàng. Bấm để xem và tải ảnh chất lượng gốc.",
+  image,
+  url,
+  code = "",
+} = Astro.props;
+
 const api = (site.taskUrl || "").replace(/\/$/, "");
 const logo = brand.logoLight ? await getImage({ src: brand.logoLight, height: 84 }) : null;
 const contact = site.phone ? `Liên hệ: ${site.phone} (gọi hoặc Zalo)` : "";
 ---
-<!doctype html>
+<!doctype<!doctype html>
 <html lang="vi">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <meta name="robots" content="noindex,nofollow" />
-    <title>Album ảnh · {brand.name}</title>
+    <title>{title}</title>
+    <meta name="description" content={description} />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content={`Album ảnh · ${brand.name}`} />
-    <meta property="og:description" content="Ảnh của bạn đã sẵn sàng. Bấm để xem và tải ảnh chất lượng gốc." />
+    <meta property="og:site_name" content={brand.name} />
+    <meta property="og:locale" content="vi_VN" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {url && <meta property="og:url" content={url} />}
+    {image && <meta property="og:image" content={image} />}
+    {image && <meta property="og:image:secure_url" content={image} />}
+    {image && <meta property="og:image:type" content="image/jpeg" />}
+    {image && <meta property="og:image:width" content="1200" />}
+    {image && <meta property="og:image:height" content="630" />}
+    {image && <meta property="og:image:alt" content={title} />}
+    <meta name="twitter:card" content={image ? "summary_large_image" : "summary"} />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    {image && <meta name="twitter:image" content={image} />}
     <meta name="theme-color" content="#100f0e" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -29,7 +64,7 @@ const contact = site.phone ? `Liên hệ: ${site.phone} (gọi hoặc Zalo)` : "
     <link rel="preconnect" href="https://www.googleapis.com" />
     <link rel="preconnect" href="https://lh3.googleusercontent.com" />
   </head>
-  <body data-api={api} data-name={brand.name} data-logo={logo?.src ?? ""} data-contact={contact}>
+  <body data-code={code} data-api={api} data-name={brand.name} data-logo={logo?.src ?? ""} data-contact={contact}>
     <header class="hero" id="hero">
       <img class="hero-img" id="heroImg" alt="" hidden />
       <div class="hero-in wrap">
@@ -65,6 +100,7 @@ const contact = site.phone ? `Liên hệ: ${site.phone} (gọi hoặc Zalo)` : "
           <button id="zIn" aria-label="Phóng to" title="Phóng to">+</button>
         </div>
         <div class="zoomhint" id="zoomHint"></div>
+        <div class="zoomload" id="zoomLoad" role="status" aria-live="polite"><i></i>Đang tải ảnh nét…</div>
       </div>
       <div class="slide hidden" id="lbSlide"><div class="pbar"><i id="lbProg"></i></div>
         <div class="sc"><button class="ib" id="slPrev" aria-label="Ảnh trước"></button><button class="ib big" id="slPlay" aria-label="Tạm dừng"></button><button class="ib" id="slNext" aria-label="Ảnh sau"></button>
@@ -127,7 +163,9 @@ const contact = site.phone ? `Liên hệ: ${site.phone} (gọi hoặc Zalo)` : "
   .expiry b{color:var(--ink)}
   .expiry.warn{border-color:var(--danger)}
   .expiry.warn b{color:var(--danger)}
-  .toolbar{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line);margin-top:18px}
+  .toolbar{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line);margin-top:18px;transition:transform .2s ease}
+  .toolbar.tuck{transform:translateY(-100%)}
+  @media(prefers-reduced-motion:reduce){.toolbar{transition:none}.lb .zoomload i{animation:none}}
   .toolbar .wrap{display:flex;gap:10px;align-items:center;justify-content:space-between;padding-top:10px;padding-bottom:10px;flex-wrap:wrap}
   .tbl{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
   .tbr{display:flex;gap:8px;flex-wrap:wrap}
@@ -181,7 +219,7 @@ const contact = site.phone ? `Liên hệ: ${site.phone} (gọi hoặc Zalo)` : "
   .lb .ib svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2}.lb .ib svg.i{width:20px;height:20px}
   .lb .ib.on{color:#ff5a6e}.lb .ib.on svg{fill:currentColor}
   .lb .stage{flex:1;min-height:0;position:relative;overflow:hidden}
-  .lb .stage img{position:absolute;left:54px;right:54px;top:0;bottom:14px;width:calc(100% - 108px);height:calc(100% - 14px);object-fit:contain;display:block;touch-action:none;transform-origin:50% 50%;will-change:transform;cursor:zoom-in;user-select:none;-webkit-user-select:none;-webkit-user-drag:none}
+  .lb .stage img{position:absolute;left:54px;right:54px;top:0;bottom:14px;width:calc(100% - 108px);height:calc(100% - 14px);object-fit:contain;display:block;touch-action:none;transform-origin:50% 50%;cursor:zoom-in;user-select:none;-webkit-user-select:none;-webkit-user-drag:none}
   .lb .stage img.zoomed{cursor:grab}.lb .stage img.panning{cursor:grabbing}
   .lb .zoomctl{position:absolute;right:14px;bottom:24px;display:flex;align-items:center;background:rgba(20,20,19,.82);border:1px solid #333;border-radius:999px;overflow:hidden;backdrop-filter:blur(6px);z-index:3}
   .lb .zoomctl button{border:0;background:transparent;color:var(--ink);height:38px;min-width:42px;font-size:20px;line-height:1;padding:0 6px}
@@ -190,6 +228,10 @@ const contact = site.phone ? `Liên hệ: ${site.phone} (gọi hoặc Zalo)` : "
   .lb .zoomctl #zPct{font-size:12.5px;min-width:56px;border-left:1px solid #333;border-right:1px solid #333;color:var(--muted)}
   .lb .zoomhint{position:absolute;left:50%;bottom:30px;transform:translateX(-50%);background:rgba(20,20,19,.85);border:1px solid #333;color:var(--ink);font-size:13px;padding:8px 14px;border-radius:999px;pointer-events:none;opacity:0;transition:opacity .4s;white-space:nowrap;z-index:3}
   .lb .zoomhint.show{opacity:1}
+  .lb .zoomload{position:absolute;left:50%;top:12px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;background:rgba(20,20,19,.85);border:1px solid #333;color:var(--ink);font-size:12.5px;padding:6px 12px;border-radius:999px;pointer-events:none;opacity:0;transition:opacity .25s;white-space:nowrap;z-index:3}
+  .lb .zoomload.show{opacity:1}
+  .lb .zoomload i{width:12px;height:12px;border-radius:50%;border:2px solid rgba(255,255,255,.25);border-top-color:var(--accent);animation:zspin .8s linear infinite}
+  @keyframes zspin{to{transform:rotate(360deg)}}
   @media(max-width:640px){.lb .zoomctl{right:10px;bottom:18px}.lb .zoomctl button{height:34px;min-width:38px}.lb .zoomhint{bottom:64px;font-size:12.5px}}
   .lb .nav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:#fff;display:grid;place-items:center}
   .lb .nav:hover{background:rgba(255,255,255,.2)}

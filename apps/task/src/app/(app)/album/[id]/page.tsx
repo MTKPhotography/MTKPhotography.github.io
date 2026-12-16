@@ -7,7 +7,7 @@ import { albumSelections, albums } from "@/db/schema";
 import { AlbumForm } from "@/components/album-form";
 import { CopyButton } from "@/components/copy-button";
 import { PageHeader, SectionTitle } from "@/components/page-header";
-import { albumExpiresAt, albumLink, isAlbumOpen, lightroomList } from "@/lib/album";
+import { albumExpiresAt, albumLink, albumPageStatus, isAlbumOpen, lightroomList } from "@/lib/album";
 import { setAlbumStageAction } from "@/app/v2-actions";
 import { ALBUM_STAGES, bookings, clients } from "@/db/schema";
 import { requireAccess } from "@/lib/v2/access";
@@ -33,10 +33,12 @@ export default async function AlbumPage({ params }: { params: Promise<{ id: stri
     .where(eq(albumSelections.albumId, album.id))
     .orderBy(desc(albumSelections.createdAt));
 
-  const [options, [client], [booking]] = await Promise.all([
+  const open = isAlbumOpen(album);
+  const [options, [client], [booking], pageStatus] = await Promise.all([
     albumOptions(),
     album.clientId ? db.select({ id: clients.id, name: clients.name }).from(clients).where(eq(clients.id, album.clientId)) : Promise.resolve([]),
     album.bookingId ? db.select({ id: bookings.id, title: bookings.title }).from(bookings).where(eq(bookings.id, album.bookingId)) : Promise.resolve([]),
+    open ? albumPageStatus(album.code) : Promise.resolve("unknown" as const),
   ]);
   const stageIdx = ALBUM_STAGES.indexOf(album.stage);
   const link = albumLink(album.code);
@@ -99,8 +101,18 @@ export default async function AlbumPage({ params }: { params: Promise<{ id: stri
       </section>
 
       <section className="card mb-8 p-4 sm:p-5">
-        <p className="label">Link gửi khách {isAlbumOpen(album) ? `· mở đến ${expires}` : "· đang đóng"}</p>
-        <p className="mb-3 break-all font-mono text-[0.95rem]">{link}</p>
+        <p className="label">Link gửi khách {open ? `· mở đến ${expires}` : "· đang đóng"}</p>
+        <p className="mb-2 break-all font-mono text-[0.95rem]">{link}</p>
+        {pageStatus === "ready" && (
+          <p className="mb-3 text-sm text-ok">● Sẵn sàng: gửi qua Messenger, Zalo sẽ hiện tên album và ảnh bìa.</p>
+        )}
+        {pageStatus === "pending" && (
+          <p className="mb-3 rounded-xl bg-bg-alt px-3 py-2 text-sm text-muted">
+            ◌ Link có ảnh bìa đang được chuẩn bị, khoảng 15–20 phút nữa gửi khách thì sẽ hiện tên và ảnh bìa. Mở lại trang này để kiểm tra.
+            Gửi ngay bây giờ khách vẫn xem được ảnh, nhưng Messenger/Zalo có thể nhớ khung xem trước trống một thời gian.
+          </p>
+        )}
+        {pageStatus === "unknown" && <div className="mb-3" />}
         <div className="flex flex-wrap gap-2">
           <CopyButton text={link} label="Copy link" className="btn btn-primary btn-sm" />
           <CopyButton text={zaloMsg} label="Copy tin nhắn Zalo" />

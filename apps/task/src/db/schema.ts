@@ -119,7 +119,7 @@ export type AlbumCategory = (typeof ALBUM_CATEGORIES)[number];
 
 /**
  * Album giao ảnh cho khách: ảnh nằm trong một thư mục Google Drive chia sẻ công khai.
- * Khách mở mtkphotography.io.vn/xem-anh/?k=<code> để xem, tải và chọn ảnh.
+ * Khách mở mtkphotography.io.vn/xem-anh/<code>/ (hoặc link cũ /xem-anh/?k=<code>) để xem, tải và chọn ảnh.
  */
 export const albums = pgTable("albums", {
   id: uuid("id").primaryKey().defaultRandom(),

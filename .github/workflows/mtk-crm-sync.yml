@@ -1,6 +1,7 @@
 name: MTK CRM - đồng bộ Google Calendar
 
-# Gọi MTK CRM mỗi 15 phút để lấy lịch mới từ Google Calendar, kể cả khi bạn không mở app.
+# Gọi MTK CRM mỗi 15 phút để lấy lịch mới từ Google Calendar, kể cả khi bạn không mở app,
+# và build lại website khi có album mới (để link album gửi khách hiện tên + ảnh bìa).
 # Cần 2 secret trong GitHub (Settings -> Secrets and variables -> Actions):
 #   MTK_CRM_URL      ví dụ https://crm.mtkphotography.io.vn
 #   MTK_CRON_SECRET  giống biến CRON_SECRET trên Vercel
@@ -8,6 +9,10 @@ on:
   schedule:
     - cron: "*/15 * * * *"
   workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write # để chạy lại việc "Đưa website lên GitHub Pages" khi có album mới
 
 jobs:
   sync:
@@ -23,3 +28,30 @@ jobs:
             exit 0
           fi
           curl -fsS -X POST -H "Authorization: Bearer $SECRET" "$URL/api/cron/sync"
+
+      - name: Có album mới thì build lại website
+        if: ${{ !cancelled() }}
+        env:
+          URL: ${{ secrets.MTK_CRM_URL }}
+          SECRET: ${{ secrets.MTK_CRON_SECRET }}
+          GH_TOKEN: ${{ github.token }}
+          SITE: https://mtkphotography.io.vn
+        run: |
+          if [ -z "$URL" ] || [ -z "$SECRET" ]; then
+            echo "Chưa cấu hình MTK_CRM_URL / MTK_CRON_SECRET, bỏ qua."
+            exit 0
+          fi
+          crm=$(curl -fsS --max-time 90 -H "Authorization: Bearer $SECRET" "$URL/api/cron/album-previews" | jq -r '.hash // empty') || { echo "Không đọc được CRM, để lần sau."; exit 0; }
+          live=$(curl -fsS --max-time 30 "$SITE/xem-anh/previews.txt?t=$(date +%s)" | tr -d '[:space:]') || live=""
+          echo "CRM: ${crm:-?}  website: ${live:-?}"
+          if [ -z "$crm" ] || [ "$crm" = "$live" ]; then
+            echo "Website đã cập nhật đủ album."
+            exit 0
+          fi
+          busy=$(gh run list -R "$GITHUB_REPOSITORY" --workflow deploy.yml --limit 5 --json status --jq '[.[] | select(.status != "completed")] | length')
+          if [ "${busy:-0}" != "0" ]; then
+            echo "Website đang được build, để lần sau."
+            exit 0
+          fi
+          echo "Có album mới hoặc album thay đổi: build lại website."
+          gh workflow run deploy.yml -R "$GITHUB_REPOSITORY" --ref main

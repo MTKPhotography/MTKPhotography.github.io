@@ -25,6 +25,11 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build:cuoi
+        env:
+          # Để tạo trang riêng từng album (/xem-anh/MTK-XXXXXX/) có tên + ảnh bìa khi gửi link.
+          # Thiếu 2 secret này thì website vẫn build bình thường, chỉ không có trang riêng.
+          MTK_CRM_URL: ${{ secrets.MTK_CRM_URL }}
+          MTK_CRON_SECRET: ${{ secrets.MTK_CRON_SECRET }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: sites/cuoi/dist
