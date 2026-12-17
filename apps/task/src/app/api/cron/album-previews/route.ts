@@ -33,7 +33,8 @@ async function listPhotos(folderId: string, key: string): Promise<Photo[]> {
         `&fields=nextPageToken,files(id,name,mimeType,thumbnailLink,imageMediaMetadata(width,height,rotation))` +
         `&supportsAllDrives=true&includeItemsFromAllDrives=true` +
         (token ? `&pageToken=${encodeURIComponent(token)}` : "");
-      const res = await fetch(url, { cache: "no-store" });
+      // Mã Google API của studio chỉ cho phép gọi từ website, nên gửi kèm địa chỉ website (Referer)
+      const res = await fetch(url, { cache: "no-store", headers: { Referer: SITE_REFERER } });
       if (!res.ok) throw new Error(`drive ${res.status}`);
       const j = (await res.json()) as { files?: DriveFile[]; nextPageToken?: string };
       for (const f of j.files ?? []) {
@@ -51,6 +52,8 @@ async function listPhotos(folderId: string, key: string): Promise<Photo[]> {
   const coll = new Intl.Collator("vi", { numeric: true, sensitivity: "base" });
   return out.sort((a, b) => coll.compare(a.group, b.group) || coll.compare(a.name, b.name));
 }
+
+const SITE_REFERER = `${(process.env.SITE_ORIGINS ?? "https://mtkphotography.io.vn").split(",")[0].trim().replace(/\/$/, "")}/`;
 
 /** Ảnh bìa: cùng quy tắc với trang xem ảnh (file "cover"/"bia", không có thì ảnh ngang đầu tiên). */
 function pickCover(photos: Photo[]) {

@@ -16,7 +16,7 @@ async function coverImage(a: AlbumPreview): Promise<Buffer | null> {
   if (a.locked || !a.coverUrl) return null;
   for (let i = 0; i < 3; i++) {
     try {
-      const res = await fetch(a.coverUrl, { signal: AbortSignal.timeout(30_000) });
+      const res = await fetch(a.coverUrl, { headers: { Referer: "https://mtkphotography.io.vn/" }, signal: AbortSignal.timeout(30_000) });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const buf = Buffer.from(await res.arrayBuffer());
       return await sharp(buf)
