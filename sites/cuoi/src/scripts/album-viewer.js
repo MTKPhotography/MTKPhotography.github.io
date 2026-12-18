@@ -773,11 +773,40 @@ function inAppHint() {
   const href = ios
     ? "x-safari-" + page // iOS 17 trở lên: mở thẳng Safari
     : "intent://" + page.replace(/^https?:\/\//, "") + "#Intent;scheme=https;S.browser_fallback_url=" + encodeURIComponent(page) + ";end";
+  // Messenger/Facebook chặn link mở thẳng Safari. Bấm nút: thử mở, nếu ~1,2 giây sau trang vẫn còn
+  // (không chuyển được) thì hiện bảng hướng dẫn kèm nút sao chép link.
+  const go = el("a", { class: "go", href }, ios ? "Cách mở Safari" : "Mở trình duyệt");
+  go.addEventListener("click", () => {
+    let left = false;
+    const gone = () => { left = true; };
+    document.addEventListener("visibilitychange", gone, { once: true });
+    window.addEventListener("pagehide", gone, { once: true });
+    setTimeout(() => { if (!left && document.visibilityState === "visible") openGuide(ios, page); }, 1200);
+  });
   const bar = el("div", { class: "iab", role: "note" },
-    el("p", {}, el("b", {}, "Xem toàn màn hình, nét hơn: "), ios ? "bấm ⋯ ở góc trên → Mở trong trình duyệt." : "bấm ⋮ ở góc trên → Mở bằng trình duyệt."),
-    el("a", { class: "go", href }, ios ? "Mở Safari" : "Mở trình duyệt"),
+    el("p", {}, el("b", {}, "Xem toàn màn hình, nét hơn: "), ios ? "mở album bằng Safari." : "mở album bằng trình duyệt."),
+    go,
     el("button", { class: "x", "aria-label": "Đóng gợi ý", onclick: () => { try { localStorage.setItem("mtk-iab-hide", "1"); } catch (e) {} bar.remove(); } }, "✕"));
   document.body.prepend(bar);
+}
+function openGuide(ios, page) {
+  const app = ios ? "Safari" : "trình duyệt";
+  const inp = el("input", { class: "inp", readonly: "", value: page, "aria-label": "Liên kết album", onfocus: (e) => e.target.select() });
+  const copy = el("button", { class: "ok", onclick: async () => {
+    if (await copyText(page)) { copy.textContent = "Đã sao chép ✓"; } else { inp.focus(); inp.select(); toast("Hãy giữ vào ô liên kết rồi chọn Sao chép", true); }
+  } }, "Sao chép link");
+  openModal([
+    el("h3", {}, "Mở album bằng " + app),
+    el("p", { class: "sub" }, "Ứng dụng nhắn tin không cho mở thẳng " + app + ". Anh chị làm 1 trong 2 cách:"),
+    el("ol", {},
+      el("li", { html: ios
+        ? "Bấm <b>⋯</b> ở góc trên bên phải → chọn <b>Mở bằng trình duyệt ngoài</b> (hoặc <b>Mở trong Safari</b>)."
+        : "Bấm <b>⋮</b> ở góc trên bên phải → chọn <b>Mở bằng trình duyệt</b>." }),
+      el("li", { html: "Bấm <b>Sao chép link</b> bên dưới, rồi mở " + app + " và dán vào ô địa chỉ." })),
+    inp, copy,
+    el("button", { class: "later", onclick: closeModal }, "Để sau"),
+  ]);
+  $("box").classList.add("notice", "guide"); $("modal").classList.add("blur");
 }
 
 /* ---------- khởi động ---------- */
