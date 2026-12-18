@@ -12,7 +12,6 @@ const nextConfig: NextConfig = {
     const moved = [
       { source: "/luong", destination: "/tai-chinh?section=bang-luong", permanent: false },
       { source: "/nhan-su/:path*", destination: "/tai-chinh?section=nhan-su", permanent: false },
-      { source: "/bao-gia/:path*", destination: "/lich-chup?section=goi-chup", permanent: false },
       { source: "/lich", destination: "/lich-chup", permanent: false },
     ];
     if (!redirectVercelApp) return moved;

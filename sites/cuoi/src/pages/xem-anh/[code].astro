@@ -21,4 +21,4 @@ const description = album.locked
   ? `${album.description} · Album có mã bảo vệ · ${brand.name}`
   : `${album.description} · ${brand.name}`;
 ---
-<AlbumViewer title={album.title} description={description} image={image} url={page} code={album.code} />
+<AlbumViewer title={album.title} description={description} image={image} url={page} code={album.code} manifest={`/xem-anh/${album.code}/manifest.webmanifest`} />

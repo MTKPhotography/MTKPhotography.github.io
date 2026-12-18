@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getPriceListBySlug } from "@/lib/price-lists";
+import { crmOrigin, getPriceListBySlug } from "@/lib/price-lists";
 
 /** Trang bảng giá khách xem (không cần đăng nhập): /bang-gia/dinh-hon. Luôn nền tối, không theo chế độ ngày/đêm của CRM. */
 export const dynamic = "force-dynamic";
@@ -9,14 +9,23 @@ type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const row = await getPriceListBySlug(slug);
+  const [row, origin] = await Promise.all([getPriceListBySlug(slug), crmOrigin()]);
   const title = row ? `Bảng giá ${row.name} · MTK Fotography` : "Bảng giá · MTK Fotography";
   const description = row?.intro?.slice(0, 160) || "Bảng giá dịch vụ chụp ảnh của MTK Fotography.";
   return {
     title: { absolute: title },
     description,
     robots: { index: false, follow: false },
-    openGraph: { title, description, type: "website" },
+    openGraph: {
+      title,
+      description,
+      type: "website",
+      siteName: "MTK Fotography",
+      url: `${origin}/bang-gia/${slug}`,
+      // Ảnh xem trước khi gửi link qua Messenger, Zalo: logo MTK trên nền tối
+      images: [{ url: `${origin}/og-bang-gia.jpg`, width: 1200, height: 630, alt: title }],
+    },
+    twitter: { card: "summary_large_image", title, description, images: [`${origin}/og-bang-gia.jpg`] },
   };
 }
 

@@ -18,7 +18,7 @@ export type UiPrefs = {
 };
 
 /** Mọi mục menu có thể có, theo thứ tự mặc định. */
-export const NAV_HREFS = ["/", "/tai-chinh", "/khach-hang", "/lich-chup", "/kho-do", "/kanban", "/album", "/nhap-nhanh", "/cai-dat"] as const;
+export const NAV_HREFS = ["/", "/tai-chinh", "/khach-hang", "/lich-chup", "/kho-do", "/kanban", "/album", "/bao-gia", "/nhap-nhanh", "/cai-dat"] as const;
 /** Không được ẩn (để luôn quay lại được Tổng quan và Cài đặt). */
 export const NAV_LOCKED = ["/", "/cai-dat"];
 
@@ -41,7 +41,13 @@ export function normalizeUi(raw: unknown): UiPrefs {
   if (r.v !== 2) r = { theme: r.theme, fontSize: r.fontSize, radius: r.radius };
   const known = new Set<string>(NAV_HREFS);
   const order = Array.isArray(r.navOrder) ? r.navOrder.filter((h): h is string => typeof h === "string" && known.has(h)) : [];
-  const navOrder = [...new Set([...order, ...NAV_HREFS])];
+  // Mục mới thêm sau này (vd. Báo giá) chèn vào đúng chỗ mặc định, sau mục đứng trước nó.
+  const navOrder = [...new Set(order)];
+  NAV_HREFS.forEach((h, i) => {
+    if (navOrder.includes(h)) return;
+    const prev = i > 0 ? navOrder.indexOf(NAV_HREFS[i - 1]) : -1;
+    navOrder.splice(prev + 1, 0, h);
+  });
   const navHidden = Array.isArray(r.navHidden) ? r.navHidden.filter((h) => known.has(h) && !NAV_LOCKED.includes(h)) : [];
   let bottom = Array.isArray(r.bottom) ? [...new Set(r.bottom.filter((h) => known.has(h) && !navHidden.includes(h)))].slice(0, 4) : [];
   if (bottom.length < 4) {

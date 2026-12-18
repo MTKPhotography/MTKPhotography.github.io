@@ -100,7 +100,7 @@ async function listDrive(folderId, key, onProgress) {
     do {
       const q = encodeURIComponent(`'${id}' in parents and trashed=false`);
       const url = `${DRIVE}?q=${q}&key=${encodeURIComponent(key)}&pageSize=1000&orderBy=name` +
-        `&fields=nextPageToken,files(id,name,mimeType,size,thumbnailLink,imageMediaMetadata(width,height,rotation,time))` +
+        `&fields=nextPageToken,files(id,name,mimeType,size,thumbnailLink,imageMediaMetadata(width,height,rotation,time,cameraMake,cameraModel))` +
         `&supportsAllDrives=true&includeItemsFromAllDrives=true` + (token ? `&pageToken=${encodeURIComponent(token)}` : "");
       let res = null;
       for (let i = 0; i < 3; i++) {
@@ -119,6 +119,7 @@ async function listDrive(folderId, key, onProgress) {
           const t = /^(\d{4}):(\d\d):(\d\d)/.exec(m.time || "");
           out.push({
             id: f.id, name: f.name, type: f.mimeType, size: Number(f.size || 0), w, h, group,
+            cam: [m.cameraMake, m.cameraModel].filter(Boolean).join(" ").trim(),
             taken: t ? `${t[1]}-${t[2]}-${t[3]}` : "",
             thumb: f.thumbnailLink ? f.thumbnailLink.replace(/=s\d+[^/]*$/, "") : null,
           });
@@ -270,6 +271,22 @@ function renderGrid() {
     const head = g.name && groups.length > 1 ? el("div", { class: "ghead" }, el("h2", {}, g.name), el("span", {}, `${g.items.length} ảnh`)) : null;
     main.append(el("section", { class: "group" }, head, rows));
   }
+}
+/**
+ * Album không chia thư mục con nhưng chụp bằng 2 máy trở lên: tự chia thành "Máy 1", "Máy 2"…
+ * theo tên máy ảnh trong thông tin ảnh (máy nhiều ảnh hơn là Máy 1). Có thư mục con thì giữ cách chia theo thư mục.
+ */
+function splitByCamera() {
+  if (photos.some((p) => p.group)) return;
+  const count = new Map();
+  for (const p of photos) if (p.cam) count.set(p.cam, (count.get(p.cam) || 0) + 1);
+  if (count.size < 2) return;
+  const order = [...count.entries()].sort((a, b) => b[1] - a[1]).map(([k]) => k);
+  const label = new Map(order.map((k, i) => [k, "Máy " + (i + 1)]));
+  for (const p of photos) p.group = label.get(p.cam) || "Ảnh khác";
+  const rank = (g) => (g === "Ảnh khác" ? 999 : Number(g.slice(4)));
+  const coll = new Intl.Collator("vi", { numeric: true, sensitivity: "base" });
+  photos.sort((a, b) => rank(a.group) - rank(b.group) || coll.compare(a.name, b.name));
 }
 function renderGroups() {
   const names = [...new Set(photos.map((p) => p.group))].filter(Boolean);
@@ -479,9 +496,10 @@ $("stage").addEventListener("wheel", (e) => {
 
 /* ---------- hộp thoại ---------- */
 let cancelled = false;
-function openModal(nodes) { $("box").replaceChildren(...nodes.filter(Boolean)); $("modal").classList.add("show"); }
-function closeModal() { cancelled = true; $("modal").classList.remove("show"); }
-$("modal").addEventListener("click", (e) => { if (e.target === $("modal")) closeModal(); });
+function openModal(nodes) { $("box").className = "box"; $("modal").classList.remove("blur"); $("box").replaceChildren(...nodes.filter(Boolean)); $("modal").classList.add("show"); }
+function closeModal() { cancelled = true; $("modal").classList.remove("show", "blur"); $("box").className = "box"; }
+// Bảng "Lưu ý về dữ liệu" phải bấm "Tôi đã hiểu" mới đóng
+$("modal").addEventListener("click", (e) => { if (e.target === $("modal") && !$("box").classList.contains("notice")) closeModal(); });
 const closeBtn = (t = "Đóng") => el("button", { class: "btn", onclick: closeModal }, t);
 
 /* ---------- chia sẻ album ---------- */
@@ -724,16 +742,42 @@ function startZip(list, q = "o") {
 }
 
 /* ---------- lần đầu mở album: hướng dẫn ngắn ---------- */
+// Lưu ý về dữ liệu: hiện mỗi lần mở link (mỗi phiên xem). Số ngày lấy theo album trong CRM.
 function showWelcome() {
   const key = "mtk-note:" + album.code;
-  try { if (localStorage.getItem(key)) return; } catch (e) { return; }
+  try { if (sessionStorage.getItem(key)) return; } catch (e) {}
+  const days = Number(album.keepDays) > 0 ? Number(album.keepDays) : 60;
+  const brand = (BRAND.name || "MTK Fotography").toLocaleUpperCase("vi-VN");
+  const esc = (t) => t.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const items = [
-    album.allowSelect && el("li", { html: `Bấm <b>♡</b> trên những ảnh bạn thích (chọn bao nhiêu cũng được), rồi bấm <b>Gửi studio</b>. Danh sách tự lưu trên máy nên bạn có thể chọn dần.` }),
-    album.allowDownload && el("li", { html: "Bấm <b>Tải toàn bộ album</b> để lưu ảnh về máy. Album nhiều ảnh nên tải bằng máy tính và mạng Wi-Fi." }),
-    el("li", { html: `Link ảnh hết hạn vào ngày <b>${fmtDate(album.expires_at)}</b>. Bạn nhớ tải ảnh về và sao lưu ở ít nhất 2 nơi nhé.` }),
-  ].filter(Boolean);
-  const ok = el("button", { class: "btn primary", onclick: () => { try { localStorage.setItem(key, "1"); } catch (e) {} closeModal(); } }, "Mình đã hiểu");
-  openModal([el("h3", {}, "Chào mừng bạn"), el("ul", {}, ...items), el("div", { class: "row" }, ok)]);
+    `File ảnh hoàn thiện được lưu trữ trên link trong thời gian <b>${days} ngày</b>.`,
+    "File source gốc của video được Studio lưu trữ trên hệ thống trong thời gian 30 ngày.",
+    "Trong thời gian này, quý khách vui lòng tải toàn bộ dữ liệu về thiết bị cá nhân và liên hệ Studio để nhận source gốc video nếu có nhu cầu.",
+    `Sau thời hạn <b>${days} ngày</b>, Studio có quyền xóa dữ liệu lưu trữ và không chịu trách nhiệm đối với việc mất mát, hư hỏng hoặc không thể khôi phục dữ liệu.`,
+    `${esc(brand)} khuyến nghị quý khách nên sao lưu dữ liệu vào ít nhất 02 nơi lưu trữ khác nhau để đảm bảo an toàn lâu dài.`,
+  ].map((h) => el("li", { html: h }));
+  const ok = el("button", { class: "ok", onclick: () => { try { sessionStorage.setItem(key, "1"); } catch (e) {} closeModal(); } }, "Tôi đã hiểu");
+  openModal([el("h3", {}, "Lưu ý về dữ liệu"), el("p", { class: "sub" }, "Anh chị vui lòng đọc trước khi xem album"), el("ul", {}, ...items), ok]);
+  $("box").classList.add("notice"); $("modal").classList.add("blur");
+  setTimeout(() => ok.focus(), 50);
+}
+
+/* ---------- mở trong Messenger, Zalo…: gợi ý mở bằng trình duyệt để xem toàn màn hình ---------- */
+function inAppHint() {
+  const ua = navigator.userAgent || "";
+  if (!/FBAN|FBAV|FB_IAB|FBIOS|Messenger|Instagram|Zalo|\bLine\//i.test(ua)) return;
+  try { if (localStorage.getItem("mtk-iab-hide")) return; } catch (e) {}
+  const ios = /iPhone|iPad|iPod/i.test(ua), android = /Android/i.test(ua);
+  if (!ios && !android) return;
+  const page = location.origin + location.pathname + location.search;
+  const href = ios
+    ? "x-safari-" + page // iOS 17 trở lên: mở thẳng Safari
+    : "intent://" + page.replace(/^https?:\/\//, "") + "#Intent;scheme=https;S.browser_fallback_url=" + encodeURIComponent(page) + ";end";
+  const bar = el("div", { class: "iab", role: "note" },
+    el("p", {}, el("b", {}, "Xem toàn màn hình, nét hơn: "), ios ? "bấm ⋯ ở góc trên → Mở trong trình duyệt." : "bấm ⋮ ở góc trên → Mở bằng trình duyệt."),
+    el("a", { class: "go", href }, ios ? "Mở Safari" : "Mở trình duyệt"),
+    el("button", { class: "x", "aria-label": "Đóng gợi ý", onclick: () => { try { localStorage.setItem("mtk-iab-hide", "1"); } catch (e) {} bar.remove(); } }, "✕"));
+  document.body.prepend(bar);
 }
 
 /* ---------- khởi động ---------- */
@@ -803,8 +847,10 @@ async function boot() {
   $("dlBtn").classList.toggle("hidden", !album.allowDownload);
   if (!album.allowSelect) $("dlBtn").classList.add("primary");
   $("toolbar").classList.remove("hidden");
+  splitByCamera();
   renderGroups(); renderTabs(); renderGrid(); renderThanks();
   if (photos.length) showWelcome();
+  inAppHint();
 }
 /* ---------- thanh công cụ tự ẩn khi cuộn xuống, hiện lại khi cuộn lên ---------- */
 (function () {

@@ -19,6 +19,8 @@ interface Props {
   url?: string;
   /** Mã album khi là trang riêng. */
   code?: string;
+  /** Đường dẫn manifest để "Thêm vào màn hình chính" mở thẳng album như một app. */
+  manifest?: string;
 }
 const {
   title = `Album ảnh · ${brand.name}`,
@@ -26,6 +28,7 @@ const {
   image,
   url,
   code = "",
+  manifest,
 } = Astro.props;
 
 const api = (site.taskUrl || "").replace(/\/$/, "");
@@ -57,6 +60,12 @@ const contact = site.phone ? `Liên hệ: ${site.phone} (gọi hoặc Zalo)` : "
     <meta name="twitter:description" content={description} />
     {image && <meta name="twitter:image" content={image} />}
     <meta name="theme-color" content="#100f0e" />
+    <!-- Thêm vào màn hình chính: mở toàn màn hình như một app, không còn thanh trình duyệt -->
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+    <meta name="apple-mobile-web-app-title" content="MTK Album" />
+    {manifest && <link rel="manifest" href={manifest} />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -255,6 +264,20 @@ const contact = site.phone ? `Liên hệ: ${site.phone} (gọi hoặc Zalo)` : "
   /* hộp thoại */
   .modal{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:150;display:none;align-items:center;justify-content:center;padding:14px}
   .modal.show{display:flex}
+  /* Lưu ý về dữ liệu: thẻ sáng trên nền mờ */
+  .modal.blur{backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);background:rgba(10,9,8,.55)}
+  .box.notice{background:#fbf9f5;color:#141210;border:0;border-radius:28px;padding:30px 26px 24px;width:min(440px,100%);box-shadow:0 24px 70px rgba(0,0,0,.45)}
+  .box.notice h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;text-transform:none;letter-spacing:0;font-size:34px;line-height:1.05;margin:0 0 6px}
+  .box.notice .sub{color:#8b8478;font-size:15px;margin:0 0 16px}
+  .box.notice ul{color:#2b2823;font-size:15.5px;line-height:1.5;padding-left:1.15em;margin:0 0 22px}
+  .box.notice li{margin-bottom:10px}.box.notice li b{color:#141210}
+  .box.notice .ok{display:block;width:100%;border:0;border-radius:999px;background:#141210;color:#f3efe7;font-size:17px;font-weight:600;padding:16px 20px}
+  .box.notice .ok:active{transform:scale(.99)}
+  /* Gợi ý mở bằng trình duyệt khi xem trong Messenger, Zalo… */
+  .iab{position:relative;z-index:40;display:flex;align-items:center;gap:10px;padding:9px 12px;background:#1f1d1a;border-bottom:1px solid var(--line);font-size:13px;line-height:1.35;color:var(--muted)}
+  .iab p{margin:0;flex:1}.iab b{color:var(--ink);font-weight:600}
+  .iab .go{flex:none;background:var(--accent);color:var(--accent-ink);border-radius:999px;padding:7px 12px;font-weight:600;text-decoration:none;white-space:nowrap}
+  .iab .x{flex:none;background:none;border:0;color:var(--muted);font-size:15px;padding:6px}
   .box{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px;width:min(460px,100%);max-height:92vh;overflow:auto}
   .box h3{margin:0 0 6px;font-size:18px;letter-spacing:.06em;text-transform:uppercase}
   .box p{margin:0 0 16px;color:var(--muted);font-size:14px}

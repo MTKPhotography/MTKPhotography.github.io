@@ -126,3 +126,11 @@ export const IconLock = (p: P) => (
 export const IconLogout = (p: P) => (
   <svg {...base(p)}><path d="M14.5 4.5H18a1.5 1.5 0 0 1 1.5 1.5v12a1.5 1.5 0 0 1-1.5 1.5h-3.5" /><path d="M10 16.5 5.5 12 10 7.5M5.5 12H15" /></svg>
 );
+/** Tay nắm ⠿ để kéo thẻ */
+export const IconGrip = (p: P) => (
+  <svg {...base(p)} fill="currentColor" stroke="none"><circle cx="9" cy="6" r="1.6" /><circle cx="15" cy="6" r="1.6" /><circle cx="9" cy="12" r="1.6" /><circle cx="15" cy="12" r="1.6" /><circle cx="9" cy="18" r="1.6" /><circle cx="15" cy="18" r="1.6" /></svg>
+);
+/** Mũi tên chuyển cột */
+export const IconMove = (p: P) => (
+  <svg {...base(p)}><path d="M4 12h15" /><path d="m14 6 6 6-6 6" /></svg>
+);

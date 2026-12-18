@@ -22,6 +22,7 @@ import {
   IconSettings,
   IconSparkle,
   IconSun,
+  IconTag,
   IconUsers,
   IconWallet,
   IconX,
@@ -44,6 +45,7 @@ export const ITEMS: Item[] = [
   { href: "/kho-do", label: "Kho đồ", icon: IconBox, staff: true },
   { href: "/kanban", label: "Kanban", icon: IconKanban },
   { href: "/album", label: "Album", icon: IconImage, staff: true },
+  { href: "/bao-gia", label: "Báo giá", icon: IconTag, staff: true },
   { href: "/nhap-nhanh", label: "Nhập nhanh", icon: IconSparkle, ai: true, staff: true },
   { href: "/cai-dat", label: "Cài đặt", icon: IconSettings },
 ];
@@ -78,7 +80,7 @@ export function Logo() {
 
 function subscribeTheme(cb: () => void) {
   const obs = new MutationObserver(cb);
-  obs.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  obs.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "data-theme-mode"] });
   return () => obs.disconnect();
 }
 
@@ -102,7 +104,40 @@ function useTheme() {
     // Lưu lên CRM để mọi máy cùng đổi theo.
     setThemePref(next).catch(() => {});
   };
-  return { theme, set };
+  const mode = useSyncExternalStore(
+    subscribeTheme,
+    () => (document.documentElement.dataset.themeMode as "dark" | "light" | "system" | undefined) ?? theme,
+    () => "dark" as const,
+  );
+  return { theme, mode, set };
+}
+
+const THEME_OPTIONS = [
+  ["light", "Sáng", IconSun],
+  ["dark", "Tối", IconMoon],
+  ["system", "Theo máy", IconMore],
+] as const;
+
+/** 3 nút Sáng / Tối / Theo máy, nút đang dùng được tô sáng. */
+function ThemePicker({ big = false }: { big?: boolean }) {
+  const { mode, set } = useTheme();
+  return (
+    <div className={`grid grid-cols-3 ${big ? "gap-2" : "gap-1 p-2"}`} role="radiogroup" aria-label="Giao diện">
+      {THEME_OPTIONS.map(([v, label, I]) => (
+        <button
+          key={v}
+          type="button"
+          role="radio"
+          aria-checked={mode === v}
+          onClick={() => set(v)}
+          className={`flex flex-col items-center gap-1 border text-xs ${big ? "rounded-2xl py-3 text-sm font-medium" : "rounded-xl py-2"} ${mode === v ? "border-accent bg-accent/10 text-ink" : "border-line hover:bg-bg-alt"}`}
+        >
+          <I size={big ? 20 : 16} />
+          {label}
+        </button>
+      ))}
+    </div>
+  );
 }
 
 const roundBtn = "flex h-10 w-10 items-center justify-center rounded-full border border-line bg-surface text-ink transition-colors hover:bg-bg-alt";
@@ -132,7 +167,6 @@ function Bell({ unread }: { unread: number }) {
 function AccountMenu({ user }: { user: NavUser }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
-  const { set } = useTheme();
   useEffect(() => {
     if (!open) return;
     const close = (e: MouseEvent) => !ref.current?.contains(e.target as Node) && setOpen(false);
@@ -160,14 +194,7 @@ function AccountMenu({ user }: { user: NavUser }) {
           </div>
           <div className="my-1 border-t border-line" />
           <p className="px-3 pt-1 text-xs text-muted">Giao diện</p>
-          <div className="grid grid-cols-3 gap-1 p-2">
-            {([["light", "Sáng", IconSun], ["dark", "Tối", IconMoon], ["system", "Theo máy", IconMore]] as const).map(([v, label, I]) => (
-              <button key={v} type="button" onClick={() => set(v)} className="flex flex-col items-center gap-1 rounded-xl border border-line py-2 text-xs hover:bg-bg-alt">
-                <I size={16} />
-                {label}
-              </button>
-            ))}
-          </div>
+          <ThemePicker />
           <Link href="/cai-dat" onClick={() => setOpen(false)} className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm hover:bg-bg-alt">
             <IconSettings size={17} /> Cài đặt
           </Link>
@@ -302,7 +329,9 @@ export function MobileNav({ ai, ui = DEFAULT_UI, user, unread }: { ai: boolean; 
                   </Link>
                 ))}
             </nav>
-            <Link href="/cai-dat" onClick={() => setSheet(false)} className="mt-2 flex items-center gap-3 rounded-2xl border border-line px-3 py-3.5 font-medium">
+            <p className="mt-4 mb-2 px-1 text-xs font-medium text-muted">Giao diện</p>
+            <ThemePicker big />
+            <Link href="/cai-dat" onClick={() => setSheet(false)} className="mt-3 flex items-center gap-3 rounded-2xl border border-line px-3 py-3.5 font-medium">
               <IconSettings size={21} /> Cài đặt
             </Link>
             <form action={logout} className="mt-2">
