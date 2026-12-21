@@ -111,14 +111,14 @@ export default async function PublicPriceListPage({ params }: Props) {
       </main>
 
       {/* Cần biết: cố định cho mọi bảng giá */}
-      <section className="bg-[#f3f1ec] text-[#141210]">
-        <div className="mx-auto grid max-w-5xl gap-8 px-5 py-12 sm:py-16 md:grid-cols-[1fr_2fr] md:gap-10">
-          <p className="text-[0.72rem] font-medium tracking-[0.18em] uppercase">Cần biết</p>
-          <div className="grid gap-8 sm:grid-cols-2 sm:gap-6">
+      <section className="mx-auto max-w-3xl px-5 pb-10">
+        <div className="grid gap-6 border-t border-[#2f2b27] pt-8 sm:grid-cols-[1fr_2fr] sm:gap-8">
+          <p className="text-[0.7rem] font-medium tracking-[0.18em] text-[#7d7468] uppercase">Cần biết</p>
+          <div className="grid gap-6 sm:grid-cols-2">
             {TERMS.map((t) => (
-              <div key={t.title} className="border-t border-[#141210] pt-5">
-                <h2 className="font-serif text-[1.7rem] leading-none font-normal not-italic tracking-tight uppercase">{t.title}</h2>
-                <p className="mt-3 text-[0.92rem] leading-relaxed text-[#3d3934]">{t.text}</p>
+              <div key={t.title} className="border-t border-[#2f2b27] pt-3">
+                <h2 className="h-display text-[0.95rem] text-[#cfc6b9]">{t.title}</h2>
+                <p className="mt-1.5 text-[0.85rem] leading-relaxed text-[#8c8377]">{t.text}</p>
               </div>
             ))}
           </div>
