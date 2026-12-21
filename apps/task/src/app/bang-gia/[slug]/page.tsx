@@ -29,6 +29,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
+/** Mục "Cần biết" cuối mọi bảng giá (cố định, không sửa trong CRM). */
+const TERMS = [
+  { title: "Đặt cọc", text: "Cọc 50% để giữ lịch, 50% còn lại thanh toán sau ngày chụp." },
+  { title: "Di chuyển", text: "Ngoài nội thành tính phí theo khoảng cách, cộng chi phí thực tế." },
+];
+
 const lines = (s: string) => s.split("\n").map((l) => l.trim()).filter(Boolean);
 
 export default async function PublicPriceListPage({ params }: Props) {
@@ -104,7 +110,22 @@ export default async function PublicPriceListPage({ params }: Props) {
         )}
       </main>
 
-      <footer className="pb-10 text-center text-sm text-[#7d7468]">© MTK Fotography</footer>
+      {/* Cần biết: cố định cho mọi bảng giá */}
+      <section className="bg-[#f3f1ec] text-[#141210]">
+        <div className="mx-auto grid max-w-5xl gap-8 px-5 py-12 sm:py-16 md:grid-cols-[1fr_2fr] md:gap-10">
+          <p className="text-[0.72rem] font-medium tracking-[0.18em] uppercase">Cần biết</p>
+          <div className="grid gap-8 sm:grid-cols-2 sm:gap-6">
+            {TERMS.map((t) => (
+              <div key={t.title} className="border-t border-[#141210] pt-5">
+                <h2 className="font-serif text-[1.7rem] leading-none font-normal not-italic tracking-tight uppercase">{t.title}</h2>
+                <p className="mt-3 text-[0.92rem] leading-relaxed text-[#3d3934]">{t.text}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <footer className="py-8 text-center text-sm text-[#7d7468]">© MTK Fotography</footer>
     </div>
   );
 }
