@@ -8,8 +8,8 @@ import { brand, nav, cta, site, formatDate } from "../../lib/site";
 import { albumCover } from "../../lib/images";
 const albums = (await getCollection("albums")).sort((a, b) => Number(b.data.featured) - Number(a.data.featured) || +b.data.date - +a.data.date);
 ---
-<BaseLayout title="Hình ảnh" description="Album ảnh cưới, pre-wedding và phóng sự ngày cưới tại Đồng Nai." brand={brand} nav={nav} cta={cta}>
-  <PageIntro eyebrow="Album" title="Hình ảnh" italic="những câu chuyện" lead="Mỗi album là một ngày cưới, một câu chuyện riêng. Bấm vào để xem trọn bộ ảnh." />
+<BaseLayout title="Portfolio ảnh cưới" description="Album ảnh cưới, pre-wedding và phóng sự ngày cưới tại Đồng Nai." brand={brand} nav={nav} cta={cta}>
+  <PageIntro eyebrow="Ảnh cưới" title="Portfolio" italic="những câu chuyện" lead="Mỗi album là một ngày cưới, một câu chuyện riêng. Bấm vào để xem trọn bộ ảnh." />
   <section class="list">
     {albums.map((a, i) => (
       <AlbumCard href={`/album/${a.id}/`} cover={albumCover(a.data)} title={a.data.title} index={i % 4}

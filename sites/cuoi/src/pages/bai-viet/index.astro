@@ -11,8 +11,8 @@ const posts = (await getCollection("posts", (p) => !p.data.draft)).sort((a, b) =
 const [top, ...rest] = posts;
 const topCover = top && img(top.data.cover);
 ---
-<BaseLayout title="Bài viết" description="Kinh nghiệm, quy trình và lời khuyên cho cô dâu chú rể chuẩn bị chụp ảnh cưới." brand={brand} nav={nav} cta={cta}>
-  <PageIntro eyebrow="Cẩm nang" title="Bài viết" italic="dành cho cô dâu chú rể" lead="Kinh nghiệm chuẩn bị, quy trình làm việc và những lời khuyên nhỏ cho ngày trọng đại." />
+<BaseLayout title="Blog" description="Kinh nghiệm, quy trình và lời khuyên cho cô dâu chú rể chuẩn bị chụp ảnh cưới." brand={brand} nav={nav} cta={cta}>
+  <PageIntro eyebrow="Cẩm nang" title="Blog" italic="dành cho cô dâu chú rể" lead="Kinh nghiệm chuẩn bị, quy trình làm việc và những lời khuyên nhỏ cho ngày trọng đại." />
   {top && (
     <section class="wrap top reveal">
       <div>

@@ -3,10 +3,10 @@ import BaseLayout from "@photo/theme/components/BaseLayout.astro";
 import { brand, nav, cta, site } from "../lib/site";
 const zaloNum = site.zalo.replace(/\D/g, "");
 ---
-<BaseLayout title="Chọn ảnh" description="Khách hàng của MTK Fotography nhập mã album để xem và chọn ảnh yêu thích." brand={brand} nav={nav} cta={cta}>
+<BaseLayout title="Album – Chọn ảnh" description="Khách hàng của MTK Fotography nhập mã album để xem và chọn ảnh yêu thích." brand={brand} nav={nav} cta={cta}>
   <section class="wrap wrap-narrow page center">
     <p class="eyebrow">dành cho khách hàng của studio</p>
-    <h1><b>Chọn ảnh</b></h1>
+    <h1><b>Album</b></h1>
     <p class="lead">Sau buổi chụp, studio gửi bạn <strong>mã album</strong>. Nhập mã để xem toàn bộ ảnh và đánh dấu những tấm bạn muốn chỉnh sửa kỹ.</p>
 
     <form class="code" action="/xem-anh/" method="get">

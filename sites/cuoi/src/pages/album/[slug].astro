@@ -22,7 +22,7 @@ const cover = albumCover(d);
 const bookPhotos = items.map((it, index) => ({ src: it.src, index })).filter((p) => p.src !== cover);
 ---
 <BaseLayout title={d.title} description={d.description ?? `Album cưới ${d.title}${d.location ? " tại " + d.location : ""}.`} brand={brand} nav={nav} cta={cta}>
-  <div class="wrap top"><a class="back" href="/album/">← Tất cả hình ảnh</a></div>
+  <div class="wrap top"><a class="back" href="/album/">← Portfolio</a></div>
   <header class="wrap center head">
     <p class="eyebrow">{meta}</p>
     <h1>{name}</h1>
