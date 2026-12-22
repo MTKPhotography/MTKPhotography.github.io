@@ -79,6 +79,7 @@ p { margin: 0 0 1em; text-wrap: pretty; }
 .eyebrow { color: var(--accent); margin-bottom: 16px; }
 .lead { color: var(--muted); max-width: 672px; margin: 24px 0 0; }
 .center .lead { margin-inline: auto; }
+.lead + .btn, .lead + .preview { margin-top: 28px; }
 
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
