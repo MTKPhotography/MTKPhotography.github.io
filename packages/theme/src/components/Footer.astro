@@ -21,7 +21,8 @@ const year = new Date().getFullYear();
     </dl>
 
     <nav class="links" aria-label="Liên kết cuối trang">
-      {nav.map((item) => <a href={item.href}>{item.label}</a>)}
+      {/* Logo phía trên đã dẫn về trang chủ nên không lặp lại mục Home */}
+      {nav.filter((item) => item.href !== "/").map((item) => <a href={item.href}>{item.label}</a>)}
       {cta && <a class="green" href={cta.href}>{cta.label}</a>}
       <a class="green" href={zaloUrl} target="_blank" rel="noopener">Nhắn Zalo</a>
     </nav>

@@ -4,7 +4,7 @@ import type { Brand, NavItem } from "./BaseLayout.astro";
 interface Props { brand: Brand; nav: NavItem[]; cta?: NavItem }
 const { brand, nav, cta } = Astro.props;
 const path = Astro.url.pathname;
-const isActive = (href: string) => href !== "/" && path.startsWith(href);
+const isActive = (href: string) => href === "/" ? path === "/" : path.startsWith(href);
 const zaloNum = brand.zalo.replace(/\D/g, "");
 ---
 <header class="site-header">

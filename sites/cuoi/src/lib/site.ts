@@ -15,9 +15,10 @@ export const brand: Brand = {
 };
 
 export const nav: NavItem[] = [
-  { label: "Hình ảnh", href: "/album/" },
-  { label: "Bài viết", href: "/bai-viet/" },
-  { label: "Chọn ảnh", href: "/chon-anh/" },
+  { label: "Home", href: "/" },
+  { label: "Portfolio", href: "/album/" },
+  { label: "Blog", href: "/bai-viet/" },
+  { label: "Album", href: "/chon-anh/" }, // khách nhập mã để xem và chọn ảnh
   // Lối vào app quản lý khách hàng (MTK CRM) cho studio
   ...(site.taskUrl ? [{ label: "CRM", href: "/crm/" }] : []),
 ];
