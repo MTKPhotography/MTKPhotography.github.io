@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { asc, desc, eq } from "drizzle-orm";
 import { chooseCalendar, disconnectGoogle, logout } from "@/app/actions";
-import { deleteTeamAction, saveMemberAction, saveNotifyAction, saveStudioAction, saveTeamAction } from "@/app/settings-actions";
+import { deleteTeamAction, saveContractTemplateAction, saveMemberAction, saveNotifyAction, saveStudioAction, saveTeamAction } from "@/app/settings-actions";
 import { AdminLoginForm } from "@/components/admin-login-form";
 import { ConfirmButton } from "@/components/confirm-button";
 import { IconGoogleCal, IconTrash } from "@/components/icons";
@@ -15,6 +15,7 @@ import { getDb } from "@/db";
 import { activityLog, people, teamMembers, teams, type AccessRole } from "@/db/schema";
 import { googleConfigured, listCalendars, type GCalCalendar } from "@/lib/google";
 import { allowedEmails } from "@/lib/session";
+import { contractText } from "@/lib/contract-template";
 import { getCalendarSettings, getSetting } from "@/lib/settings";
 import { normalizeUi } from "@/lib/ui-prefs";
 import { requireAccess, type Access } from "@/lib/v2/access";
@@ -26,6 +27,7 @@ const fmt = new Intl.DateTimeFormat("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", dat
 
 const TABS = [
   { key: "chung", label: "Chung" },
+  { key: "hop-dong", label: "Hợp đồng" },
   { key: "thong-bao", label: "Thông báo" },
   { key: "thanh-vien", label: "Thành viên" },
   { key: "team", label: "Team" },
@@ -51,6 +53,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
       {tabs.length > 1 && <Tabs active={section} tabs={tabs.map((t) => ({ key: t.key, label: t.label, href: `/cai-dat?section=${t.key}` }))} />}
       <div className="flex flex-col gap-10">
         {section === "chung" && <GeneralTab />}
+        {section === "hop-dong" && <ContractTab />}
         {section === "thong-bao" && <NotifyTab />}
         {section === "thanh-vien" && <MembersTab access={a} />}
         {section === "team" && <TeamsTab edit={sp.sua} />}
@@ -58,6 +61,38 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
         {section === "tai-khoan" && <AccountTab access={a} />}
       </div>
     </div>
+  );
+}
+
+// ---------------- Hợp đồng ----------------
+
+const CONTRACT_FIELDS = [
+  { key: "payment", label: "Điều 2. Thanh toán (phần chữ dưới bảng giá)" },
+  { key: "delivery", label: "Điều 3. Giao sản phẩm" },
+  { key: "reschedule", label: "Điều 4. Đổi lịch, huỷ hợp đồng" },
+  { key: "imageRights", label: "Điều 5. Quyền sử dụng hình ảnh" },
+] as const;
+
+async function ContractTab() {
+  const t = contractText(await getSetting("contract"));
+  return (
+    <section>
+      <SectionTitle>Mẫu hợp đồng</SectionTitle>
+      <p className="-mt-1 mb-3 text-sm text-muted">
+        Các điều chung in trong mọi hợp đồng. Mỗi dòng là một khoản. Xoá trắng một ô rồi Lưu để quay về chữ mặc định. Thông tin khách, buổi chụp, giá được điền tự động; điều khoản riêng (Điều 6) sửa trong từng hợp đồng.
+      </p>
+      <form action={saveContractTemplateAction} className="card flex flex-col gap-4 p-4 sm:p-5">
+        {CONTRACT_FIELDS.map((f) => (
+          <label key={f.key}>
+            <span className="label">{f.label}</span>
+            <textarea name={f.key} defaultValue={t[f.key]} className="field min-h-32" />
+          </label>
+        ))}
+        <div>
+          <button className="btn btn-primary">Lưu mẫu hợp đồng</button>
+        </div>
+      </form>
+    </section>
   );
 }
 

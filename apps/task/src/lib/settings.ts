@@ -1,5 +1,6 @@
 import "server-only";
 import type { UiPrefs } from "./ui-prefs";
+import type { ContractSetting } from "./contract-template";
 import { eq } from "drizzle-orm";
 import { getDb } from "@/db";
 import { settings } from "@/db/schema";
@@ -49,6 +50,7 @@ type SettingMap = {
   banks: BankAccount[];
   tax: TaxSetting;
   studio: StudioSetting;
+  contract: Partial<ContractSetting>;
   notify: NotifyPrefs;
   convertV2: { done: boolean; at: string };
   convertV2Report: unknown;

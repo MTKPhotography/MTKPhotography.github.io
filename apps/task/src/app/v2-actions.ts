@@ -314,3 +314,52 @@ export async function setAlbumStageAction(id: string, stage: "not_started" | "se
   await logActivity(a.name, `Album sang bước ${label}`, al?.title, `/album/${id}`);
   await done(`Album: ${label}`);
 }
+
+// ---------------- Hợp đồng ----------------
+
+/** Lưu Điều 6 (điều khoản riêng) của hợp đồng. */
+export async function saveContractTermsAction(id: string, terms: string): Promise<{ error?: string }> {
+  const a = await requireAccess({ staff: true });
+  if (!z.string().uuid().safeParse(id).success) return { error: "Không tìm thấy lịch chụp" };
+  const db = await getDb();
+  const [b] = await db
+    .update(bookings)
+    .set({ contractTerms: terms.trim().slice(0, 8000) || null, updatedAt: new Date() })
+    .where(eq(bookings.id, id))
+    .returning({ title: bookings.title });
+  if (!b) return { error: "Không tìm thấy lịch chụp" };
+  await logActivity(a.name, "Sửa điều khoản hợp đồng", b.title, `/in/hop-dong/${id}`);
+  revalidatePath(`/in/hop-dong/${id}`);
+  return {};
+}
+
+/** AI soạn Điều 6 từ thông tin lịch chụp (chưa lưu, chủ studio sửa rồi bấm Lưu). */
+export async function draftContractTermsAction(id: string, current: string): Promise<{ text?: string; error?: string }> {
+  await requireAccess({ staff: true });
+  if (!z.string().uuid().safeParse(id).success) return { error: "Không tìm thấy lịch chụp" };
+  const { getBooking } = await import("@/lib/v2/bookings");
+  const { AiNotConfiguredError, AiRefusedError, draftContractTerms } = await import("@/lib/ai");
+  const d = await getBooking(id);
+  if (!d) return { error: "Không tìm thấy lịch chụp" };
+  const vnd = (n: number) => `${new Intl.NumberFormat("vi-VN").format(n)} ₫`;
+  const info = [
+    `Tiêu đề: ${d.booking.title}`,
+    `Gói: ${d.pkg?.name ?? d.booking.packageName ?? "Tuỳ chỉnh"} · Giá ${vnd(d.booking.price)} · Tổng ${vnd(d.total)}`,
+    ...d.sessions.map(
+      (s, i) =>
+        `Buổi ${i + 1}: ${s.dueDate ?? "chưa có ngày"} ${s.dueTime ?? ""}${s.endTime ? `–${s.endTime}` : ""} tại ${[s.address, s.brideAddress && `nhà cô dâu ${s.brideAddress}`, s.groomAddress && `nhà chú rể ${s.groomAddress}`].filter(Boolean).join(", ") || "chưa rõ"}`,
+    ),
+    d.extras.length ? `Dịch vụ thêm: ${d.extras.map((e) => `${e.name} x${e.qty} (${vnd(e.price * e.qty)})`).join("; ")}` : null,
+    d.booking.notes ? `Ghi chú: ${d.booking.notes}` : null,
+  ]
+    .filter(Boolean)
+    .join("\n");
+  try {
+    return { text: await draftContractTerms(info, current) };
+  } catch (e) {
+    if (e instanceof AiNotConfiguredError) return { error: "Chưa cài API key AI (ANTHROPIC_API_KEY). Thêm key trên Vercel rồi thử lại." };
+    if (e instanceof AiRefusedError) return { error: e.message };
+    console.error("[contract-terms]", e);
+    return { error: "AI đang bận hoặc gặp lỗi, bạn thử lại sau ít phút nhé." };
+  }
+}

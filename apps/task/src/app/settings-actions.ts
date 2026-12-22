@@ -5,6 +5,7 @@ import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { getDb } from "@/db";
 import { ACCESS_ROLES, people, teamMembers, teams, type AccessRole } from "@/db/schema";
+import { CONTRACT_DEFAULTS } from "@/lib/contract-template";
 import { getSetting, setSetting } from "@/lib/settings";
 import { requireAccess } from "@/lib/v2/access";
 import { logActivity, NOTIFY_TYPES } from "@/lib/v2/notify";
@@ -20,6 +21,20 @@ const done = async (msg: string) => {
 const str = (fd: FormData, k: string, max = 300) => String(fd.get(k) ?? "").trim().slice(0, max);
 
 // ---------------- Chung ----------------
+
+/** Chữ các điều chung của hợp đồng. Ô để trống = dùng chữ mặc định. */
+export async function saveContractTemplateAction(fd: FormData) {
+  const a = await requireAccess({ staff: true });
+  const keys = Object.keys(CONTRACT_DEFAULTS) as (keyof typeof CONTRACT_DEFAULTS)[];
+  const value: Record<string, string> = {};
+  for (const k of keys) {
+    const t = str(fd, k, 4000);
+    if (t && t !== CONTRACT_DEFAULTS[k]) value[k] = t;
+  }
+  await setSetting("contract", value);
+  await logActivity(a.name, "Sửa mẫu hợp đồng", "Hợp đồng", "/cai-dat?section=hop-dong");
+  await done("Đã lưu mẫu hợp đồng");
+}
 
 export async function saveStudioAction(fd: FormData) {
   const a = await requireAccess({ staff: true });

@@ -58,6 +58,9 @@ export default async function BookingDetailPage({ params }: { params: Promise<{ 
             <Link href={`/lich-chup/${b.id}/sua`} className="btn btn-ghost">
               Sửa
             </Link>
+            <Link href={`/in/hop-dong/${b.id}`} className="btn btn-ghost">
+              Hợp đồng
+            </Link>
             <form action={cancelBookingAction.bind(null, b.id, !cancelled)}>
               <ConfirmButton message={cancelled ? "Khôi phục lịch chụp này?" : "Huỷ lịch chụp này? Các buổi chụp sẽ bị gỡ khỏi Google Calendar."} className="btn btn-ghost">
                 {cancelled ? "Khôi phục" : "Huỷ lịch chụp"}

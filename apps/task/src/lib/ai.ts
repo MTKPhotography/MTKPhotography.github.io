@@ -103,3 +103,110 @@ export async function extractTasks(input: {
   }
   return response.parsed_output;
 }
+
+// ================= Điền lịch chụp từ chat / ảnh =================
+
+const BookingSessionSchema = z.object({
+  date: z.string().nullable().describe("YYYY-MM-DD, đã quy đổi từ cách nói tương đối dựa trên ngày hôm nay"),
+  time: z.string().nullable().describe("Giờ bắt đầu HH:MM 24 giờ, null nếu không nói"),
+  end_time: z.string().nullable().describe("Giờ kết thúc HH:MM 24 giờ, null nếu không nói"),
+  address: z.string().nullable().describe("Địa điểm chụp chung (nhà hàng, nhà thờ, studio...)"),
+  bride_address: z.string().nullable().describe("Địa chỉ nhà cô dâu nếu có"),
+  groom_address: z.string().nullable().describe("Địa chỉ nhà chú rể nếu có"),
+  label: z.string().nullable().describe("Tên buổi, ví dụ 'Lễ gia tiên', 'Lễ nhà thờ', 'Tiệc tối'"),
+});
+
+const BookingExtractSchema = z.object({
+  summary: z.string().describe("1-2 câu tóm tắt nội dung"),
+  title: z.string().describe("Tiêu đề ngắn: loại buổi chụp + tên khách, ví dụ 'Chụp ngày cưới - Lan & Minh'"),
+  client_name: z.string().nullable().describe("Tên khách (cô dâu & chú rể nếu là cưới)"),
+  phone: z.string().nullable().describe("Số điện thoại khách, chỉ chữ số"),
+  email: z.string().nullable(),
+  package: z.string().nullable().describe("Tên gói chụp, phải là một trong các gói có sẵn nếu khớp, null nếu không rõ"),
+  price: z.number().int().nullable().describe("Giá buổi chụp đã chốt (đồng), chưa gồm dịch vụ thêm; null nếu chưa nói giá"),
+  sessions: z.array(BookingSessionSchema).describe("Mỗi buổi/lễ ở thời gian hoặc địa điểm khác nhau là một phần tử"),
+  extras: z
+    .array(z.object({ name: z.string(), qty: z.number().int(), price: z.number().int().nullable() }))
+    .describe("Dịch vụ thêm / phụ phí khách đặt (album, thêm giờ, phụ phí đi tỉnh...). Ưu tiên dùng đúng tên dịch vụ có sẵn"),
+  deposit: z.number().int().nullable().describe("Số tiền khách đã/ sẽ cọc nếu có nhắc (đồng)"),
+  notes: z.string().nullable().describe("Chi tiết hữu ích khi đi chụp: trang phục, số người, yêu cầu riêng, cọc..."),
+  uncertain: z.string().nullable().describe("Điều chưa rõ cần hỏi lại khách, null nếu không có"),
+});
+
+export type BookingExtract = z.infer<typeof BookingExtractSchema>;
+
+export async function extractBooking(input: {
+  text: string;
+  images: IntakeImage[];
+  packages: string[];
+  addOns: string[];
+}): Promise<BookingExtract> {
+  const anthropic = getClient();
+  const today = todayYmd();
+  const content: Anthropic.Beta.BetaContentBlockParam[] = input.images.map((img) => ({
+    type: "image",
+    source: { type: "base64", media_type: img.mediaType, data: img.data },
+  }));
+  content.push({
+    type: "text",
+    text: input.text.trim() ? `Nội dung hội thoại / ghi chú:\n\n${input.text.trim()}` : "Hãy đọc (các) ảnh ở trên.",
+  });
+
+  const response = await anthropic.beta.messages.parse({
+    model: MODEL,
+    max_tokens: 16000,
+    betas: ["server-side-fallback-2026-07-01"],
+    fallbacks: "default",
+    output_config: { effort: "medium", format: betaZodOutputFormat(BookingExtractSchema) },
+    system: `Bạn là trợ lý của MTK Fotography, studio chụp ảnh cưới, pre-wedding, sự kiện ở Việt Nam.
+Chủ studio đưa vào đoạn chat với khách (Zalo, Messenger...) và/hoặc ảnh chụp màn hình, phiếu đặt lịch, giấy báo hỷ.
+Nhiệm vụ: trích thông tin để điền vào form tạo lịch chụp (sau đó dùng để làm hợp đồng).
+
+Hôm nay là ${weekdayLong(today)}, ${today} (giờ Việt Nam). Quy đổi mọi ngày tương đối ra YYYY-MM-DD; ngày đã qua trong năm nay mà là hẹn sắp tới thì hiểu là năm sau.
+Gói chụp có sẵn: ${input.packages.length ? input.packages.join(", ") : "(chưa có)"}.
+Dịch vụ thêm có sẵn: ${input.addOns.length ? input.addOns.join(", ") : "(chưa có)"}.
+
+Quy tắc:
+- Chỉ ghi thông tin có trong nội dung. Không bịa số điện thoại, địa chỉ, giờ, giá. Không chắc thì để null và ghi vào "uncertain".
+- "Mình", "em", "anh/chị" phía studio là chủ studio; khách là người còn lại.
+- Giá: dùng con số đã chốt cuối cùng; "8tr5" = 8500000, "12 triệu" = 12000000, "500k" = 500000.
+- Một ngày cưới có nhiều lễ (gia tiên, nhà thờ, tiệc) ở giờ/địa điểm khác nhau thì tách thành nhiều buổi.`,
+    messages: [{ role: "user", content }],
+  });
+
+  if (response.stop_reason === "refusal") {
+    throw new AiRefusedError("AI không xử lý được nội dung này. Bạn thử nhập tay giúp mình nhé.");
+  }
+  if (!response.parsed_output) throw new Error("AI trả về kết quả không đúng định dạng, bạn thử lại nhé.");
+  return response.parsed_output;
+}
+
+// ================= Soạn điều khoản riêng cho hợp đồng =================
+
+export async function draftContractTerms(info: string, current: string): Promise<string> {
+  const anthropic = getClient();
+  const response = await anthropic.messages.create({
+    model: MODEL,
+    max_tokens: 4000,
+    output_config: { effort: "low" },
+    system: `Bạn soạn "Điều 6. Điều khoản riêng" cho hợp đồng dịch vụ chụp ảnh của MTK Fotography (Bên A: studio, Bên B: khách).
+Các điều chung đã có sẵn trong hợp đồng: dịch vụ, giá và cọc 50%, giao sản phẩm, đổi/huỷ lịch, quyền sử dụng hình ảnh. Không lặp lại các điều đó.
+Chỉ viết các điều khoản riêng cho buổi chụp này dựa trên thông tin được cung cấp: ví dụ nhiều buổi/lễ, lễ nhà thờ, chụp nhiều địa điểm, đi tỉnh, dịch vụ thêm, yêu cầu đặc biệt trong ghi chú.
+Viết tiếng Việt, giọng hợp đồng, ngắn gọn, mỗi khoản một dòng bắt đầu bằng "6.1.", "6.2."... Tối đa 6 khoản. Không bịa số tiền hay thời gian không có trong thông tin.
+Chỉ trả về nội dung các khoản, không tiêu đề, không markdown, không lời dẫn.`,
+    messages: [
+      {
+        role: "user",
+        content: `Thông tin lịch chụp:\n${info}${current.trim() ? `\n\nBản nháp hiện tại (giữ ý, viết lại cho chuẩn):\n${current.trim()}` : ""}`,
+      },
+    ],
+  });
+  if (response.stop_reason === "refusal") throw new AiRefusedError("AI không soạn được nội dung này, bạn viết tay giúp mình nhé.");
+  const text = response.content
+    .filter((b): b is Anthropic.TextBlock => b.type === "text")
+    .map((b) => b.text)
+    .join("")
+    .trim();
+  if (!text) throw new Error("AI chưa trả về nội dung, bạn thử lại nhé.");
+  return text;
+}

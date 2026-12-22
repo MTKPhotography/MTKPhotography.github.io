@@ -495,6 +495,8 @@ export const bookings = pgTable(
     notes: text("notes"),
     /** studio = khách của tiệm, partner = show tiệm đối tác thuê */
     kind: text("kind").$type<TaskKind>().notNull().default("studio"),
+    /** Điều khoản riêng in trong hợp đồng (Điều 6) */
+    contractTerms: text("contract_terms"),
     cancelledAt: timestamp("cancelled_at", { withTimezone: true }),
     legacyKey: text("legacy_key").unique(),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),

@@ -5,6 +5,8 @@ import { useMemo, useState, useTransition } from "react";
 import { saveBookingAction, type BookingPayload } from "@/app/v2-actions";
 import { IconPlus, IconTrash } from "@/components/icons";
 import { MoneyInput } from "@/components/money-input";
+import { AiFill } from "@/components/v2/ai-fill";
+import type { BookingFill } from "@/app/api/ai/booking-fill/route";
 import type { BookingFormData } from "@/lib/v2/form-data";
 
 type Sess = { id?: string; date: string; time: string; endTime: string; address: string; brideAddress: string; groomAddress: string };
@@ -157,12 +159,39 @@ export function BookingWizard({ data, initial }: { data: BookingFormData; initia
     else submit();
   };
 
+  const applyAi = (f: BookingFill) => {
+    const p = data.packages.find((x) => x.id === f.packageId);
+    const sessions = (f.sessions.length ? f.sessions : v.sessions).map((s, _i, all) => ({
+      ...s,
+      endTime: s.endTime || (s.time && p ? addMin(s.time, p.duration) : ""),
+      address: s.address || (all.length === 1 && p?.location ? p.location : ""),
+    }));
+    setV((cur) => ({
+      ...cur,
+      title: f.title || cur.title,
+      clientId: f.clientId ?? cur.clientId,
+      packageId: f.packageId ?? cur.packageId,
+      price: f.price ?? cur.price,
+      sessions,
+      extras: f.extras.length ? f.extras : cur.extras,
+      notes: [cur.notes.trim(), f.notes].filter(Boolean).join("\n"),
+    }));
+    if (f.clientId) setClientMode("existing");
+    else if (f.newClient) {
+      setClientMode("new");
+      setNewClient(f.newClient);
+    }
+    setErr(null);
+    setStep(0);
+  };
+
   const filteredClients = data.clients.filter((c) => !clientQ.trim() || `${c.name} ${c.phone ?? ""}`.toLowerCase().includes(clientQ.toLowerCase()));
   const brideGroom = pkg?.locationMode === "bride_groom";
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_18rem]">
       <div className="min-w-0">
+        {!v.id && <AiFill onFill={applyAi} />}
         <ol className="mb-5 flex gap-1 overflow-x-auto">
           {STEPS.map((label, i) => (
             <li key={label}>
