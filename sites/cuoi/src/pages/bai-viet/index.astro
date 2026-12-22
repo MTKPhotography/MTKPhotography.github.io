@@ -1,22 +1,48 @@
 ---
 import { getCollection } from "astro:content";
+import { Image } from "astro:assets";
 import BaseLayout from "@photo/theme/components/BaseLayout.astro";
 import PageIntro from "@photo/theme/components/PageIntro.astro";
+import CallToAction from "@photo/theme/components/CallToAction.astro";
 import PostCard from "@photo/theme/components/PostCard.astro";
-import { brand, nav, cta } from "../../lib/site";
+import { brand, nav, cta, site, formatDate } from "../../lib/site";
 import { img } from "../../lib/images";
 const posts = (await getCollection("posts", (p) => !p.data.draft)).sort((a, b) => +b.data.date - +a.data.date);
+const [top, ...rest] = posts;
+const topCover = top && img(top.data.cover);
 ---
 <BaseLayout title="Bài viết" description="Kinh nghiệm, quy trình và lời khuyên cho cô dâu chú rể chuẩn bị chụp ảnh cưới." brand={brand} nav={nav} cta={cta}>
-  <PageIntro eyebrow="dành cho cô dâu chú rể" title="Bài viết" lead="Kinh nghiệm chuẩn bị, quy trình làm việc và những lời khuyên nhỏ cho ngày trọng đại." />
-  <section class="wrap list">
-    {posts.map((p) => (
-      <PostCard href={`/bai-viet/${p.id}/`} cover={img(p.data.cover)} title={p.data.title} excerpt={p.data.excerpt} date={p.data.date} />
-    ))}
-  </section>
+  <PageIntro eyebrow="Cẩm nang" title="Bài viết" italic="dành cho cô dâu chú rể" lead="Kinh nghiệm chuẩn bị, quy trình làm việc và những lời khuyên nhỏ cho ngày trọng đại." />
+  {top && (
+    <section class="wrap top reveal">
+      <div>
+        <p class="label date">{formatDate(top.data.date)}</p>
+        <h2>{top.data.title}</h2>
+        {top.data.excerpt && <p class="lead">{top.data.excerpt}</p>}
+        <a class="btn" href={`/bai-viet/${top.id}/`}>Đọc bài</a>
+      </div>
+      {topCover && <a class="ph" href={`/bai-viet/${top.id}/`} tabindex="-1" aria-hidden="true"><Image src={topCover} alt="" widths={[600, 1000]} sizes="(min-width: 900px) 50vw, 100vw" loading="eager" /></a>}
+    </section>
+  )}
+  {rest.length > 0 && (
+    <section class="wrap list">
+      {rest.map((p, i) => (
+        <PostCard href={`/bai-viet/${p.id}/`} cover={img(p.data.cover)} title={p.data.title} excerpt={p.data.excerpt} date={p.data.date} index={i % 3} />
+      ))}
+    </section>
+  )}
+  <CallToAction zalo={site.zalo} cta={cta} />
 </BaseLayout>
 <style>
-  .list { display: grid; gap: 48px 28px; grid-template-columns: 1fr; padding-bottom: var(--section); }
-  @media (min-width: 700px) { .list { grid-template-columns: repeat(2, 1fr); } }
-  @media (min-width: 1000px) { .list { grid-template-columns: repeat(3, 1fr); } }
+  .top { display: grid; gap: 28px; align-items: center; padding-bottom: 64px; }
+  .top .ph { display: block; aspect-ratio: 4 / 3; overflow: hidden; background: var(--placeholder); }
+  .top .ph :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .top .btn { margin-top: 28px; }
+  .top .lead { margin-top: 16px; }
+  .date { color: var(--muted); margin-bottom: 12px; }
+  .list { display: grid; gap: 48px 32px; padding-block: 64px var(--section); }
+  .list::before { content: ""; grid-column: 1 / -1; height: 1px; background: var(--line); margin-bottom: 16px; }
+  @media (min-width: 700px) { .list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 900px) { .top { grid-template-columns: 1fr 1fr; gap: 64px; } .top .ph { order: 2; } }
+  @media (max-width: 899px) { .top .ph { order: -1; } }
 </style>

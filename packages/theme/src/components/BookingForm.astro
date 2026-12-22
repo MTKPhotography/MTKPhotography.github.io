@@ -104,12 +104,12 @@ const tel = phone.replace(/[^\d+]/g, "");
 
 <style>
   .booking { display: grid; gap: 24px; }
-  .title { margin: 0 0 4px; font-size: clamp(1.5rem, 3vw, 2rem); }
+  .title { margin: 0 0 4px; font-size: clamp(22px, 2.8vw, 28px); }
   .row2 { display: grid; gap: 24px; align-items: start; }
   @media (min-width: 640px) { .row2 { grid-template-columns: 1fr 1fr; } }
   .field { display: grid; gap: 12px; }
   label { display: grid; gap: 10px; }
-  label span { font-size: .74rem; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; color: var(--text); }
+  label span { font: 400 12px/1.5 var(--font-label); letter-spacing: 1px; text-transform: uppercase; color: var(--text); }
   input, select, textarea {
     width: 100%; min-height: 52px; padding: 12px 16px;
     font: inherit; color: var(--text);
@@ -118,19 +118,19 @@ const tel = phone.replace(/[^\d+]/g, "");
   }
   input::placeholder, textarea::placeholder { color: #a7a29a; }
   input:disabled { background: var(--bg); color: var(--muted); cursor: not-allowed; }
-  textarea { resize: vertical; min-height: 150px; }
-  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--text); }
+  textarea { resize: vertical; min-height: 120px; }
+  input:focus, select:focus, textarea:focus { outline: 1px solid var(--accent); outline-offset: 0; border-color: var(--accent); }
   input[aria-invalid="true"], select[aria-invalid="true"] { border-color: #a33a2c; }
   .check { display: flex; align-items: center; gap: 10px; font-size: .92rem; color: var(--muted); cursor: pointer; width: fit-content; }
-  .check input { width: 18px; height: 18px; min-height: 0; padding: 0; margin: 0; accent-color: var(--text); cursor: pointer; }
-  .lbl, .pkg :global(.lbl) { font-size: .74rem; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; color: var(--text); }
+  .check input { width: 18px; height: 18px; min-height: 0; padding: 0; margin: 0; accent-color: var(--accent); cursor: pointer; }
+  .lbl, .pkg :global(.lbl) { font: 400 12px/1.5 var(--font-label); letter-spacing: 1px; text-transform: uppercase; color: var(--text); }
   .pkg { display: grid; gap: 14px; padding: 18px; background: var(--surface, #faf8f5); border: 1px solid var(--line); border-radius: var(--radius); }
   .pkg :global(.desc) { margin: 0; color: var(--muted); font-size: .95rem; line-height: 1.6; white-space: pre-line; }
   .pkg :global(.meta) { margin: 0; font-size: .92rem; }
   .pkg :global(.extras) { display: grid; gap: 10px; }
   .pkg :global(.extra) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font-size: .95rem; }
   .pkg :global(.extra label) { flex: 1 1 12rem; display: flex; align-items: center; gap: 10px; color: var(--text); cursor: pointer; }
-  .pkg :global(.extra input[type="checkbox"]) { width: 18px; height: 18px; margin: 0; accent-color: var(--text); }
+  .pkg :global(.extra input[type="checkbox"]) { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
   .pkg :global(.extra .price) { color: var(--muted); font-size: .88rem; white-space: nowrap; }
   .pkg :global(.extra input[type="number"]) { width: 72px; min-height: 40px; padding: 6px 10px; font: inherit; color: var(--text); background: #fff; border: 1px solid var(--line); border-radius: var(--radius); }
   .slots { display: grid; gap: 12px; }
@@ -139,7 +139,7 @@ const tel = phone.replace(/[^\d+]/g, "");
     min-height: 44px; min-width: 76px; padding: 8px 14px; font: inherit; font-variant-numeric: tabular-nums;
     color: var(--text); background: #fff; border: 1px solid var(--line); border-radius: var(--radius); cursor: pointer;
   }
-  .chips :global(button[aria-checked="true"]) { background: var(--text); border-color: var(--text); color: #fff; }
+  .chips :global(button[aria-checked="true"]) { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
   .slots .hint { margin: 0; font-size: .9rem; color: var(--muted); }
   .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
   .error { margin: 0; padding: 12px 16px; background: #f0dcd7; color: #8a2f23; font-size: .92rem; }

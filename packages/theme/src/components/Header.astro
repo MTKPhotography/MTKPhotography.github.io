@@ -1,121 +1,80 @@
 ---
 import Logo from "./Logo.astro";
 import type { Brand, NavItem } from "./BaseLayout.astro";
-interface Props { brand: Brand; nav: NavItem[]; overlay?: boolean; cta?: NavItem }
-const { brand, nav, overlay = false, cta } = Astro.props;
+interface Props { brand: Brand; nav: NavItem[]; cta?: NavItem }
+const { brand, nav, cta } = Astro.props;
 const path = Astro.url.pathname;
 const isActive = (href: string) => href !== "/" && path.startsWith(href);
 const zaloNum = brand.zalo.replace(/\D/g, "");
 ---
-<header class:list={["site-header", { overlay }]} data-overlay={overlay ? "" : undefined}>
-  <div class="wrap bar">
+<header class="site-header">
+  <div class="bar">
     <a href="/" class="home" aria-label={`${brand.name} – Trang chủ`}>
-      <Logo name={brand.name} logo={brand.logo} logoLight={brand.logoLight} tone={overlay ? "auto" : "dark"} />
+      <Logo name={brand.name} logo={brand.logo} logoLight={brand.logoLight} />
     </a>
     <nav id="menu-chinh" class="nav" aria-label="Menu chính">
       {nav.map((item) => (
         <a href={item.href} aria-current={isActive(item.href) ? "page" : undefined}>{item.label}</a>
       ))}
       {cta ? (
-        <a class="cta" href={cta.href} aria-current={isActive(cta.href) ? "page" : undefined}>{cta.label}</a>
+        <a class="btn cta" href={cta.href} aria-current={isActive(cta.href) ? "page" : undefined}>{cta.label}</a>
       ) : (
-        <a class="cta" href={`https://zalo.me/${zaloNum}`} target="_blank" rel="noopener">Nhắn cho studio</a>
+        <a class="btn cta" href={`https://zalo.me/${zaloNum}`} target="_blank" rel="noopener">Nhắn cho studio</a>
       )}
     </nav>
-    <button class="menu-toggle" aria-expanded="false" aria-controls="menu-chinh">
-      <span class="visually-hidden">Mở menu</span>
+    <button class="menu-toggle" aria-expanded="false" aria-controls="menu-chinh" aria-label="Mở menu">
       <span class="bars" aria-hidden="true"></span>
     </button>
   </div>
 </header>
 
 <style>
-  .site-header {
-    position: sticky; top: 0; z-index: 40;
-    background: var(--header-bg);
-    border-bottom: 1px solid var(--line);
-    color: var(--text);
-    transition: transform .35s ease, background .3s, color .3s, border-color .3s;
+  .site-header { position: sticky; top: 0; z-index: 55; height: var(--header-h); }
+  /* Nền mờ đặt ở lớp giả để menu phủ kín màn hình trên điện thoại không bị bó trong thanh này */
+  .site-header::before {
+    content: ""; position: absolute; inset: 0; background: hsl(40 20% 97% / .95);
+    -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: 0 1px 2px rgb(0 0 0 / .05);
   }
-  /* Cuộn xuống: ẩn thanh menu; cuộn lên: hiện lại */
-  .site-header.hide { transform: translateY(-100%); }
-  /* Kiểu đè lên ảnh (nếu trang nào bật overlay) */
-  .site-header.overlay { position: fixed; left: 0; right: 0; background: linear-gradient(180deg, rgb(0 0 0 / .55), transparent); border-color: transparent; color: #fff; }
-  .site-header.overlay.scrolled, .site-header.overlay.menu-open { background: var(--header-bg); border-color: var(--line); color: var(--text); }
-
-  .bar { display: flex; align-items: center; justify-content: space-between; min-height: var(--header-h); gap: 24px; }
-  .home :global(.logo-light) { display: none; }
-  .overlay:not(.scrolled):not(.menu-open) .home :global(.logo-dark) { display: none; }
-  .overlay:not(.scrolled):not(.menu-open) .home :global(.logo-light) { display: block; }
-  .home { text-decoration: none; display: flex; align-items: center; flex: none; }
-
-  /* Menu nằm bên phải */
-  .nav { display: flex; align-items: center; gap: clamp(18px, 2.2vw, 32px); margin-left: auto; }
-  .nav a {
-    font-size: .86rem; font-weight: 500; letter-spacing: .06em; text-transform: uppercase;
-    text-decoration: none; padding-block: 6px; border-bottom: 1px solid transparent;
-  }
-  .nav a:hover, .nav a[aria-current="page"] { border-color: currentColor; }
-  .nav .cta {
-    display: inline-flex; align-items: center; min-height: 44px; padding: 0 22px; margin-left: 4px;
-    border-radius: var(--pill); border: 1px solid var(--text);
-    background: var(--text); color: var(--header-bg); font-weight: 600;
-  }
-  .nav .cta:hover, .nav .cta[aria-current="page"] { background: transparent; color: var(--text); border-color: var(--text); }
-  .overlay:not(.scrolled):not(.menu-open) .nav .cta { background: transparent; color: #fff; border-color: #fff; }
+  .bar { position: relative; max-width: 1400px; height: 100%; margin-inline: auto; padding-inline: var(--gutter); display: flex; align-items: center; justify-content: space-between; }
+  .home { position: relative; z-index: 2; text-decoration: none; flex: none; }
+  .nav { display: flex; align-items: center; gap: 32px; }
+  .nav a { font: 400 12px/1.5 var(--font-label); letter-spacing: 1px; text-transform: uppercase; text-decoration: none; }
+  .nav a:not(.btn) { padding-block: 12px; transition: color .3s; }
+  .nav a:not(.btn):hover, .nav a[aria-current="page"]:not(.btn) { color: var(--accent); }
+  .nav .cta { min-height: 36px; padding: 6px 16px; }
   .menu-toggle { display: none; }
 
-  @media (max-width: 860px) {
-    .bar { min-height: 68px; }
-    .menu-toggle {
-      display: grid; place-items: center; width: 44px; height: 44px; margin-right: -10px;
-      background: none; border: 0; cursor: pointer; color: inherit;
-    }
-    .bars, .bars::before, .bars::after {
-      display: block; width: 22px; height: 1.5px; background: currentColor; position: relative; transition: transform .25s;
-    }
+  @media (max-width: 1023px) {
+    .menu-toggle { position: relative; z-index: 2; display: grid; place-items: center; width: 44px; height: 44px; margin-right: -10px; background: none; border: 0; cursor: pointer; }
+    .bars, .bars::before, .bars::after { display: block; width: 22px; height: 1px; background: currentColor; position: relative; transition: transform .3s var(--ease), background-color .2s; }
     .bars::before, .bars::after { content: ""; position: absolute; left: 0; }
     .bars::before { top: -7px; }
     .bars::after { top: 7px; }
-    .menu-toggle[aria-expanded="true"] .bars { background: transparent; }
-    .menu-toggle[aria-expanded="true"] .bars::before { transform: translateY(7px) rotate(45deg); }
-    .menu-toggle[aria-expanded="true"] .bars::after { transform: translateY(-7px) rotate(-45deg); }
+    [aria-expanded="true"] .bars { background: transparent; }
+    [aria-expanded="true"] .bars::before { transform: translateY(7px) rotate(45deg); }
+    [aria-expanded="true"] .bars::after { transform: translateY(-7px) rotate(-45deg); }
     .nav {
-      position: absolute; left: 0; right: 0; top: 100%; margin: 0;
-      flex-direction: column; align-items: stretch; gap: 0; padding: 8px var(--gutter) 24px;
-      background: var(--header-bg); color: var(--text); border-bottom: 1px solid var(--line);
-      display: none;
+      position: fixed; inset: 0; z-index: 1; flex-direction: column; justify-content: center; gap: 12px;
+      background: var(--bg) var(--grain); overflow-y: auto;
+      transform: translateX(100%); visibility: hidden; transition: transform .3s ease-out, visibility 0s .3s;
     }
-    .nav.open { display: flex; }
-    .nav a { padding-block: 16px; border-bottom: 1px solid var(--line); font-size: .95rem; }
-    .nav .cta { justify-content: center; margin: 20px 0 0; min-height: 50px; border-radius: var(--pill); }
+    .nav.open { transform: none; visibility: visible; transition: transform .3s ease-out; }
+    .nav a:not(.btn) { padding: 14px 24px; font-size: 15px; }
+    .nav .cta { min-height: 48px; padding-inline: 40px; margin-top: 20px; font-size: 13px; }
   }
 </style>
 
 <script>
-  const header = document.querySelector<HTMLElement>(".site-header");
   const btn = document.querySelector<HTMLButtonElement>(".menu-toggle");
   const nav = document.getElementById("menu-chinh");
-  btn?.addEventListener("click", () => {
-    const open = btn.getAttribute("aria-expanded") === "true";
-    btn.setAttribute("aria-expanded", String(!open));
-    nav?.classList.toggle("open", !open);
-    header?.classList.toggle("menu-open", !open);
-  });
-  // Cuộn xuống thì ẩn thanh menu, cuộn lên thì hiện lại
-  let lastY = window.scrollY;
-  window.addEventListener("scroll", () => {
-    const y = window.scrollY;
-    if (!header || header.classList.contains("menu-open")) { lastY = y; return; }
-    const delta = y - lastY;
-    if (y < header.offsetHeight) header.classList.remove("hide");
-    else if (delta > 6) header.classList.add("hide");
-    else if (delta < -6) header.classList.remove("hide");
-    if (Math.abs(delta) > 6) lastY = y;
-  }, { passive: true });
-  if (header?.hasAttribute("data-overlay")) {
-    const onScroll = () => header.classList.toggle("scrolled", window.scrollY > 40);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-  }
+  const set = (open: boolean) => {
+    btn?.setAttribute("aria-expanded", String(open));
+    btn?.setAttribute("aria-label", open ? "Đóng menu" : "Mở menu");
+    nav?.classList.toggle("open", open);
+    document.documentElement.style.overflow = open ? "hidden" : "";
+  };
+  btn?.addEventListener("click", () => set(btn.getAttribute("aria-expanded") !== "true"));
+  nav?.addEventListener("click", (e) => { if ((e.target as HTMLElement).closest("a")) set(false); });
+  addEventListener("keydown", (e) => { if (e.key === "Escape" && nav?.classList.contains("open")) { set(false); btn?.focus(); } });
+  matchMedia("(min-width: 1024px)").addEventListener("change", () => set(false));
 </script>

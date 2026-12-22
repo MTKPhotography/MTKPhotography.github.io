@@ -40,3 +40,7 @@ export const localBusiness = {
   areaServed: ["Đồng Nai", "Bình Phước"],
   address: { "@type": "PostalAddress", addressLocality: "Phường Bình Phước", addressRegion: "Đồng Nai", addressCountry: "VN" },
 };
+
+/** Tên album gõ IN HOA hết thì hiện dạng "Minh Anh & Nguyễn Hương" ở trang chi tiết (dữ liệu gốc giữ nguyên). */
+export const prettyName = (t: string) =>
+  t === t.toUpperCase() ? t.toLowerCase().replace(/(^|[\s&(–-])(\p{L})/gu, (_, a, b) => a + b.toUpperCase()) : t;

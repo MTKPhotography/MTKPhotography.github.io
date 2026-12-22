@@ -1,8 +1,10 @@
 ---
 import { getCollection, render } from "astro:content";
 import BaseLayout from "@photo/theme/components/BaseLayout.astro";
+import Book from "@photo/theme/components/Book.astro";
+import CallToAction from "@photo/theme/components/CallToAction.astro";
 import Gallery from "@photo/theme/components/Gallery.astro";
-import { brand, nav, cta, formatDate, site } from "../../lib/site";
+import { brand, nav, cta, formatDate, prettyName, site } from "../../lib/site";
 import { albumCover, albumImages, orderPaths } from "../../lib/images";
 
 export async function getStaticPaths() {
@@ -15,34 +17,36 @@ const d = album.data;
 const photos = albumImages(orderPaths(d.images, d.sortByName));
 const items = (photos.length ? photos : [albumCover(d)]).map((src, i) => ({ src, alt: `${d.title} – ảnh ${i + 1}` }));
 const meta = [d.location, formatDate(d.date)].filter(Boolean).join(", ");
-const zaloNum = site.zalo.replace(/\D/g, "");
+const name = prettyName(d.title);
+const cover = albumCover(d);
+const bookPhotos = items.map((it, index) => ({ src: it.src, index })).filter((p) => p.src !== cover);
 ---
 <BaseLayout title={d.title} description={d.description ?? `Album cưới ${d.title}${d.location ? " tại " + d.location : ""}.`} brand={brand} nav={nav} cta={cta}>
-  <header class="wrap head">
-    <a class="back" href="/album/">← Tất cả hình ảnh</a>
-    <h1>{d.title}</h1>
-    <p class="meta">{meta}</p>
+  <div class="wrap top"><a class="back" href="/album/">← Tất cả hình ảnh</a></div>
+  <header class="wrap center head">
+    <p class="eyebrow">{meta}</p>
+    <h1>{name}</h1>
     <div class="body"><Content /></div>
   </header>
-  <section class="wrap">
-    <Gallery items={items} title={d.title} />
-  </section>
-  <nav class="wrap foot" aria-label="Album tiếp theo">
-    {next && next.id !== album.id && (
-      <a href={`/album/${next.id}/`}><span class="script">album tiếp theo</span><strong>{next.data.title}</strong></a>
-    )}
-    <a class="btn btn-solid" href={`https://zalo.me/${zaloNum}`} target="_blank" rel="noopener">Nhắn Zalo hỏi lịch</a>
-  </nav>
+  {items.length >= 6 && <Book cover={cover} photos={bookPhotos} title={name} />}
+  <section class="wall"><Gallery items={items} title={name} /></section>
+  {next && next.id !== album.id && (
+    <nav class="wrap center foot" aria-label="Album tiếp theo">
+      <a href={`/album/${next.id}/`}><span class="label">album tiếp theo</span><h2>{prettyName(next.data.title)}</h2></a>
+    </nav>
+  )}
+  <CallToAction zalo={site.zalo} cta={cta} />
 </BaseLayout>
 <style>
-  .head { padding-top: clamp(40px, 6vw, 80px); padding-bottom: clamp(28px, 4vw, 48px); }
-  .back { font-size: .88rem; text-decoration: none; color: var(--muted); display: inline-block; margin-bottom: 24px; }
-  .back:hover { color: var(--text); }
-  h1 { margin-bottom: .2em; }
-  .meta { color: var(--muted); }
-  .body { max-width: 40em; color: var(--muted); }
-  .foot { display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap; padding-block: clamp(48px, 7vw, 96px); }
-  .foot a:first-child { text-decoration: none; display: flex; flex-direction: column; }
-  .foot .script { font-size: 1.2rem; color: var(--muted); }
-  .foot strong { font-family: var(--font-display); font-stretch: 112%; font-weight: 700; text-transform: uppercase; font-size: 1.05rem; }
+  .top { max-width: 1400px; padding-top: 16px; }
+  .head { padding-block: 24px 16px; }
+  .head h1, .foot h2 { text-transform: none; }
+  .head h1::after { content: ""; display: block; width: 40px; height: 1px; background: var(--text); margin: 24px auto 0; }
+  .body { max-width: 40em; margin: 20px auto 0; color: var(--muted); }
+  .body:empty { display: none; }
+  .wall { margin-top: 64px; }
+  .foot { padding-block: 56px; }
+  .foot a { display: inline-block; text-decoration: none; transition: color .3s; }
+  .foot a:hover { color: var(--accent); }
+  .foot .label { color: var(--muted); display: block; margin-bottom: 8px; }
 </style>

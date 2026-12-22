@@ -2,22 +2,24 @@
 import { getCollection } from "astro:content";
 import BaseLayout from "@photo/theme/components/BaseLayout.astro";
 import PageIntro from "@photo/theme/components/PageIntro.astro";
+import CallToAction from "@photo/theme/components/CallToAction.astro";
 import AlbumCard from "@photo/theme/components/AlbumCard.astro";
-import { brand, nav, cta, formatDate } from "../../lib/site";
+import { brand, nav, cta, site, formatDate } from "../../lib/site";
 import { albumCover } from "../../lib/images";
 const albums = (await getCollection("albums")).sort((a, b) => Number(b.data.featured) - Number(a.data.featured) || +b.data.date - +a.data.date);
 ---
 <BaseLayout title="Hình ảnh" description="Album ảnh cưới, pre-wedding và phóng sự ngày cưới tại Đồng Nai." brand={brand} nav={nav} cta={cta}>
-  <PageIntro eyebrow="những câu chuyện" title="Hình ảnh" lead="Mỗi album là một ngày cưới, một câu chuyện riêng. Bấm vào để xem trọn bộ ảnh." />
-  <section class="wrap list">
-    {albums.map((a) => (
-      <AlbumCard href={`/album/${a.id}/`} cover={albumCover(a.data)} title={a.data.title}
+  <PageIntro eyebrow="Album" title="Hình ảnh" italic="những câu chuyện" lead="Mỗi album là một ngày cưới, một câu chuyện riêng. Bấm vào để xem trọn bộ ảnh." />
+  <section class="list">
+    {albums.map((a, i) => (
+      <AlbumCard href={`/album/${a.id}/`} cover={albumCover(a.data)} title={a.data.title} index={i % 4}
         meta={[a.data.location, formatDate(a.data.date)].filter(Boolean).join(", ")} />
     ))}
   </section>
+  <CallToAction zalo={site.zalo} cta={cta} />
 </BaseLayout>
 <style>
-  .list { display: grid; gap: 40px 24px; grid-template-columns: 1fr; padding-bottom: var(--section); }
-  @media (min-width: 600px) { .list { grid-template-columns: repeat(2, 1fr); } }
-  @media (min-width: 900px) { .list { grid-template-columns: repeat(3, 1fr); } }
+  .list { display: grid; gap: 8px; grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 1400px; margin-inline: auto; padding: 0 var(--gutter) var(--section); }
+  @media (min-width: 640px) { .list { gap: 12px; } }
+  @media (min-width: 1024px) { .list { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 </style>

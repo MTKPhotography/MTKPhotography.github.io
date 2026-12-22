@@ -1,13 +1,12 @@
 ---
-interface Props { eyebrow?: string; title: string; lead?: string }
-const { eyebrow, title, lead } = Astro.props;
+interface Props { eyebrow?: string; title: string; italic?: string; lead?: string }
+const { eyebrow, title, italic, lead } = Astro.props;
 ---
-<section class="intro wrap">
+<section class="intro wrap center">
   {eyebrow && <p class="eyebrow">{eyebrow}</p>}
-  <h1>{title}</h1>
+  <h1 class="inline"><b>{title}</b>{italic && <>{" "}<i>{italic}</i></>}</h1>
   {lead && <p class="lead">{lead}</p>}
 </section>
 <style>
-  .intro { padding-top: clamp(56px, 9vw, 112px); padding-bottom: clamp(32px, 5vw, 56px); }
-  h1 { font-size: clamp(2.2rem, 6vw, 4.2rem); }
+  .intro { padding-block: clamp(56px, 8vw, 96px) clamp(40px, 5vw, 64px); }
 </style>

@@ -3,82 +3,67 @@ import { getCollection } from "astro:content";
 import BaseLayout from "@photo/theme/components/BaseLayout.astro";
 import Hero from "@photo/theme/components/Hero.astro";
 import AlbumCard from "@photo/theme/components/AlbumCard.astro";
-import PostCard from "@photo/theme/components/PostCard.astro";
+import Marquee from "@photo/theme/components/Marquee.astro";
+import PostRows from "@photo/theme/components/PostRows.astro";
+import CallToAction from "@photo/theme/components/CallToAction.astro";
 import { brand, nav, cta, site, formatDate, localBusiness } from "../lib/site";
 import { mustImg, img, albumCover } from "../lib/images";
 
-const albums = (await getCollection("albums")).sort((a, b) => +b.data.date - +a.data.date);
-// Hiện tất cả album: album được ghim lên trước, sau đó mới nhất trước.
-const shown = [...albums].sort((a, b) => Number(b.data.featured) - Number(a.data.featured) || +b.data.date - +a.data.date);
-const latest = albums[0];
-const posts = (await getCollection("posts", (p) => !p.data.draft)).sort((a, b) => +b.data.date - +a.data.date).slice(0, 3);
-// Ảnh lớn đầu trang: ảnh chính + ảnh bìa của các album mới nhất (mỗi ảnh kèm tên album)
-const slides = [
-  { image: mustImg(site.heroImage), alt: "Ảnh cưới", caption: latest && { label: "Mới nhất", title: latest.data.title, meta: [latest.data.location, formatDate(latest.data.date)].filter(Boolean).join(", "), href: `/album/${latest.id}/` } },
-  ...albums.slice(1, 4).map((a) => ({ image: albumCover(a.data), alt: a.data.title, caption: { label: "Hình ảnh", title: a.data.title, meta: [a.data.location, formatDate(a.data.date)].filter(Boolean).join(", "), href: `/album/${a.id}/` } })),
-];
-const zaloNum = site.zalo.replace(/\D/g, "");
+const albums = await getCollection("albums");
+// Album được ghim lên trước, sau đó mới nhất trước.
+const shown = albums.sort((a, b) => Number(b.data.featured) - Number(a.data.featured) || +b.data.date - +a.data.date).slice(0, 8);
+const posts = (await getCollection("posts", (p) => !p.data.draft)).sort((a, b) => +b.data.date - +a.data.date).slice(0, 4);
+// hero.jpg là ảnh mẫu ban đầu: khi chưa thay ảnh trong trang quản trị thì dùng tạm một ảnh thật.
+const sample = site.heroImage.endsWith("/hero.jpg") ? img("d-n-423.webp") : null;
 ---
 <BaseLayout title={brand.name} description={site.seoDescription} brand={brand} nav={nav} cta={cta} jsonLd={localBusiness}>
-  <Hero
-    title={site.heroTitle}
-    text={site.heroText}
-    slides={slides}
-  />
+  <Hero image={sample ?? mustImg(site.heroImage)} alt="Ảnh cưới" label={brand.name} title={site.heroTitle} text={site.heroText} position={sample ? "70% 50%" : undefined} />
 
-  <section class="section wrap">
-    <div class="head">
-      <div>
-        <p class="eyebrow">những câu chuyện</p>
-        <h2>Hình ảnh</h2>
+  <section class="section section-alt">
+    <div class="wrap">
+      <div class="head reveal">
+        <div>
+          <p class="eyebrow">Album</p>
+          <h2><b>Hình ảnh</b><i>những câu chuyện</i></h2>
+        </div>
+        <a class="link-more" href="/album/">Tất cả hình ảnh</a>
       </div>
-    </div>
-    <div class="grid3">
-      {shown.map((a) => (
-        <AlbumCard href={`/album/${a.id}/`} cover={albumCover(a.data)} title={a.data.title}
-          meta={[a.data.location, formatDate(a.data.date)].filter(Boolean).join(", ")} />
-      ))}
+      <div class="cards">
+        {shown.map((a, i) => (
+          <AlbumCard href={`/album/${a.id}/`} cover={albumCover(a.data)} title={a.data.title} index={i % 4}
+            meta={[a.data.location, formatDate(a.data.date)].filter(Boolean).join(", ")} />
+        ))}
+      </div>
     </div>
   </section>
 
+  <Marquee words={["Pre-wedding", "Phóng sự ngày cưới", "Đồng Nai", "Bình Phước"]} />
+
   {posts.length > 0 && (
-    <section class="section wrap">
-      <div class="head">
-        <div>
-          <p class="eyebrow">dành cho cô dâu chú rể</p>
-          <h2>Bài viết</h2>
+    <section class="section">
+      <div class="wrap split">
+        <div class="reveal">
+          <p class="eyebrow">Cẩm nang</p>
+          <h2><b>Bài viết</b><i>dành cho cô dâu chú rể</i></h2>
+          <p class="lead">Kinh nghiệm chuẩn bị, quy trình làm việc và những lời khuyên nhỏ cho ngày trọng đại.</p>
+          <a class="link-more all" href="/bai-viet/">Tất cả bài viết</a>
         </div>
-        <a class="link-more" href="/bai-viet/">Tất cả bài viết</a>
-      </div>
-      <div class="grid3">
-        {posts.map((p) => (
-          <PostCard href={`/bai-viet/${p.id}/`} cover={img(p.data.cover)} title={p.data.title} excerpt={p.data.excerpt} date={p.data.date} />
-        ))}
+        <div class="reveal" style="--i:2">
+          <PostRows items={posts.map((p) => ({ href: `/bai-viet/${p.id}/`, title: p.data.title, text: p.data.excerpt, cover: img(p.data.cover) }))} />
+        </div>
       </div>
     </section>
   )}
 
-  <section class="cta-final">
-    <div class="wrap center">
-      <p class="eyebrow">còn chờ gì nữa</p>
-      <h2>Kể mình nghe về ngày cưới của hai bạn</h2>
-      <p class="lead">Gửi ngày cưới và địa điểm, studio sẽ báo lịch trống và tư vấn gói phù hợp ngay trong ngày.</p>
-      <div class="actions">
-        <a class="btn btn-solid" href="/dat-lich/">Đặt lịch</a>
-        <a class="btn" href={`https://zalo.me/${zaloNum}`} target="_blank" rel="noopener">Nhắn Zalo cho studio</a>
-      </div>
-    </div>
-  </section>
+  <CallToAction zalo={site.zalo} cta={cta} />
 </BaseLayout>
 
 <style>
-  .head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; margin-bottom: clamp(28px, 4vw, 48px); }
-  .head h2 { margin: 0; }
-  .grid3 { display: grid; gap: clamp(28px, 3vw, 40px) clamp(16px, 2vw, 28px); grid-template-columns: 1fr; }
-  @media (min-width: 600px) { .grid3 { grid-template-columns: repeat(2, 1fr); } }
-  @media (min-width: 900px) { .grid3 { grid-template-columns: repeat(3, 1fr); } }
-
-  .cta-final { padding-block: var(--section); border-top: 1px solid var(--line); }
-  .cta-final h2 { max-width: 16em; margin-inline: auto; }
-  .actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 28px; }
+  .head { display: flex; justify-content: space-between; align-items: flex-end; gap: 8px 24px; flex-wrap: wrap; margin-bottom: clamp(32px, 4vw, 48px); }
+  .cards { display: grid; gap: 8px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @media (min-width: 640px) { .cards { gap: 12px; } }
+  @media (min-width: 1024px) { .cards { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .split { display: grid; gap: 32px; }
+  @media (min-width: 900px) { .split { grid-template-columns: .9fr 1.1fr; gap: 64px; align-items: start; } }
+  .all { margin-top: 16px; }
 </style>

@@ -1,125 +1,31 @@
 ---
 import { Image } from "astro:assets";
-export interface HeroSlide {
-  image: ImageMetadata;
-  alt: string;
-  /** dòng nhỏ dưới cùng: album của ảnh này */
-  caption?: { label: string; title: string; meta?: string; href?: string };
-}
-interface Props { slides: HeroSlide[]; title: string; text?: string }
-const { slides, title, text } = Astro.props;
-const lines = title.split("\n");
+interface Props { image: ImageMetadata; alt: string; label?: string; title: string; text?: string; position?: string }
+const { image, alt, label, title, text, position = "50% 50%" } = Astro.props;
+const [first, ...rest] = title.split("\n");
 ---
-<section class="hero" data-hero data-count={slides.length}>
-  {slides.map((s, i) => (
-    <div class:list={["slide", { active: i === 0 }]} data-slide>
-      <Image src={s.image} alt={s.alt} widths={[640, 960, 1440, 1920, 2560]} sizes="100vw"
-        loading={i === 0 ? "eager" : "lazy"} fetchpriority={i === 0 ? "high" : "auto"} />
-    </div>
-  ))}
-  <div class="shade" aria-hidden="true"></div>
-
-  <div class="wrap inner">
-    <h1>{lines.map((l, i) => <>{l}{i < lines.length - 1 && <br />}</>)}</h1>
-    <div class="bottom">
-      {text && <p class="text">{text}</p>}
-      <div class="captions">
-        {slides.map((s, i) => s.caption && (
-          <a class:list={["cap", { active: i === 0 }]} data-cap href={s.caption.href}>
-            <span class="script lbl">{s.caption.label}</span>
-            <strong>{s.caption.title}</strong>
-            {s.caption.meta && <span class="meta">{s.caption.meta}</span>}
-          </a>
-        ))}
-      </div>
-    </div>
-    {slides.length > 1 && (
-      <div class="controls">
-        <div class="bars">
-          {slides.map((_, i) => (
-            <button class:list={["bar", { active: i === 0 }]} data-bar aria-label={`Ảnh ${i + 1}`}><span></span></button>
-          ))}
-        </div>
-        <button class="pause" data-pause aria-label="Tạm dừng chuyển ảnh"><span class="ico"></span></button>
-      </div>
-    )}
+<section class="hero">
+  <Image src={image} alt={alt} widths={[640, 960, 1440, 1920, 2560]} sizes="(max-aspect-ratio: 3/2) 150vh, 100vw" loading="eager" fetchpriority="high" style={`object-position:${position}`} />
+  <div class="in">
+    {label && <p class="label">{label}</p>}
+    <h1>
+      <b class="line"><span>{first}</span></b>
+      {rest.map((l, i) => <i class="line" style={`--l:${i + 1}`}><span>{l}</span></i>)}
+    </h1>
+    {text && <p class="sub">{text}</p>}
   </div>
 </section>
-
 <style>
-  .hero { position: relative; height: calc(100svh - var(--header-h)); min-height: 560px; color: #fff; display: flex; isolation: isolate; background: var(--dark); overflow: hidden; }
-  @media (max-width: 767px) { .hero { height: calc(100svh - 68px); } }
-  .slide { position: absolute; inset: 0; z-index: -2; opacity: 0; transition: opacity 1.2s ease; }
-  .slide.active { opacity: 1; }
-  .slide :global(img) { width: 100%; height: 100%; object-fit: cover; }
-  .shade { position: absolute; inset: 0; z-index: -1;
-    background: linear-gradient(180deg, rgb(0 0 0 / .35) 0%, rgb(0 0 0 / .05) 35%, rgb(0 0 0 / .15) 60%, rgb(0 0 0 / .7) 100%); }
-  .inner { position: relative; display: flex; flex-direction: column; justify-content: space-between; padding-top: clamp(40px, 8vh, 96px); padding-bottom: clamp(36px, 7vh, 64px); }
-  h1 { max-width: 10em; text-shadow: 0 2px 30px rgb(0 0 0 / .25); }
-  .bottom { max-width: 380px; }
-  .text { font-size: .98rem; font-weight: 500; line-height: 1.55; padding-bottom: 20px; border-bottom: 1px solid rgb(255 255 255 / .75); margin-bottom: 16px; }
-  .captions { display: grid; }
-  /* Chữ cũ tắt hẳn rồi chữ mới mới hiện, để hai dòng tên album không chồng lên nhau. */
-  .cap { grid-area: 1 / 1; display: flex; flex-direction: column; text-decoration: none; gap: 2px; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .3s, visibility 0s .3s; }
-  .cap.active { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity .5s .3s, visibility 0s .3s; }
-  .cap .lbl { font-size: 1.05rem; opacity: .9; }
-  .cap strong { font-family: var(--font-display); font-stretch: 112%; font-weight: 700; text-transform: uppercase; font-size: 1.05rem; }
-  .cap .meta { font-size: .85rem; font-weight: 500; }
-  .cap:hover strong { text-decoration: underline; text-underline-offset: 4px; }
-
-  .controls { position: absolute; right: var(--gutter); bottom: clamp(36px, 7vh, 64px); display: flex; align-items: center; gap: 14px; }
-  .bars { display: flex; gap: 6px; }
-  .bar { width: 28px; height: 20px; padding: 0; background: none; border: 0; cursor: pointer; position: relative; }
-  .bar span { position: absolute; left: 0; right: 0; top: 9px; height: 2px; background: rgb(255 255 255 / .35); overflow: hidden; }
-  .bar span::after { content: ""; position: absolute; inset: 0; background: #fff; transform-origin: left; transform: scaleX(0); }
-  .bar.active span::after { transform: scaleX(1); }
-  .bar.active.running span::after { animation: fill var(--dur, 6s) linear forwards; }
-  @keyframes fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-  .pause { width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgb(255 255 255 / .18); color: #fff; cursor: pointer; display: grid; place-items: center; backdrop-filter: blur(4px); }
-  .pause .ico { width: 10px; height: 12px; border-left: 3px solid currentColor; border-right: 3px solid currentColor; }
-  .pause.paused .ico { width: 0; height: 0; border: 0; border-left: 11px solid currentColor; border-top: 7px solid transparent; border-bottom: 7px solid transparent; margin-left: 3px; }
-  @media (max-width: 767px) {
-    .bottom { max-width: none; padding-right: 0; margin-bottom: 40px; }
-    .controls { left: var(--gutter); right: auto; bottom: 22px; }
-    .pause { width: 36px; height: 36px; }
-  }
-  @media (prefers-reduced-motion: reduce) { .slide { transition: none; } }
+  .hero { position: relative; display: grid; place-items: end center; min-height: 100svh; margin-top: calc(-1 * var(--header-h)); padding: calc(var(--header-h) + 24px) var(--gutter) clamp(40px, 9vh, 88px); overflow: hidden; background: var(--dark); color: #fff; text-align: center; }
+  .hero > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation: settle 1.8s var(--ease) both; }
+  .hero::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(to bottom, rgb(0 0 0 / .1) 0%, rgb(0 0 0 / .12) 32%, rgb(0 0 0 / .46) 58%, rgb(0 0 0 / .74) 100%); }
+  .in { position: relative; z-index: 2; max-width: 768px; }
+  h1 { margin: 16px 0 24px; }
+  .line { overflow: hidden; padding-block: .25em .3em; margin-block: -.25em -.3em; }
+  .line span { display: block; animation: line 1.1s var(--ease) calc(var(--l, 0) * .12s + .18s) both; }
+  .sub { font-size: 18px; line-height: 1.5; font-weight: 400; max-width: 34em; margin: 0 auto; text-wrap: balance; animation: rise 1s var(--ease) .42s both; }
+  @media (max-width: 767px) { .hero { min-height: calc(100svh - 61px); padding-bottom: 28px; } h1 { margin: 8px 0 14px; } .sub { font-size: 16px; } }
+  @keyframes settle { from { transform: scale(1.08); } }
+  @keyframes line { from { transform: translateY(125%); } }
+  @keyframes rise { from { transform: translateY(18px); opacity: 0; } }
 </style>
-
-<script>
-  const hero = document.querySelector<HTMLElement>("[data-hero]");
-  if (hero) {
-    const slides = hero.querySelectorAll<HTMLElement>("[data-slide]");
-    const caps = hero.querySelectorAll<HTMLElement>("[data-cap]");
-    const bars = hero.querySelectorAll<HTMLElement>("[data-bar]");
-    const pauseBtn = hero.querySelector<HTMLElement>("[data-pause]");
-    const DUR = 6000;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let i = 0, timer = 0, paused = reduce;
-    hero.style.setProperty("--dur", DUR + "ms");
-
-    const show = (n: number) => {
-      i = (n + slides.length) % slides.length;
-      slides.forEach((el, k) => el.classList.toggle("active", k === i));
-      caps.forEach((el, k) => el.classList.toggle("active", k === i));
-      bars.forEach((el, k) => {
-        el.classList.remove("running");
-        el.classList.toggle("active", k === i);
-      });
-      if (!paused) { void bars[i].offsetWidth; bars[i].classList.add("running"); }
-      // tải sẵn ảnh kế tiếp
-      slides[(i + 1) % slides.length]?.querySelector("img")?.setAttribute("loading", "eager");
-    };
-    const schedule = () => { clearTimeout(timer); if (!paused && slides.length > 1) timer = window.setTimeout(() => { show(i + 1); schedule(); }, DUR); };
-
-    bars.forEach((b, k) => b.addEventListener("click", () => { show(k); schedule(); }));
-    pauseBtn?.addEventListener("click", () => {
-      paused = !paused;
-      pauseBtn.classList.toggle("paused", paused);
-      pauseBtn.setAttribute("aria-label", paused ? "Tiếp tục chuyển ảnh" : "Tạm dừng chuyển ảnh");
-      show(i); schedule();
-    });
-    pauseBtn?.classList.toggle("paused", paused);
-    show(0); schedule();
-  }
-</script>

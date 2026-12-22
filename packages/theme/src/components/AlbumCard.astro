@@ -1,18 +1,20 @@
 ---
 import { Image } from "astro:assets";
-interface Props { href: string; cover: ImageMetadata; title: string; meta?: string; sizes?: string }
-const { href, cover, title, meta, sizes = "(min-width: 900px) 33vw, (min-width: 600px) 50vw, 100vw" } = Astro.props;
+interface Props { href: string; cover: ImageMetadata; title: string; meta?: string; sizes?: string; index?: number }
+const { href, cover, title, meta, sizes = "(min-width: 1024px) 25vw, 50vw", index = 0 } = Astro.props;
 ---
-<a class="card" href={href}>
-  <div class="ph"><Image src={cover} alt={title} widths={[400, 700, 1000]} sizes={sizes} /></div>
-  <h3>{title}</h3>
-  {meta && <p class="meta">{meta}</p>}
+<a class="card reveal" href={href} data-cursor="Xem album" style={`--i:${index}`}>
+  <Image src={cover} alt={title} widths={[400, 700, 1000]} sizes={sizes} />
+  <span class="cap"><h3>{title}</h3>{meta && <span class="meta">{meta}</span>}</span>
 </a>
 <style>
-  .card { display: block; text-decoration: none; }
-  .ph { aspect-ratio: 4 / 5; overflow: hidden; background: var(--bg-alt); margin-bottom: 16px; }
-  .ph :global(img) { width: 100%; height: 100%; object-fit: cover; transition: transform .8s ease; }
-  .card:hover .ph :global(img) { transform: scale(1.03); }
-  h3 { font-size: 1.05rem; text-transform: uppercase; margin: 0 0 4px; }
-  .meta { font-size: .88rem; color: var(--muted); margin: 0; }
+  /* Ảnh bìa album phần lớn là ảnh dọc nên thẻ để khung dọc 4:5, không cắt mất người. */
+  .card { position: relative; display: block; aspect-ratio: 4 / 5; overflow: hidden; background: var(--placeholder); color: #fff; text-decoration: none; }
+  .card :global(img) { width: 100%; height: 100%; object-fit: cover; transition: transform .5s ease-out; }
+  .card::before { content: ""; position: absolute; inset: 0; z-index: 1; background: rgb(0 0 0 / .1); transition: background-color .3s; }
+  .cap { position: absolute; inset: auto 0 0; z-index: 2; padding: 64px 16px 16px; background: linear-gradient(to top, rgb(0 0 0 / .72), rgb(0 0 0 / .3), transparent); }
+  h3 { text-wrap: balance; }
+  .meta { display: block; font-size: 13px; font-weight: 400; opacity: .85; margin-top: 2px; }
+  @media (max-width: 639px) { .cap { padding: 48px 12px 12px; } .meta { font-size: 12px; } }
+  @media (hover: hover) { .card:hover :global(img) { transform: scale(1.05); } .card:hover::before { background: transparent; } }
 </style>

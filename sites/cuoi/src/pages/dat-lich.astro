@@ -14,7 +14,7 @@ const steps = [
   <section class="wrap page">
     <div class="intro">
       <p class="eyebrow">giữ ngày của hai bạn</p>
-      <h1>Đặt lịch</h1>
+      <h1><b>Đặt lịch</b></h1>
       <p class="lead">Chọn gói và ngày giờ còn trống, kèm đôi chút về hai bạn. Studio sẽ liên hệ xác nhận lịch và gửi báo giá phù hợp.</p>
       <ol class="steps">
         {steps.map(([t, d], i) => (
@@ -28,12 +28,11 @@ const steps = [
   </section>
 </BaseLayout>
 <style>
-  .page { display: grid; gap: clamp(40px, 6vw, 96px); padding-block: clamp(56px, 9vw, 112px) var(--section); }
+  .page { display: grid; gap: clamp(40px, 6vw, 64px); padding-block: clamp(48px, 6vw, 80px) var(--section); }
   @media (min-width: 960px) { .page { grid-template-columns: 5fr 7fr; align-items: start; } .intro { position: sticky; top: 112px; } }
-  h1 { font-size: clamp(2.2rem, 6vw, 4.2rem); }
   .steps { list-style: none; padding: 0; margin: 40px 0 0; border-top: 1px solid var(--line); }
   .steps li { display: flex; gap: 20px; padding: 18px 0; border-bottom: 1px solid var(--line); }
-  .n { font-family: var(--font-serif); font-style: italic; font-size: 1.15rem; color: var(--accent); min-width: 1.6em; }
+  .n { font: 400 12px/2 var(--font-label); color: var(--accent); min-width: 1.6em; }
   .steps strong { font-weight: 600; }
   .steps p { margin: 2px 0 0; color: var(--muted); font-size: .94rem; }
   .form-wrap { background: var(--bg-alt); padding: clamp(24px, 4vw, 48px); }

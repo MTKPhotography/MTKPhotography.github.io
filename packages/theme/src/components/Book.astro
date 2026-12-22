@@ -1,0 +1,153 @@
+---
+/**
+ * Cuốn album lật 3D, ghép từ ảnh có sẵn của album.
+ * Ảnh ngang nằm trọn một trang đôi, ảnh dọc mỗi trang một tấm.
+ */
+import { getImage } from "astro:assets";
+interface Photo { src: ImageMetadata; index: number }
+interface Props { cover: ImageMetadata; photos: Photo[]; title: string; max?: number }
+const { cover, photos, title, max = 8 } = Astro.props;
+
+type Spread = Photo[]; // 1 ảnh ngang hoặc 2 ảnh dọc
+const spreads: Spread[] = [];
+let wait: Photo | null = null;
+let run = 0; // không để quá 2 trang ảnh ngang liền nhau
+for (const p of photos) {
+  if (spreads.length >= max) break;
+  if (p.src.width > p.src.height) { if (run < 2) { spreads.push([p]); run++; } }
+  else if (wait) { spreads.push([wait, p]); wait = null; run = 0; }
+  else wait = p;
+}
+const url = async (src: ImageMetadata, width: number) => (await getImage({ src, width: Math.min(width, src.width), format: "webp", quality: 80 })).src;
+interface Face { src: string; pos: "full" | "l" | "r" }
+const sides: Face[][] = await Promise.all(spreads.map(async (s) => {
+  if (s.length === 2) return Promise.all(s.map(async (p) => ({ src: await url(p.src, 900), pos: "full" as const })));
+  const src = await url(s[0].src, 1500);
+  return [{ src, pos: "l" as const }, { src, pos: "r" as const }];
+}));
+const thumbs = await Promise.all(spreads.map((s) => Promise.all(s.map((p) => url(p.src, 170)))));
+const coverUrl = await url(cover, 900);
+// Tờ 0: bìa | trái trang đôi 1. Tờ i: phải trang đôi i | trái trang đôi i+1. Tờ cuối chỉ có mặt trước.
+const leaves = [...sides.map((s, i) => ({ front: i ? sides[i - 1][1] : ({ src: coverUrl, pos: "full" } as Face), back: s[0] as Face | null })),
+  ...(sides.length ? [{ front: sides[sides.length - 1][1], back: null }] : [])];
+---
+{spreads.length >= 3 && (
+  <div class="book-box" data-book data-photos={JSON.stringify(spreads.map((s) => s[0].index))}>
+    <div class="stage">
+      <div class="book" tabindex="0" role="group" aria-label={`Cuốn album ${title}. Dùng phím mũi tên trái, phải để lật trang.`}>
+        {leaves.map((l, i) => (
+          <div class:list={["leaf", { last: !l.back }]} style={`z-index:${leaves.length - i}`}>
+            <div class="face front"><img data-src={l.front.src} class={l.front.pos} alt={i === 0 ? `${title}, bìa album` : ""} draggable="false" /></div>
+            {l.back && <div class="face back"><img data-src={l.back.src} class={l.back.pos} alt={`${title}, trang đôi ${i + 1}`} draggable="false" /></div>}
+          </div>
+        ))}
+      </div>
+    </div>
+    <div class="book-nav">
+      <button data-dir="-1" aria-label="Trang trước">‹</button>
+      <div class="bar" aria-hidden="true"><span></span></div>
+      <button data-dir="1" aria-label="Trang sau">›</button>
+      <button data-zoom aria-label="Phóng to ảnh"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true"><path d="M10 1.5h4.5V6M6 14.5H1.5V10M14.5 1.5 9.5 6.5M1.5 14.5l5-5" /></svg></button>
+    </div>
+    <div class="strip" aria-label="Các trang album" role="group">
+      <button data-go="0" aria-label="Bìa album"><img src={coverUrl} alt="" loading="lazy" /></button>
+      {thumbs.map((t, i) => <button data-go={i + 1} aria-label={`Trang đôi ${i + 1}`}>{t.map((s) => <img src={s} alt="" loading="lazy" />)}</button>)}
+    </div>
+  </div>
+)}
+
+<style>
+  .book-box { padding-inline: var(--gutter); }
+  .stage { overflow: hidden; margin-inline: calc(-1 * var(--gutter)); padding: 24px var(--gutter) 44px; }
+  .book {
+    position: relative; margin-inline: auto; aspect-ratio: 10 / 7; width: min(100%, calc((100svh - 17rem) * 10 / 7), 1120px); min-width: min(100%, 420px);
+    touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab; transform: translateX(-25%); transition: transform .9s var(--ease);
+  }
+  .leaf { position: absolute; inset: 0 0 0 50%; transform-style: preserve-3d; transform-origin: 0 50%; transform: perspective(5000px) rotateY(0); transition: transform .9s var(--ease); }
+  .leaf:global(.turned) { transform: perspective(5000px) rotateY(-180deg); }
+  .face { position: absolute; inset: 0; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; background: var(--paper); }
+  .face.back { transform: rotateY(180deg); }
+  .face img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; pointer-events: none; }
+  .face img.l, .face img.r { width: 200%; }
+  .face img.r { left: -100%; }
+  .face::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to var(--edge), hsl(20 14.3% 4.1% / .22), hsl(20 14.3% 4.1% / .05) 5%, transparent 14%); }
+  .front { --edge: right; } .back { --edge: left; }
+  .leaf:first-child .face, .leaf.last .face { box-shadow: 0 24px 40px -26px hsl(20 14.3% 4.1% / .5); }
+
+  .book-nav { display: flex; align-items: center; justify-content: center; gap: 20px; }
+  .book-nav button { width: 44px; height: 44px; padding: 0; display: grid; place-items: center; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg); font-size: 22px; line-height: 1; cursor: pointer; transition: background-color .2s, color .2s; }
+  .book-nav button:disabled { opacity: .4; cursor: default; }
+  @media (hover: hover) { .book-nav button:hover:not(:disabled) { background: var(--gold); color: #fff; } }
+  .bar { width: 128px; height: 1px; background: hsl(20 14.3% 4.1% / .2); }
+  .bar span { display: block; height: 1px; background: var(--accent); transform-origin: left; transform: scaleX(0); transition: transform .7s var(--ease); }
+  .strip { display: flex; gap: 8px; width: max-content; max-width: 100%; margin: 24px auto 0; padding: 4px; overflow-x: auto; scrollbar-width: none; }
+  .strip button { display: flex; flex: none; height: 56px; padding: 0; border: 0; background: none; opacity: .55; cursor: pointer; transition: opacity .2s; }
+  .strip img { height: 100%; width: 40px; object-fit: cover; }
+  .strip img:only-child { width: 80px; }
+  .strip button:first-child img { width: 40px; }
+  .strip button:hover { opacity: 1; }
+  .strip button[aria-current="true"] { opacity: 1; outline: 1px solid var(--text); outline-offset: 2px; }
+  @media (max-width: 480px) { .bar { width: 88px; } .book-nav { gap: 14px; } }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>("[data-book]").forEach((box) => {
+    const book = box.querySelector<HTMLElement>(".book")!;
+    const leaves = [...box.querySelectorAll<HTMLElement>(".leaf")];
+    const count = leaves.length - 1; // số trang đôi
+    const last = leaves[count];
+    const [prev, next] = box.querySelectorAll<HTMLButtonElement>("[data-dir]");
+    const fill = box.querySelector<HTMLElement>(".bar span")!;
+    const thumbs = [...box.querySelectorAll<HTMLButtonElement>("[data-go]")];
+    const strip = box.querySelector<HTMLElement>(".strip")!;
+    const photos: number[] = JSON.parse(box.dataset.photos!);
+    let n = 0;
+    // Chỉ tải ảnh của trang đang mở và các trang kế bên
+    const load = (i: number) => leaves[i]?.querySelectorAll<HTMLImageElement>("img[data-src]").forEach((im) => { im.src = im.dataset.src!; im.removeAttribute("data-src"); });
+    const go = (to: number) => {
+      const old = n;
+      n = Math.max(0, Math.min(count, to));
+      for (let i = Math.min(old, n) - 1; i <= Math.max(old, n) + 1; i++) load(i);
+      leaves.forEach((l, i) => {
+        if (i === count) return;
+        l.classList.toggle("turned", i < n);
+        const moving = i >= Math.min(old, n) && i < Math.max(old, n);
+        l.style.zIndex = String(moving ? 100 + (n > old ? i : count - i) : i < n ? i + 1 : count - i + 1);
+      });
+      last.style.zIndex = "0";
+      last.style.visibility = n ? "visible" : "hidden";
+      book.style.transform = n ? "none" : "";
+      fill.style.transform = `scaleX(${n / count})`;
+      prev.disabled = n === 0;
+      next.disabled = n === count;
+      thumbs.forEach((t, i) => t.setAttribute("aria-current", String(i === n)));
+      const t = thumbs[n];
+      strip.scrollTo({ left: t.offsetLeft - strip.offsetLeft - (strip.clientWidth - t.clientWidth) / 2, behavior: "smooth" });
+    };
+    prev.onclick = () => go(n - 1);
+    next.onclick = () => go(n + 1);
+    thumbs.forEach((t, i) => { t.onclick = () => go(i); });
+    book.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight") go(n + 1);
+      if (e.key === "ArrowLeft") go(n - 1);
+    });
+    let sx: number | null = null;
+    book.addEventListener("pointerdown", (e) => { sx = e.clientX; book.setPointerCapture(e.pointerId); });
+    book.addEventListener("pointerup", (e) => {
+      if (sx === null) return;
+      const d = e.clientX - sx;
+      sx = null;
+      if (Math.abs(d) > 40) go(n + (d < 0 ? 1 : -1));
+      else if (Math.abs(d) < 6) { // bấm nửa phải: sang trang sau, nửa trái: trang trước
+        const r = book.getBoundingClientRect();
+        go(n + (n === 0 || e.clientX > r.left + r.width / 2 ? 1 : -1));
+      }
+    });
+    book.addEventListener("pointercancel", () => { sx = null; });
+    box.querySelector<HTMLButtonElement>("[data-zoom]")!.onclick = () => {
+      const g = (box.closest("main") ?? document).querySelector("[data-gallery]");
+      g?.dispatchEvent(new CustomEvent("open-photo", { detail: n ? photos[n - 1] : 0 }));
+    };
+    go(0);
+  });
+</script>

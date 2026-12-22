@@ -16,26 +16,29 @@ const zaloNum = site.zalo.replace(/\D/g, "");
 ---
 <BaseLayout title={post.data.title} description={post.data.excerpt} brand={brand} nav={nav} cta={cta}>
   <article>
-    <header class="wrap wrap-narrow head">
-      <a class="back" href="/bai-viet/">← Bài viết</a>
-      <h1>{post.data.title}</h1>
-      <p class="date">{formatDate(post.data.date)}</p>
+    <div class="bar"><div class="wrap"><a class="back" href="/bai-viet/">← Bài viết</a></div></div>
+    <header class:list={["wrap head", { two: cover }]}>
+      <div>
+        <p class="eyebrow">{formatDate(post.data.date)}</p>
+        <h1>{post.data.title}</h1>
+        {post.data.excerpt && <p class="lead">{post.data.excerpt}</p>}
+      </div>
+      {cover && <div class="cover"><Image src={cover} alt="" widths={[700, 1200]} sizes="(min-width: 900px) 50vw, 100vw" loading="eager" /></div>}
     </header>
-    {cover && <div class="wrap cover"><Image src={cover} alt="" widths={[700, 1200, 1800]} sizes="(min-width: 1200px) 1200px, 100vw" loading="eager" /></div>}
     <div class="wrap wrap-narrow prose"><Content /></div>
-    <aside class="wrap wrap-narrow ask">
-      <p class="script">Còn thắc mắc?</p>
-      <a class="btn btn-solid" href={`https://zalo.me/${zaloNum}`} target="_blank" rel="noopener">Nhắn Zalo cho mình</a>
+    <aside class="wrap center ask">
+      <p class="italic">Còn thắc mắc?</p>
+      <a class="btn" href={`https://zalo.me/${zaloNum}`} target="_blank" rel="noopener">Nhắn Zalo cho mình</a>
     </aside>
   </article>
 </BaseLayout>
 <style>
-  .head { padding-top: clamp(40px, 6vw, 80px); padding-bottom: 32px; }
-  .back { font-size: .88rem; text-decoration: none; color: var(--muted); display: inline-block; margin-bottom: 24px; }
-  h1 { font-size: clamp(1.8rem, 4.4vw, 3rem); text-transform: none; line-height: 1.12; }
-  .date { color: var(--muted); font-size: .88rem; }
-  .cover { margin-bottom: clamp(32px, 5vw, 56px); }
-  .cover :global(img) { width: 100%; max-height: 70vh; object-fit: cover; }
-  .ask { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; padding-block: 48px var(--section); border-top: 1px solid var(--line); margin-top: 48px; }
-  .ask .script { font-size: 1.6rem; margin: 0; }
+  .bar { border-bottom: 1px solid var(--line); }
+  .head { display: grid; gap: 32px; align-items: center; padding-block: clamp(32px, 5vw, 64px); }
+  h1 { font-size: clamp(28px, 4.6vw, 46px); line-height: 1.4; }
+  .cover { aspect-ratio: 3 / 2; overflow: hidden; background: var(--placeholder); }
+  .cover :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  @media (min-width: 900px) { .two { grid-template-columns: 1fr 1fr; gap: 64px; } }
+  .ask { padding-block: 48px var(--section); }
+  .ask .italic { font-size: clamp(24px, 4vw, 34px); margin-bottom: 20px; }
 </style>

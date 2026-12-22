@@ -1,0 +1,45 @@
+---
+/** Danh sách bài viết có đường kẻ; rê chuột vào thì mở ảnh nhỏ và tóm tắt. */
+import { Image } from "astro:assets";
+interface Row { href: string; title: string; text?: string; cover?: ImageMetadata | null }
+interface Props { items: Row[] }
+const { items } = Astro.props;
+---
+<ol class="rows">
+  {items.map((it, i) => (
+    <li>
+      <a href={it.href} data-cursor="Đọc bài">
+        <div class="row"><span class="label n">{i + 1}</span><h3>{it.title}</h3><span class="label arrow" aria-hidden="true">↗</span></div>
+        <div class="more"><div><div class="more-in">
+          {it.cover && <Image src={it.cover} alt="" widths={[144, 288]} sizes="144px" />}
+          {it.text && <p>{it.text}</p>}
+        </div></div></div>
+      </a>
+    </li>
+  ))}
+</ol>
+<style>
+  .rows { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); }
+  li { border-bottom: 1px solid var(--rule); }
+  a { display: block; padding: 22px 16px; text-decoration: none; transition: background-color .3s; }
+  .row { display: flex; align-items: baseline; gap: 24px; }
+  .label { color: var(--muted); }
+  .n { width: 16px; flex: none; }
+  h3 { font-size: clamp(20px, 2.6vw, 28px); line-height: 1.45; color: hsl(20 14.3% 4.1% / .75); transition: color .3s; }
+  .arrow { margin-left: auto; transition: transform .3s ease-out; }
+  .more { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .3s ease-out; }
+  .more > div { overflow: hidden; }
+  .more-in { display: flex; gap: 24px; padding: 16px 0 0 40px; }
+  .more-in :global(img) { width: 144px; height: auto; aspect-ratio: 3 / 2; object-fit: cover; flex: none; }
+  .more-in p { color: var(--muted); margin: 0; }
+  a:focus-visible .more { grid-template-rows: 1fr; }
+  @media (hover: hover) {
+    a:hover { background: var(--bg-alt); }
+    a:hover .more { grid-template-rows: 1fr; }
+    a:hover h3 { color: var(--text); }
+    a:hover .arrow { transform: translate(2px, -2px); }
+  }
+  /* Điện thoại không rê chuột được: hiện luôn dòng tóm tắt, bỏ ảnh nhỏ */
+  @media (hover: none), (max-width: 767px) { .more { display: block; } .more-in { padding-top: 6px; } .more-in :global(img) { display: none; } }
+  @media (max-width: 767px) { a { padding-inline: 0; } .row { gap: 16px; } .more-in { padding-left: 32px; } }
+</style>

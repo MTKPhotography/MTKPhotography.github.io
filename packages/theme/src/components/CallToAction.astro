@@ -1,0 +1,19 @@
+---
+import type { NavItem } from "./BaseLayout.astro";
+interface Props { zalo: string; cta: NavItem }
+const { zalo, cta } = Astro.props;
+---
+<section class="section section-alt">
+  <div class="wrap center reveal">
+    <p class="eyebrow">còn chờ gì nữa</p>
+    <h2><b>Kể mình nghe về</b> <i>ngày cưới của hai bạn</i></h2>
+    <p class="lead">Gửi ngày cưới và địa điểm, studio sẽ báo lịch trống và tư vấn gói phù hợp ngay trong ngày.</p>
+    <div class="actions">
+      <a class="btn" href={cta.href}>{cta.label}</a>
+      <a class="link-more" href={`https://zalo.me/${zalo.replace(/\D/g, "")}`} target="_blank" rel="noopener">Nhắn Zalo cho studio</a>
+    </div>
+  </div>
+</section>
+<style>
+  .actions { display: flex; flex-wrap: wrap; gap: 12px 28px; justify-content: center; margin-top: 32px; }
+</style>
