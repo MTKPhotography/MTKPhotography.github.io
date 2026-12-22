@@ -1,6 +1,7 @@
 import "server-only";
 import type { UiPrefs } from "./ui-prefs";
 import type { ContractSetting } from "./contract-template";
+import type { CareTemplate } from "./care-template";
 import { eq } from "drizzle-orm";
 import { getDb } from "@/db";
 import { settings } from "@/db/schema";
@@ -11,6 +12,8 @@ export type GoogleTokens = {
   /** epoch ms */
   expiresAt?: number;
   email?: string;
+  /** Đã cho phép gửi email bằng Gmail (quyền gmail.send) */
+  canSendMail?: boolean;
 };
 
 export type CalendarSettings = {
@@ -51,6 +54,7 @@ type SettingMap = {
   tax: TaxSetting;
   studio: StudioSetting;
   contract: Partial<ContractSetting>;
+  care: Partial<CareTemplate>;
   notify: NotifyPrefs;
   convertV2: { done: boolean; at: string };
   convertV2Report: unknown;

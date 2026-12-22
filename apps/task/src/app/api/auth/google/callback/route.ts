@@ -42,6 +42,8 @@ export async function GET(req: NextRequest) {
       accessToken: tokens.access_token,
       expiresAt: Date.now() + tokens.expires_in * 1000,
       email: who.email,
+      // include_granted_scopes: Google trả lại cả quyền đã cấp trước đó, nên đăng nhập thường không làm mất quyền gửi thư.
+      canSendMail: (tokens.scope ?? "").includes("gmail.send") || (prev?.email === who.email && Boolean(prev?.canSendMail)),
     });
   }
 

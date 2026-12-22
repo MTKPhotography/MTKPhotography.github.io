@@ -50,8 +50,10 @@ export function startOfWeek(ymd: string): string {
 }
 
 export function diffDays(a: string, b: string): number {
-  const pa = Date.UTC(...(a.split("-").map(Number) as [number, number, number]));
-  const pb = Date.UTC(...(b.split("-").map(Number) as [number, number, number]));
+  const [ya, ma, da] = a.split("-").map(Number);
+  const [yb, mb, db] = b.split("-").map(Number);
+  const pa = Date.UTC(ya, ma - 1, da);
+  const pb = Date.UTC(yb, mb - 1, db);
   return Math.round((pa - pb) / 86_400_000);
 }
 

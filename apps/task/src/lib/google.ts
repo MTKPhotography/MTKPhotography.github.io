@@ -14,6 +14,9 @@ export const GOOGLE_SCOPES = [
   "https://www.googleapis.com/auth/calendar.events",
 ];
 
+/** Quyền gửi thư bằng Gmail: chỉ xin khi Chủ bấm "Cho phép gửi email" trong Cài đặt. */
+export const GMAIL_SCOPE = "https://www.googleapis.com/auth/gmail.send";
+
 export function googleConfigured() {
   return Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
 }
@@ -26,12 +29,12 @@ export function redirectUri() {
   return `${appUrl()}/api/auth/google/callback`;
 }
 
-export function buildAuthUrl(state: string, forceConsent: boolean) {
+export function buildAuthUrl(state: string, forceConsent: boolean, gmail = false) {
   const params = new URLSearchParams({
     client_id: process.env.GOOGLE_CLIENT_ID!,
     redirect_uri: redirectUri(),
     response_type: "code",
-    scope: GOOGLE_SCOPES.join(" "),
+    scope: [...GOOGLE_SCOPES, ...(gmail ? [GMAIL_SCOPE] : [])].join(" "),
     access_type: "offline",
     include_granted_scopes: "true",
     state,
@@ -223,4 +226,49 @@ export async function deleteEvent(calendarId: string, eventId: string) {
     if (err instanceof GoogleApiError && (err.status === 404 || err.status === 410)) return;
     throw err;
   }
+}
+
+// ---- Gmail: gửi thư từ tài khoản Google đã kết nối ----
+
+export class GmailNotAllowedError extends Error {
+  constructor() {
+    super("Chưa cho phép gửi email. Vào Cài đặt › Chung, bấm \"Cho phép gửi email\" rồi thử lại.");
+  }
+}
+
+const b64 = (s: string) => Buffer.from(s, "utf8").toString("base64");
+const encodeHeader = (s: string) => (/^[\x20-\x7e]*$/.test(s) ? s : `=?UTF-8?B?${b64(s)}?=`);
+
+/** Thư MIME (UTF-8) dạng base64url cho Gmail API. */
+export function buildMime(m: { to: string; subject: string; text: string; fromName?: string; from?: string }) {
+  const body = b64(m.text.replace(/\r?\n/g, "\r\n"))
+    .match(/.{1,76}/g)!
+    .join("\r\n");
+  const lines = [
+    m.from ? `From: ${m.fromName ? `${encodeHeader(m.fromName)} ` : ""}<${m.from}>` : null,
+    `To: ${m.to}`,
+    `Subject: ${encodeHeader(m.subject)}`,
+    "MIME-Version: 1.0",
+    'Content-Type: text/plain; charset="UTF-8"',
+    "Content-Transfer-Encoding: base64",
+    "",
+    body,
+  ].filter((l) => l !== null);
+  return Buffer.from(lines.join("\r\n"), "utf8").toString("base64url");
+}
+
+export async function sendGmail(m: { to: string; subject: string; text: string; fromName?: string }) {
+  const tokens = await getSetting("google");
+  if (!tokens?.refreshToken) throw new GoogleNotConnectedError();
+  if (!tokens.canSendMail) throw new GmailNotAllowedError();
+  const token = await getAccessToken();
+  const res = await fetch("https://gmail.googleapis.com/gmail/v1/users/me/messages/send", {
+    signal: AbortSignal.timeout(15_000),
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ raw: buildMime({ ...m, from: tokens.email }) }),
+  });
+  if (res.status === 401 || res.status === 403) throw new GmailNotAllowedError();
+  if (!res.ok) throw new GoogleApiError(res.status, `Gmail lỗi ${res.status}: ${await res.text()}`);
+  return (await res.json()) as { id: string };
 }

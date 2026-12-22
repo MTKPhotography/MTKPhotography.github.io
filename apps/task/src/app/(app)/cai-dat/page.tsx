@@ -462,6 +462,18 @@ async function GoogleCalendarSection() {
             <p className="flex items-center gap-2 text-sm">
               <span className="h-2 w-2 rounded-full bg-ok" /> Đã kết nối với <strong>{google?.email}</strong>
             </p>
+            <div id="gmail" className="flex flex-wrap items-center gap-3 rounded-xl bg-bg-alt px-3 py-2.5 text-sm">
+              <span className="flex-1">
+                Gửi email chăm sóc khách bằng Gmail:{" "}
+                {google?.canSendMail ? <strong className="text-ok">đã bật</strong> : <strong>chưa bật</strong>}
+                <span className="block text-xs text-muted">Thư gửi từ {google?.email} và nằm trong mục Đã gửi của Gmail. Chủ studio bấm nút để cho phép.</span>
+              </span>
+              {!google?.canSendMail && (
+                <a href="/api/auth/google?connect=1&gmail=1" className="btn btn-primary btn-sm">
+                  Cho phép gửi email
+                </a>
+              )}
+            </div>
             {calError ? (
               <p className="rounded-xl bg-danger-bg px-3 py-2 text-sm text-danger">
                 {calError}. Thử <a className="underline" href="/api/auth/google?connect=1">kết nối lại</a>.

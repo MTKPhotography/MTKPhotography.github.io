@@ -37,6 +37,7 @@ export async function savePackageAction(fd: FormData) {
     locationMode: ((LOCATION_MODES as readonly string[]).includes(mode) ? mode : "single") as (typeof LOCATION_MODES)[number],
     defaultLocation: str(fd, "defaultLocation", 300) || null,
     splittable: fd.get("splittable") === "on",
+    careFollowUp: (["yes", "no"].includes(String(fd.get("careFollowUp"))) ? fd.get("careFollowUp") : "auto") as "auto" | "yes" | "no",
     showOnBooking: fd.get("showOnBooking") === "on",
     customerPicksTime: fd.get("customerPicksTime") === "on",
     minNoticeDays: int(fd, "minNoticeDays", 0, 365, 1),

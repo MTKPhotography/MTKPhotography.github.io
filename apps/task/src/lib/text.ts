@@ -23,7 +23,7 @@ export function formatPhone(phone: string): string {
   return phone;
 }
 
-function normalize(s: string) {
+export function normalize(s: string) {
   return s
     .toLowerCase()
     .normalize("NFD")

@@ -51,6 +51,7 @@ const TABLES = [
   schema.rentalItems,
   schema.notifications,
   schema.activityLog,
+  schema.careLogs,
 ];
 
 /** Tải toàn bộ dữ liệu CRM thành một file JSON (để giữ trên máy trước khi cập nhật lớn). */

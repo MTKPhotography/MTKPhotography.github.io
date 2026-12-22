@@ -62,6 +62,14 @@ function PackageForm({ p, extras }: { p?: ServicePackage; extras: AddOn[] }) {
           <input type="checkbox" name="splittable" defaultChecked={p?.splittable ?? false} /> Gói có thể chia nhiều buổi
         </label>
       </fieldset>
+      <label className="sm:col-span-2">
+        <span className="label">Chăm sóc lại sau cưới (nhắc 6 tháng, 1 năm, dịp Tết)</span>
+        <select name="careFollowUp" className="field" defaultValue={p?.careFollowUp ?? "auto"}>
+          <option value="auto">Tự nhận theo tên gói (cưới, pre-wedding, phóng sự, đính hôn…)</option>
+          <option value="yes">Có, luôn nhắc chăm sóc lại</option>
+          <option value="no">Không nhắc</option>
+        </select>
+      </label>
       <label>
         <span className="label">Đặt trước ít nhất (ngày)</span>
         <input name="minNoticeDays" type="number" min={0} max={365} className="field" defaultValue={p?.minNoticeDays ?? 1} />

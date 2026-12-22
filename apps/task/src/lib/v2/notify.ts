@@ -2,7 +2,7 @@ import "server-only";
 import { and, desc, eq, gte, inArray, isNotNull, isNull, lte, or, sql } from "drizzle-orm";
 import { getDb } from "@/db";
 import { activityLog, bookings, notifications, tasks } from "@/db/schema";
-import { addDays, todayYmd } from "@/lib/dates";
+import { addDays, startOfWeek, todayYmd } from "@/lib/dates";
 import { getSetting } from "@/lib/settings";
 import type { Access } from "./access";
 
@@ -12,6 +12,7 @@ export const NOTIFY_TYPES = {
   assigned: "Được giao buổi chụp",
   reminder: "Nhắc lịch chụp (trước 24 giờ và 2 giờ)",
   payroll: "Lương",
+  care: "Nhắc chăm sóc lại khách cưới cũ (mỗi tuần)",
 } as const;
 export type NotifyType = keyof typeof NOTIFY_TYPES;
 
@@ -86,4 +87,27 @@ export async function runReminders() {
   const seen = new Set(have.map((h) => `${h.href}|${h.personId ?? ""}`));
   const fresh = wanted.filter((w) => !seen.has(`${w.href}|${w.personId ?? ""}`));
   if (fresh.length) await db.insert(notifications).values(fresh.map((w) => ({ type: "reminder", ...w })));
+}
+
+let lastCareRun = 0;
+
+/** Mỗi tuần một thông báo: có bao nhiêu khách cưới cũ nên chăm sóc lại. Mỗi máy chủ chạy tối đa 1 giờ/lần. */
+export async function runCareReminders() {
+  const nowMs = Date.now();
+  if (nowMs - lastCareRun < 3600_000) return;
+  lastCareRun = nowMs;
+  const prefs = (await getSetting("notify")) ?? {};
+  if (prefs.care === false) return;
+  const { listCareDue } = await import("./care");
+  const due = await listCareDue();
+  if (!due.length) return;
+  const today = todayYmd();
+  const week = startOfWeek(today);
+  const href = `/khach-hang?muc=cham-soc&tuan=${week}`;
+  const db = await getDb();
+  const [have] = await db.select({ id: notifications.id }).from(notifications).where(and(eq(notifications.type, "care"), eq(notifications.href, href))).limit(1);
+  if (have) return;
+  const tet = due.filter((d) => d.kind === "tet").length;
+  const title = `Có ${due.length} khách cưới cũ nên chăm sóc lại${tet ? ` (${tet} khách mời chụp gia đình dịp Tết)` : ""}`;
+  await db.insert(notifications).values({ type: "care", title, href, personId: null });
 }

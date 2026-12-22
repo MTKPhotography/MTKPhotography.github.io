@@ -1,14 +1,19 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { saveCareTemplateAction, setCareOptOutAction, undoCareAction } from "@/app/care-actions";
 import { setClientStatusAction } from "@/app/v2-actions";
 import { AutoSubmitForm } from "@/components/auto-submit-form";
 import { ConfirmButton } from "@/components/confirm-button";
+import { CareCard } from "@/components/v2/care-card";
 import { ClientForm } from "@/components/v2/client-form";
 import { Drawer, Empty, PageTitle, PayChip, Stat, Tabs } from "@/components/ui/kit";
-import { friendlyDate } from "@/lib/dates";
+import { careTemplate, fillCare } from "@/lib/care-template";
+import { friendlyDate, todayYmd } from "@/lib/dates";
+import { getSetting } from "@/lib/settings";
 import { formatVnd } from "@/lib/money";
 import { requireAccess } from "@/lib/v2/access";
 import { listMilestones } from "@/lib/v2/bookings";
+import { activeTet, listCareDue, recentCareLogs, TET_DATES } from "@/lib/v2/care";
 import { getClientDetail, listClients } from "@/lib/v2/clients";
 
 export const metadata: Metadata = { title: "Khách hàng" };
@@ -22,7 +27,7 @@ export default async function ClientsPage({ searchParams }: { searchParams: Prom
   const ms = await listMilestones();
   const milestoneId = Number(sp.milestone) || undefined;
   const rows = await listClients({ q: sp.q, status, milestoneId });
-  const base = new URLSearchParams(Object.entries({ q: sp.q, tt: sp.tt, milestone: sp.milestone }).filter(([, v]) => v) as [string, string][]);
+  const base = new URLSearchParams(Object.entries({ muc: sp.muc, q: sp.q, tt: sp.tt, milestone: sp.milestone }).filter(([, v]) => v) as [string, string][]);
   const href = (extra: Record<string, string>) => {
     const p = new URLSearchParams(base);
     for (const [k, v] of Object.entries(extra)) p.set(k, v);
@@ -30,6 +35,8 @@ export default async function ClientsPage({ searchParams }: { searchParams: Prom
     return `/khach-hang${s ? `?${s}` : ""}`;
   };
   const closeHref = href({});
+  const care = sp.muc === "cham-soc";
+  const due = await listCareDue();
 
   return (
     <div>
@@ -39,56 +46,69 @@ export default async function ClientsPage({ searchParams }: { searchParams: Prom
         </Link>
       </PageTitle>
 
-      <AutoSubmitForm action="/khach-hang" className="mb-4 flex flex-wrap gap-2">
-        <input name="q" defaultValue={sp.q ?? ""} placeholder="Tìm tên, SĐT, email" className="field max-w-xs flex-1" />
-        <select name="tt" defaultValue={status} className="field w-auto">
-          <option value="active">Đang hoạt động</option>
-          <option value="archived">Lưu trữ</option>
-        </select>
-        <select name="milestone" defaultValue={sp.milestone ?? ""} className="field w-auto">
-          <option value="">Mọi milestone</option>
-          {ms.map((m) => (
-            <option key={m.id} value={m.id}>
-              {m.name}
-            </option>
-          ))}
-        </select>
-      </AutoSubmitForm>
-
-      {rows.length === 0 ? (
-        <Empty title={sp.q || milestoneId ? "Không có khách nào khớp bộ lọc" : status === "archived" ? "Chưa có khách nào lưu trữ" : "Chưa có khách hàng"}>
-          Khách hàng được tạo khi bạn thêm ở đây, khi tạo lịch chụp cho khách mới, hoặc khi chấp nhận yêu cầu đặt lịch từ website.
-        </Empty>
+      <Tabs
+        active={care ? "cham-soc" : "ds"}
+        tabs={[
+          { key: "ds", label: "Danh sách", href: "/khach-hang" },
+          { key: "cham-soc", label: "Chăm sóc lại", href: "/khach-hang?muc=cham-soc", count: due.length },
+        ]}
+      />
+      {care ? (
+        <CareTab due={due} />
       ) : (
-        <div className="card overflow-x-auto">
-          <table className="w-full min-w-[36rem] text-sm">
-            <thead className="text-left text-xs text-muted">
-              <tr className="border-b border-line">
-                <th className="px-4 py-3 font-medium">Tên</th>
-                <th className="px-4 py-3 font-medium">Liên hệ chính</th>
-                <th className="px-4 py-3 font-medium">Số điện thoại</th>
-                <th className="px-4 py-3 font-medium">Email</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((r) => (
-                <tr key={r.id} className="border-b border-line last:border-0 hover:bg-bg-alt">
-                  <td className="px-4 py-3 font-medium">
-                    <Link href={href({ xem: r.id })} scroll={false} className="hover:underline">
-                      {r.name}
-                    </Link>
-                    {r.contactCount > 1 && <span className="ml-2 text-xs text-muted">{r.contactCount} người</span>}
-                  </td>
-                  <td className="px-4 py-3">{r.primary?.name ?? "—"}</td>
-                  <td className="px-4 py-3 tabular-nums">{r.primary?.phone ?? "—"}</td>
-                  <td className="px-4 py-3 text-muted">{r.primary?.email ?? "—"}</td>
-                </tr>
+        <>
+          <AutoSubmitForm action="/khach-hang" className="mb-4 flex flex-wrap gap-2">
+            <input name="q" defaultValue={sp.q ?? ""} placeholder="Tìm tên, SĐT, email" className="field max-w-xs flex-1" />
+            <select name="tt" defaultValue={status} className="field w-auto">
+              <option value="active">Đang hoạt động</option>
+              <option value="archived">Lưu trữ</option>
+            </select>
+            <select name="milestone" defaultValue={sp.milestone ?? ""} className="field w-auto">
+              <option value="">Mọi milestone</option>
+              {ms.map((m) => (
+                <option key={m.id} value={m.id}>
+                  {m.name}
+                </option>
               ))}
-            </tbody>
-          </table>
-        </div>
+            </select>
+          </AutoSubmitForm>
+
+          {rows.length === 0 ? (
+            <Empty title={sp.q || milestoneId ? "Không có khách nào khớp bộ lọc" : status === "archived" ? "Chưa có khách nào lưu trữ" : "Chưa có khách hàng"}>
+              Khách hàng được tạo khi bạn thêm ở đây, khi tạo lịch chụp cho khách mới, hoặc khi chấp nhận yêu cầu đặt lịch từ website.
+            </Empty>
+          ) : (
+            <div className="card overflow-x-auto">
+              <table className="w-full min-w-[36rem] text-sm">
+                <thead className="text-left text-xs text-muted">
+                  <tr className="border-b border-line">
+                    <th className="px-4 py-3 font-medium">Tên</th>
+                    <th className="px-4 py-3 font-medium">Liên hệ chính</th>
+                    <th className="px-4 py-3 font-medium">Số điện thoại</th>
+                    <th className="px-4 py-3 font-medium">Email</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.map((r) => (
+                    <tr key={r.id} className="border-b border-line last:border-0 hover:bg-bg-alt">
+                      <td className="px-4 py-3 font-medium">
+                        <Link href={href({ xem: r.id })} scroll={false} className="hover:underline">
+                          {r.name}
+                        </Link>
+                        {r.contactCount > 1 && <span className="ml-2 text-xs text-muted">{r.contactCount} người</span>}
+                      </td>
+                      <td className="px-4 py-3">{r.primary?.name ?? "—"}</td>
+                      <td className="px-4 py-3 tabular-nums">{r.primary?.phone ?? "—"}</td>
+                      <td className="px-4 py-3 text-muted">{r.primary?.email ?? "—"}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+          <p className="mt-2 text-xs text-muted">{rows.length} khách hàng</p>
+        </>
       )}
-      <p className="mt-2 text-xs text-muted">{rows.length} khách hàng</p>
 
       {sp.them && (
         <Drawer closeHref={closeHref} title="Thêm khách hàng">
@@ -137,6 +157,11 @@ async function ClientDrawer({ id, tab, edit, closeHref, href }: { id: string; ta
         <Link href={href({ xem: id, sua: "1" })} scroll={false} className="btn btn-ghost">
           Sửa
         </Link>
+        <form action={setCareOptOutAction.bind(null, c.id, !c.careOptOut)}>
+          <button className="btn btn-ghost" title="Nhắc chăm sóc lại sau cưới (6 tháng, 1 năm, dịp Tết)">
+            {c.careOptOut ? "Bật chăm sóc lại" : "Tắt chăm sóc lại"}
+          </button>
+        </form>
         <form action={setClientStatusAction.bind(null, c.id, c.status === "archived" ? "active" : "archived")}>
           <ConfirmButton message={c.status === "archived" ? "Đưa khách về Đang hoạt động?" : "Lưu trữ khách này? Lịch chụp và tiền vẫn giữ nguyên."} className="btn btn-ghost">
             {c.status === "archived" ? "Bỏ lưu trữ" : "Lưu trữ"}
@@ -207,5 +232,93 @@ async function ClientDrawer({ id, tab, edit, closeHref, href }: { id: string; ta
         </ul>
       )}
     </Drawer>
+  );
+}
+
+// ---------------- Chăm sóc lại ----------------
+
+const CARE_FIELDS = [
+  { key: "m6", label: "Mốc 6 tháng (gợi ý chụp bầu, gia đình)" },
+  { key: "m12", label: "Kỷ niệm 1 năm (gợi ý chụp bé, gia đình)" },
+  { key: "tet", label: "Dịp Tết (chụp gia đình đón Tết)" },
+] as const;
+
+async function CareTab({ due }: { due: Awaited<ReturnType<typeof listCareDue>> }) {
+  const [tplRaw, studio, google, recent] = await Promise.all([getSetting("care"), getSetting("studio"), getSetting("google"), recentCareLogs()]);
+  const tpl = careTemplate(tplRaw);
+  const studioName = studio?.name || "MTK Fotography";
+  const today = todayYmd();
+  const tet = activeTet(today);
+  const nextTet = Object.entries(TET_DATES).find(([, d]) => d >= today);
+  const fmtDt = new Intl.DateTimeFormat("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", dateStyle: "short" });
+  return (
+    <div className="flex flex-col gap-8">
+      <div>
+        <p className="mb-3 text-sm text-muted">
+          Các cặp đã chụp Pre-wedding / cưới với studio: nhắc ở mốc 6 tháng, kỷ niệm 1 năm và dịp Tết (45 ngày trước Tết). Khách của tiệm đối tác và khách đang có lịch sắp tới không hiện ở đây. Đã nhắn hoặc bỏ qua thì 60 ngày sau mới nhắc lại.
+          {tet ? ` Đang trong đợt Tết ${tet.year} (Tết ngày ${tet.date.split("-").reverse().join("/")}).` : nextTet ? ` Đợt Tết ${nextTet[0]} bắt đầu 45 ngày trước ${nextTet[1].split("-").reverse().join("/")}.` : ""}
+        </p>
+        {due.length === 0 ? (
+          <Empty title="Chưa có khách nào cần chăm sóc lại">Khi một cặp cưới qua mốc 6 tháng, 1 năm hoặc đến dịp Tết, khách sẽ hiện ở đây và CRM gửi thông báo cho bạn.</Empty>
+        ) : (
+          <ul className="flex flex-col gap-3">
+            {due.map((d) => {
+              const v = { ten: d.name, studio: studioName, nam: String(d.year) };
+              return (
+                <CareCard
+                  key={d.clientId}
+                  canMail={Boolean(google?.canSendMail)}
+                  d={{ ...d, message: fillCare(tpl[d.kind], v), subject: fillCare(tpl[`${d.kind}Subject`], v) }}
+                />
+              );
+            })}
+          </ul>
+        )}
+      </div>
+
+      {recent.length > 0 && (
+        <section>
+          <h2 className="mb-2 font-semibold">Đã liên hệ gần đây</h2>
+          <ul className="card divide-y divide-line text-sm">
+            {recent.map((r) => (
+              <li key={r.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5">
+                <span className="min-w-0">
+                  <Link href={`/khach-hang?muc=cham-soc&xem=${r.clientId}`} scroll={false} className="font-medium hover:underline">
+                    {r.name}
+                  </Link>
+                  <span className="text-muted">
+                    {" "}
+                    · {r.result === "contacted" ? "Đã nhắn" : "Bỏ qua"} · {r.wave.startsWith("tet") ? `Tết ${r.wave.slice(4)}` : r.wave.startsWith("12m") ? "1 năm" : "6 tháng"} · {fmtDt.format(r.createdAt)}
+                    {r.note ? ` · ${r.note}` : ""}
+                  </span>
+                </span>
+                <form action={undoCareAction.bind(null, r.id)}>
+                  <button className="text-xs text-muted underline hover:text-ink">Hoàn tác</button>
+                </form>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <section>
+        <h2 className="mb-1 font-semibold">Mẫu tin nhắn</h2>
+        <p className="mb-3 text-sm text-muted">
+          Dùng cho tin Zalo và email. Chỗ <code>{"{ten}"}</code> tự đổi thành tên khách, <code>{"{studio}"}</code> thành tên studio, <code>{"{nam}"}</code> thành năm Tết. Xoá trắng một ô rồi Lưu để quay về mẫu gốc.
+        </p>
+        <form action={saveCareTemplateAction} className="card flex flex-col gap-4 p-4 sm:p-5">
+          {CARE_FIELDS.map((f) => (
+            <fieldset key={f.key} className="flex flex-col gap-2">
+              <span className="label">{f.label}</span>
+              <input name={`${f.key}Subject`} defaultValue={tpl[`${f.key}Subject`]} className="field" aria-label={`Tiêu đề email: ${f.label}`} placeholder="Tiêu đề email" />
+              <textarea name={f.key} defaultValue={tpl[f.key]} className="field min-h-32" aria-label={`Tin nhắn: ${f.label}`} />
+            </fieldset>
+          ))}
+          <div>
+            <button className="btn btn-primary">Lưu mẫu tin nhắn</button>
+          </div>
+        </form>
+      </section>
+    </div>
   );
 }

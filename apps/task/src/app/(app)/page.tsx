@@ -5,6 +5,7 @@ import { activityLog, albums, bookings, clients, todos, transactions } from "@/d
 import { addTodoAction, deleteTodoAction, toggleTodoAction } from "@/app/v2-actions";
 import { IconCheck, IconTrash } from "@/components/icons";
 import { Empty, Stat } from "@/components/ui/kit";
+import { listCareDue } from "@/lib/v2/care";
 import { monthEnd } from "@/lib/dashboard";
 import { addDays, friendlyDate, MONTH_NAMES, todayYmd } from "@/lib/dates";
 import { formatVnd } from "@/lib/money";
@@ -53,6 +54,7 @@ export default async function Overview({ searchParams }: { searchParams: Promise
     db.select({ n: sql<number>`count(*)::int` }).from(clients).where(gte(clients.createdAt, new Date(`${month}-01T00:00:00+07:00`))),
     a.staff ? db.select().from(activityLog).orderBy(desc(activityLog.createdAt)).limit(8) : Promise.resolve([]),
   ]);
+  const careDue = a.staff && !mineOnly ? await listCareDue() : [];
 
   // Photographer: chỉ album của lịch chụp mình phụ trách
   let myAlbums = albumRows;
@@ -103,6 +105,18 @@ export default async function Overview({ searchParams }: { searchParams: Promise
         <Stat label="Album đang chọn / sửa" value={`${myAlbums.filter((x) => x.stage === "selecting").length} / ${myAlbums.filter((x) => x.stage === "editing").length}`} />
         <Stat label="Khách mới tháng này" value={Number(newClients[0]?.n ?? 0)} />
       </div>
+
+      {careDue.length > 0 && (
+        <Link href="/khach-hang?muc=cham-soc" className="card flex flex-wrap items-center justify-between gap-2 p-4 text-sm hover:border-line-hover">
+          <span>
+            <span className="font-semibold">Chăm sóc lại: {careDue.length} khách cưới cũ</span>
+            <span className="block text-xs text-muted">
+              {careDue.some((d) => d.kind === "tet") ? "Mời chụp ảnh gia đình dịp Tết, " : ""}gợi ý chụp bầu, chụp bé, chụp gia đình
+            </span>
+          </span>
+          <span className="text-muted">Xem danh sách →</span>
+        </Link>
+      )}
 
       {totalMs > 0 && (
         <Link href="/kanban" className="card block p-4 hover:border-line-hover">

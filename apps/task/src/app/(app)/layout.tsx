@@ -3,7 +3,7 @@ import { MobileNav, TopBar } from "@/components/nav";
 import { getSetting } from "@/lib/settings";
 import { normalizeUi, uiBootScript } from "@/lib/ui-prefs";
 import { requireAccess } from "@/lib/v2/access";
-import { runReminders, unreadCount } from "@/lib/v2/notify";
+import { runCareReminders, runReminders, unreadCount } from "@/lib/v2/notify";
 
 export const dynamic = "force-dynamic";
 /** Vercel cắt sau 20 giây nếu trang vẫn chưa xong (để hiện trang lỗi thay vì quay mãi). */
@@ -13,6 +13,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const access = await requireAccess();
   const ai = Boolean(process.env.ANTHROPIC_API_KEY);
   await runReminders().catch(() => {});
+  if (access.staff) await runCareReminders().catch(() => {});
   const [uiRaw, unread] = await Promise.all([getSetting("ui"), unreadCount(access)]);
   const ui = normalizeUi(uiRaw);
   const user = { name: access.name, email: access.email, role: access.role };

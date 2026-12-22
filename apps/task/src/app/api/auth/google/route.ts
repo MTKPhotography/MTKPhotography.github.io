@@ -27,5 +27,5 @@ export async function GET(req: NextRequest) {
   // Lần đầu (chưa có refresh token) hoặc khi bấm "Kết nối lại" thì xin quyền đầy đủ.
   const tokens = await getSetting("google").catch(() => null);
   const forceConsent = !tokens?.refreshToken || req.nextUrl.searchParams.has("connect");
-  return NextResponse.redirect(buildAuthUrl(state, forceConsent));
+  return NextResponse.redirect(buildAuthUrl(state, forceConsent, req.nextUrl.searchParams.has("gmail")));
 }

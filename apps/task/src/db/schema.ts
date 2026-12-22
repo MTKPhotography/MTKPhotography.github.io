@@ -10,6 +10,7 @@ import {
   timestamp,
   uuid,
   type AnyPgColumn,
+  unique,
 } from "drizzle-orm/pg-core";
 import type { PackageKind, TaskKind } from "../lib/task-kinds";
 
@@ -198,6 +199,8 @@ export const servicePackages = pgTable("service_packages", {
   minNoticeDays: integer("min_notice_days").notNull().default(1),
   maxAdvanceDays: integer("max_advance_days").notNull().default(365),
   addOnIds: jsonb("add_on_ids").$type<number[]>().notNull().default([]),
+  /** Chăm sóc lại sau cưới: auto = tự nhận theo tên gói, yes/no = bạn chọn */
+  careFollowUp: text("care_follow_up").$type<"auto" | "yes" | "no">().notNull().default("auto"),
 });
 
 export const CONTRACT_STATUSES = ["active", "done", "cancelled"] as const;
@@ -421,6 +424,8 @@ export const clients = pgTable(
     name: text("name").notNull(),
     status: text("status").$type<"active" | "archived">().notNull().default("active"),
     notes: text("notes"),
+    /** Không nhắc chăm sóc lại khách này */
+    careOptOut: boolean("care_opt_out").notNull().default(false),
     /** Khoá chống nhân đôi khi chuyển dữ liệu cũ, vd. "contract:<id>" */
     legacyKey: text("legacy_key").unique(),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
@@ -741,6 +746,25 @@ export const rentalItems = pgTable(
     qty: integer("qty").notNull().default(1),
   },
   (t) => [index("rental_items_rental_idx").on(t.rentalId)],
+);
+
+// ---------------- Chăm sóc lại khách cũ ----------------
+
+/** Mỗi lần liên hệ / bỏ qua một đợt chăm sóc (6m:<lịch>, 12m:<lịch>, tet-2027). */
+export const careLogs = pgTable(
+  "care_logs",
+  {
+    id: serial("id").primaryKey(),
+    clientId: uuid("client_id")
+      .notNull()
+      .references(() => clients.id, { onDelete: "cascade" }),
+    wave: text("wave").notNull(),
+    result: text("result").$type<"contacted" | "skipped">().notNull(),
+    note: text("note"),
+    actor: text("actor"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [unique("care_logs_client_wave").on(t.clientId, t.wave), index("care_logs_created_idx").on(t.createdAt)],
 );
 
 // ---------------- Thông báo & nhật ký ----------------
