@@ -11,20 +11,14 @@ const year = new Date().getFullYear();
   <div class="wrap">
     <a href="/" class="home" aria-label={`${brand.name} – Trang chủ`}><Logo name={brand.name} logo={brand.logo} /></a>
 
-    {brand.footerQuote && (
-      <div class="note">
-        <p class="label">lời nhắn</p>
-        <p class="italic quote">“{brand.footerQuote}”</p>
-      </div>
-    )}
-
-    <div class="info">
-      {brand.area && <div><p class="label">khu vực</p><p>{brand.area}</p></div>}
+    <dl class="info">
+      {brand.footerQuote && <div><dt class="label">lời nhắn</dt><dd class="italic">“{brand.footerQuote}”</dd></div>}
+      {brand.area && <div><dt class="label">khu vực</dt><dd>{brand.area}</dd></div>}
       <div>
-        <p class="label">liên hệ</p>
-        <p><a href={`tel:${tel}`}>{brand.phone}</a><span class="dot" aria-hidden="true">✦</span><a href={zaloUrl} target="_blank" rel="noopener">Zalo</a></p>
+        <dt class="label">liên hệ</dt>
+        <dd><a href={`tel:${tel}`}>{brand.phone}</a><span class="dot" aria-hidden="true">✦</span><a href={zaloUrl} target="_blank" rel="noopener">Zalo</a></dd>
       </div>
-    </div>
+    </dl>
 
     <nav class="links" aria-label="Liên kết cuối trang">
       {nav.map((item) => <a href={item.href}>{item.label}</a>)}
@@ -37,29 +31,28 @@ const year = new Date().getFullYear();
 </footer>
 
 <style>
-  .site-footer { border-top: 1px solid var(--line); padding-block: 48px 0; text-align: center; }
-  .wrap { display: grid; justify-items: center; gap: 32px; }
-  p { margin: 0; }
+  .site-footer { border-top: 1px solid var(--line); padding-top: 40px; }
+  .wrap { display: grid; justify-items: center; gap: 28px; }
   .home { display: block; }
-  .label { color: var(--accent); margin-bottom: 8px; }
-  .quote { font-size: clamp(22px, 3.2vw, 30px); line-height: 1.45; text-wrap: balance; }
-  .info { display: grid; gap: 24px; color: var(--muted); }
-  .info > div { max-width: 340px; }
-  .info a { text-decoration: none; display: inline-block; padding-block: 4px; transition: color .3s; }
-  .info a:hover { color: var(--accent); }
+  .label { color: var(--accent); }
+  .info { width: 100%; margin: 0; border-block: 1px solid var(--rule); }
+  .info > div { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 16px; align-items: baseline; padding-block: 12px; }
+  .info > div + div { border-top: 1px solid var(--rule); }
+  dd { margin: 0; font-size: 15px; line-height: 1.5; color: var(--muted); text-wrap: pretty; }
+  dd.italic { font-size: 17px; line-height: 1.45; color: var(--text); }
+  dd a { text-decoration: none; display: inline-block; padding-block: 10px; margin-block: -10px; transition: color .3s; }
+  dd a:hover { color: var(--accent); }
   .dot { color: var(--accent); font-size: 10px; padding-inline: 12px; }
-  @media (min-width: 768px) {
-    .info { grid-template-columns: 1fr 1fr; gap: 0; }
-    .info > div { padding-inline: 40px; }
-    .info > div + div { border-left: 1px solid var(--rule); }
-    .info > div { width: 340px; }
-  }
-  .links { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 32px; }
-  .links a { display: inline-flex; align-items: center; min-height: 44px; font: 400 12px/1.5 var(--font-label); letter-spacing: 1px; text-transform: uppercase; text-decoration: none; transition: color .3s; }
+  .links { width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); }
+  .links a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; font: 400 12px/1.5 var(--font-label); letter-spacing: 1px; text-transform: uppercase; text-decoration: none; transition: color .3s; }
   .links a:hover, .links .green { color: var(--accent); }
-  .copy { width: 100%; padding-block: 24px; border-top: 1px solid var(--rule); font-size: 13px; color: var(--muted); }
-  @media (max-width: 767px) {
-    .links { display: grid; grid-template-columns: repeat(2, auto); gap: 0 40px; }
-    .links a { justify-content: center; }
+  .copy { width: 100%; margin: 0; padding-block: 16px; border-top: 1px solid var(--rule); font-size: 13px; text-align: center; color: var(--muted); }
+  @media (max-width: 767px) { .wrap { gap: 20px; } .home { justify-self: start; } dd.italic { font-size: 16px; } .info > div { gap: 12px; } .links { grid-template-columns: auto auto auto; justify-content: space-between; } .links a { justify-content: flex-start; } .copy { text-align: left; } }
+  @media (min-width: 768px) {
+    .info { display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; }
+    .info > div { display: block; padding: 24px 24px 26px; }
+    .info > div + div { border-top: 0; border-left: 1px solid var(--rule); }
+    .info dt { margin-bottom: 8px; }
+    .links { display: flex; justify-content: center; gap: 0 36px; margin-block: -8px; }
   }
 </style>
