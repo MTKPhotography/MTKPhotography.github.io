@@ -49,10 +49,11 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const B = document.body.dataset;
 const API = B.api || "";
-const BRAND = { name: B.name || "", logo: B.logo || "", contact: B.contact || "" };
+const BRAND = { name: B.name || "", logo: B.logo || "", logoDark: B.logoDark || B.logo || "", contact: B.contact || "" };
+/** Logo sáng hiện trên ảnh bìa, logo tối hiện trên nền trắng (CSS chọn). */
 function brandBlock() {
   const a = el("a", { class: "brand", href: "/" });
-  if (BRAND.logo) a.append(el("img", { src: BRAND.logo, alt: BRAND.name }));
+  if (BRAND.logo) a.append(el("img", { class: "lg-l", src: BRAND.logo, alt: BRAND.name }), el("img", { class: "lg-d", src: BRAND.logoDark, alt: BRAND.name }));
   else a.append(BRAND.name);
   return a;
 }
@@ -196,7 +197,7 @@ function renderThanks() {
   const t = THANKS[c === "cuoi" || c === "prewedding" ? "couple" : c === "gia-dinh" ? "family" : "other"];
   $("thanks").replaceChildren(...[
     el("div", { class: "h" }, t.title), el("div", { class: "l" }), el("p", {}, t.text),
-    BRAND.logo ? el("img", { src: BRAND.logo, alt: BRAND.name }) : null,
+    BRAND.logoDark ? el("img", { src: BRAND.logoDark, alt: BRAND.name }) : null,
     BRAND.contact ? el("p", { class: "ct" }, BRAND.contact) : null,
   ].filter(Boolean));
   $("thanks").classList.toggle("hidden", !photos.length);

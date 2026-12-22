@@ -33,6 +33,8 @@ const {
 
 const api = (site.taskUrl || "").replace(/\/$/, "");
 const logo = brand.logoLight ? await getImage({ src: brand.logoLight, height: 84 }) : null;
+// Logo chữ tối, dùng trên nền trắng (bìa không có ảnh, lời cảm ơn cuối trang).
+const logoDark = brand.logo ? await getImage({ src: brand.logo, height: 84 }) : null;
 const contact = site.phone ? `Liên hệ: ${site.phone} (gọi hoặc Zalo)` : "";
 ---
 <!doctype<!doctype html>
@@ -59,7 +61,7 @@ const contact = site.phone ? `Liên hệ: ${site.phone} (gọi hoặc Zalo)` : "
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     {image && <meta name="twitter:image" content={image} />}
-    <meta name="theme-color" content="#100f0e" />
+    <meta name="theme-color" content="#faf8f4" />
     <!-- Thêm vào màn hình chính: mở toàn màn hình như một app, không còn thanh trình duyệt -->
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -73,7 +75,7 @@ const contact = site.phone ? `Liên hệ: ${site.phone} (gọi hoặc Zalo)` : "
     <link rel="preconnect" href="https://www.googleapis.com" />
     <link rel="preconnect" href="https://lh3.googleusercontent.com" />
   </head>
-  <body data-code={code} data-api={api} data-name={brand.name} data-logo={logo?.src ?? ""} data-contact={contact}>
+  <body data-code={code} data-api={api} data-name={brand.name} data-logo={logo?.src ?? ""} data-logo-dark={logoDark?.src ?? ""} data-contact={contact}>
     <header class="hero" id="hero">
       <img class="hero-img" id="heroImg" alt="" hidden />
       <div class="hero-in wrap">
@@ -121,7 +123,7 @@ const contact = site.phone ? `Liên hệ: ${site.phone} (gọi hoặc Zalo)` : "
 </html>
 
 <style is:global>
-  :root{--bg:#100f0e;--card:#1a1917;--ink:#f3efe7;--muted:#a29c90;--line:#2d2b27;--accent:#c9a66b;--accent-ink:#141210;--danger:#e5736b;--ok:#6fbf8f;--rh:165px}
+  :root{--bg:#faf8f4;--card:#ffffff;--ink:#1c1a17;--muted:#7a7368;--line:#e6e1d8;--accent:#a8843f;--accent-ink:#ffffff;--danger:#c0473f;--ok:#2f8a57;--rh:165px;color-scheme:light}
   @media(max-width:640px){:root{--rh:108px}}
   body.d-few{--rh:380px}
   @media(max-width:640px){body.d-few .tile{width:100%}body.d-few .rows{gap:8px}}
@@ -143,8 +145,8 @@ const contact = site.phone ? `Liên hệ: ${site.phone} (gọi hoặc Zalo)` : "
   .btn.sm{padding:6px 12px;font-size:13px}
   .btn[disabled]{opacity:.5;pointer-events:none}
   .toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);display:grid;gap:8px;z-index:200;width:min(420px,calc(100vw - 24px))}
-  .toast div{background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;box-shadow:0 8px 30px rgba(0,0,0,.4);text-align:center}
-  .toast div.err{background:var(--danger);color:#1a0b0a}
+  .toast div{background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;box-shadow:0 8px 30px rgba(0,0,0,.18);text-align:center}
+  .toast div.err{background:var(--danger);color:#fff}
   .bar{height:6px;border-radius:6px;background:var(--line);overflow:hidden}
   .bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
 
@@ -154,14 +156,17 @@ const contact = site.phone ? `Liên hệ: ${site.phone} (gọi hoặc Zalo)` : "
   .hero-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 35%;opacity:0;transition:opacity .6s}
   .hero-img.ld{opacity:1}
   .hero.has-cover{min-height:min(82vh,760px);display:flex;overflow:hidden;background:#0b0a0a}
-  .hero.has-cover::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(to bottom,rgba(0,0,0,.5) 0%,rgba(0,0,0,0) 28%,rgba(0,0,0,.1) 52%,var(--bg) 100%)}
+  .hero.has-cover::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(to bottom,rgba(0,0,0,.5) 0%,rgba(0,0,0,0) 26%,rgba(0,0,0,.2) 48%,rgba(0,0,0,.58) 84%,rgba(0,0,0,.45) 93%,var(--bg) 100%)}
   .hero.has-cover .hero-in{width:100%;display:flex;flex-direction:column;justify-content:space-between;padding-bottom:26px}
   .hero.has-cover .brand{color:#fff;text-shadow:0 1px 12px rgba(0,0,0,.5)}
   .hero.has-cover h1.title{color:#fff;text-shadow:0 2px 24px rgba(0,0,0,.45)}
   .hero.has-cover .subline,.hero.has-cover .note{color:#ece7dc;text-shadow:0 1px 10px rgba(0,0,0,.5)}
   @media(max-width:640px){.hero.has-cover{min-height:74vh}}
   .brand{display:inline-flex;align-items:center;gap:10px;margin-bottom:26px;color:var(--ink);text-decoration:none;letter-spacing:.14em;text-transform:uppercase;font-size:13px;font-weight:600}
-  .brand img{height:42px;width:auto;display:block;filter:drop-shadow(0 1px 8px rgba(0,0,0,.45))}
+  .brand img{height:42px;width:auto;display:block}
+  .brand .lg-l{display:none}
+  .hero.has-cover .brand .lg-l{display:block;filter:drop-shadow(0 1px 8px rgba(0,0,0,.45))}
+  .hero.has-cover .brand .lg-d{display:none}
   @media(max-width:640px){.brand img{height:34px}}
   .eyebrow{margin:0 0 6px;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);font-weight:600}
   h1.title{margin:0;font-weight:600;font-size:clamp(34px,6vw,64px);line-height:1.05;letter-spacing:-.01em;overflow-wrap:anywhere}
@@ -207,7 +212,7 @@ const contact = site.phone ? `Liên hệ: ${site.phone} (gọi hoặc Zalo)` : "
   .fav:hover{background:rgba(0,0,0,.55)}
   .fav:active{transform:scale(.9)}
   .fav svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2}
-  .fav.on{background:rgba(0,0,0,.45);color:#ff5a6e}
+  .fav.on{background:rgba(255,255,255,.92);color:#e0394f}
   .fav.on svg{fill:currentColor}
   @media(max-width:640px){.fav{width:32px;height:32px;right:4px;top:4px}.fav svg{width:17px;height:17px}}
   .empty{text-align:center;color:var(--muted);padding:90px 20px}
@@ -215,7 +220,7 @@ const contact = site.phone ? `Liên hệ: ${site.phone} (gọi hoặc Zalo)` : "
   footer.foot{margin-top:50px;padding:40px 20px 60px;text-align:center;color:var(--muted);font-size:13px;border-top:1px solid var(--line)}
 
   /* xem ảnh lớn */
-  .lb{position:fixed;inset:0;background:#080807;z-index:100;display:none;flex-direction:column}
+  .lb{--bg:#100f0e;--card:#1a1917;--ink:#f3efe7;--muted:#a29c90;--line:#2d2b27;--accent:#c9a66b;--accent-ink:#141210;color:var(--ink);color-scheme:dark;position:fixed;inset:0;background:#080807;z-index:100;display:none;flex-direction:column}
   .lb.show{display:flex}
   .lb .head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top))}
   .lb .ttl{display:flex;gap:10px;align-items:baseline;min-width:0;flex:1}
@@ -262,7 +267,7 @@ const contact = site.phone ? `Liên hệ: ${site.phone} (gọi hoặc Zalo)` : "
   @media(max-width:640px){.lb .stage img{left:0;right:0;bottom:10px;width:100%;height:calc(100% - 10px)}.lb .nav{display:none}}
 
   /* hộp thoại */
-  .modal{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:150;display:none;align-items:center;justify-content:center;padding:14px}
+  .modal{position:fixed;inset:0;background:rgba(20,18,15,.45);z-index:150;display:none;align-items:center;justify-content:center;padding:14px}
   .modal.show{display:flex}
   /* Lưu ý về dữ liệu: thẻ sáng trên nền mờ */
   .modal.blur{backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);background:rgba(10,9,8,.55)}
@@ -278,11 +283,11 @@ const contact = site.phone ? `Liên hệ: ${site.phone} (gọi hoặc Zalo)` : "
   .box.guide li{margin-bottom:10px}
   .box.guide .inp{width:100%;margin:0 0 12px;background:#fff;color:#141210;border:1px solid #d9d3c8;border-radius:12px;padding:11px 12px;font-size:14px}
   .box.guide .later{display:block;width:100%;margin-top:6px;background:none;border:0;color:#8b8478;font-size:15px;padding:12px}
-  .iab{position:relative;z-index:40;display:flex;align-items:center;gap:10px;padding:9px 12px;background:#1f1d1a;border-bottom:1px solid var(--line);font-size:13px;line-height:1.35;color:var(--muted)}
+  .iab{position:relative;z-index:40;display:flex;align-items:center;gap:10px;padding:9px 12px;background:#f1ece3;border-bottom:1px solid var(--line);font-size:13px;line-height:1.35;color:var(--muted)}
   .iab p{margin:0;flex:1}.iab b{color:var(--ink);font-weight:600}
   .iab .go{flex:none;background:var(--accent);color:var(--accent-ink);border-radius:999px;padding:7px 12px;font-weight:600;text-decoration:none;white-space:nowrap}
   .iab .x{flex:none;background:none;border:0;color:var(--muted);font-size:15px;padding:6px}
-  .box{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px;width:min(460px,100%);max-height:92vh;overflow:auto}
+  .box{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:0 24px 70px rgba(0,0,0,.18);padding:24px;width:min(460px,100%);max-height:92vh;overflow:auto}
   .box h3{margin:0 0 6px;font-size:18px;letter-spacing:.06em;text-transform:uppercase}
   .box p{margin:0 0 16px;color:var(--muted);font-size:14px}
   .box ul{margin:0 0 6px;padding-left:1.1em;color:var(--muted);font-size:14px}
@@ -291,7 +296,7 @@ const contact = site.phone ? `Liên hệ: ${site.phone} (gọi hoặc Zalo)` : "
   .box .opt{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border:1px solid var(--line);background:transparent;padding:14px 16px;border-radius:14px}
   .box .opt:hover{border-color:var(--accent)}
   .box .opt b{font-size:15px}.box .opt small{color:var(--muted);font-size:13px}
-  .box .inp{width:100%;background:#100f0e;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px;color:var(--ink)}
+  .box .inp{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px;color:var(--ink)}
   .box textarea.inp{min-height:84px;resize:vertical;font-size:14px}
   .box .row{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
   .box .part{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px}
