@@ -17,7 +17,7 @@ export function PageTitle({ title, desc, children }: { title: string; desc?: str
 /** Tab ngang, mỗi tab có đường dẫn riêng (?section=...). */
 export function Tabs({ tabs, active }: { tabs: { key: string; label: string; href: string; count?: number }[]; active: string }) {
   return (
-    <nav className="mb-6 flex gap-1 overflow-x-auto border-b border-line">
+    <nav className="mb-6 flex gap-1 overflow-x-auto overflow-y-hidden border-b border-line pb-px">
       {tabs.map((t) => {
         const on = t.key === active;
         return (
