@@ -6,10 +6,12 @@ import { getDb } from "@/db";
 import { albumSelections, albums } from "@/db/schema";
 import { AlbumForm } from "@/components/album-form";
 import { CopyButton } from "@/components/copy-button";
+import { AlbumPicks } from "@/components/v2/album-picks";
 import { PageHeader, SectionTitle } from "@/components/page-header";
 import { albumExpiresAt, albumLink, albumLinkLegacy, albumPageStatus, isAlbumOpen, lightroomList } from "@/lib/album";
 import { setAlbumStageAction } from "@/app/v2-actions";
 import { ALBUM_STAGES, bookings, clients } from "@/db/schema";
+import { pickThumbs } from "@/lib/drive-photos";
 import { requireAccess } from "@/lib/v2/access";
 import { albumOptions } from "@/lib/v2/album-options";
 
@@ -128,26 +130,30 @@ export default async function AlbumPage({ params }: { params: Promise<{ id: stri
         {picks.length === 0 ? (
           <p className="text-sm text-muted">Khách chưa gửi danh sách. Khi khách bấm “Gửi studio”, danh sách hiện ở đây, trong Việc cần làm và trên chuông thông báo.</p>
         ) : (
-          <ul className="flex flex-col gap-3">
-            {picks.map((p, i) => (
-              <li key={p.id} className={`card p-4 ${i > 0 ? "opacity-70" : ""}`}>
-                <div className="mb-2 flex flex-wrap items-center gap-2">
-                  <b>{p.files.length} ảnh</b>
-                  <span className="text-sm text-muted">· gửi lúc {fmt.format(p.createdAt)}{i === 0 ? " (mới nhất)" : ""}</span>
-                  <span className="ml-auto flex gap-2">
-                    <CopyButton text={lightroomList(p.files)} label="Copy cho Lightroom" className="btn btn-primary btn-sm" />
-                  </span>
-                </div>
-                {p.note && <p className="mb-2 whitespace-pre-wrap rounded-xl bg-bg-alt px-3 py-2 text-sm">“{p.note}”</p>}
-                <p className="max-h-40 overflow-auto break-words font-mono text-xs leading-relaxed text-muted">{p.files.join(", ")}</p>
-              </li>
-            ))}
-          </ul>
-        )}
-        {picks.length > 0 && (
-          <p className="mt-3 text-xs text-muted">
-            Trong Lightroom: <b>Library → Filter → Text → Filename → Contains</b>, dán danh sách vừa copy, rồi chọn tất cả và gắn cờ/sao.
-          </p>
+          <>
+            <AlbumPicks key={picks[0].id} album={album.title} files={picks[0].files} note={picks[0].note} sentAt={fmt.format(picks[0].createdAt)} thumbs={pickThumbs(album.driveFolderId, picks[0].files)} />
+            {picks.length > 1 && (
+              <details className="mt-3">
+                <summary className="cursor-pointer py-2 text-sm font-semibold text-muted">Các lần gửi trước ({picks.length - 1})</summary>
+                <ul className="mt-2 flex flex-col gap-3">
+                  {picks.slice(1).map((p) => (
+                    <li key={p.id} className="card p-4">
+                      <div className="mb-2 flex flex-wrap items-center gap-2">
+                        <b>{p.files.length} ảnh</b>
+                        <span className="text-sm text-muted">gửi lúc {fmt.format(p.createdAt)}</span>
+                        <span className="flex flex-wrap gap-2 sm:ml-auto">
+                          <CopyButton text={p.files.join(", ")} label="Copy tên file" />
+                          <CopyButton text={lightroomList(p.files)} label="Copy cho Lightroom" />
+                        </span>
+                      </div>
+                      {p.note && <p className="mb-2 whitespace-pre-wrap rounded-xl bg-bg-alt px-3 py-2 text-sm">“{p.note}”</p>}
+                      <p className="max-h-40 overflow-auto break-words font-mono text-xs leading-relaxed text-muted">{p.files.join(", ")}</p>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            )}
+          </>
         )}
       </section>
 
