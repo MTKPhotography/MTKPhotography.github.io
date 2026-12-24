@@ -1,10 +1,122 @@
 ---
-title: Pre-wedding hồ Trị An
-date: 2026-08-12
-location: Hồ Trị An, Đồng Nai
+title: Trung Hiếu & Phương Thảo
+date: 2026-12-17
+location: Bình Phước, Đồng Nai
 description: Album mẫu – thay bằng album thật của bạn.
-cover: /src/assets/uploads/mau-15.jpg
+cover: /src/assets/uploads/t-h-99.webp
 featured: true
+images:
+  - /src/assets/uploads/t-h-1.webp
+  - /src/assets/uploads/t-h-10.webp
+  - /src/assets/uploads/t-h-100.webp
+  - /src/assets/uploads/t-h-101.webp
+  - /src/assets/uploads/t-h-102.webp
+  - /src/assets/uploads/t-h-103.webp
+  - /src/assets/uploads/t-h-104.webp
+  - /src/assets/uploads/t-h-105.webp
+  - /src/assets/uploads/t-h-106.webp
+  - /src/assets/uploads/t-h-107.webp
+  - /src/assets/uploads/t-h-108.webp
+  - /src/assets/uploads/t-h-109.webp
+  - /src/assets/uploads/t-h-11.webp
+  - /src/assets/uploads/t-h-110.webp
+  - /src/assets/uploads/t-h-12.webp
+  - /src/assets/uploads/t-h-13.webp
+  - /src/assets/uploads/t-h-14.webp
+  - /src/assets/uploads/t-h-15.webp
+  - /src/assets/uploads/t-h-16.webp
+  - /src/assets/uploads/t-h-17.webp
+  - /src/assets/uploads/t-h-18.webp
+  - /src/assets/uploads/t-h-19.webp
+  - /src/assets/uploads/t-h-2.webp
+  - /src/assets/uploads/t-h-20.webp
+  - /src/assets/uploads/t-h-21.webp
+  - /src/assets/uploads/t-h-22.webp
+  - /src/assets/uploads/t-h-23.webp
+  - /src/assets/uploads/t-h-24.webp
+  - /src/assets/uploads/t-h-25.webp
+  - /src/assets/uploads/t-h-26.webp
+  - /src/assets/uploads/t-h-27.webp
+  - /src/assets/uploads/t-h-28.webp
+  - /src/assets/uploads/t-h-29.webp
+  - /src/assets/uploads/t-h-3.webp
+  - /src/assets/uploads/t-h-30.webp
+  - /src/assets/uploads/t-h-31.webp
+  - /src/assets/uploads/t-h-32.webp
+  - /src/assets/uploads/t-h-33.webp
+  - /src/assets/uploads/t-h-34.webp
+  - /src/assets/uploads/t-h-35.webp
+  - /src/assets/uploads/t-h-36.webp
+  - /src/assets/uploads/t-h-37.webp
+  - /src/assets/uploads/t-h-38.webp
+  - /src/assets/uploads/t-h-39.webp
+  - /src/assets/uploads/t-h-4.webp
+  - /src/assets/uploads/t-h-40.webp
+  - /src/assets/uploads/t-h-41.webp
+  - /src/assets/uploads/t-h-42.webp
+  - /src/assets/uploads/t-h-43.webp
+  - /src/assets/uploads/t-h-44.webp
+  - /src/assets/uploads/t-h-45.webp
+  - /src/assets/uploads/t-h-46.webp
+  - /src/assets/uploads/t-h-47.webp
+  - /src/assets/uploads/t-h-48.webp
+  - /src/assets/uploads/t-h-49.webp
+  - /src/assets/uploads/t-h-5.webp
+  - /src/assets/uploads/t-h-50.webp
+  - /src/assets/uploads/t-h-51.webp
+  - /src/assets/uploads/t-h-52.webp
+  - /src/assets/uploads/t-h-53.webp
+  - /src/assets/uploads/t-h-54.webp
+  - /src/assets/uploads/t-h-55.webp
+  - /src/assets/uploads/t-h-56.webp
+  - /src/assets/uploads/t-h-57.webp
+  - /src/assets/uploads/t-h-58.webp
+  - /src/assets/uploads/t-h-59.webp
+  - /src/assets/uploads/t-h-6.webp
+  - /src/assets/uploads/t-h-60.webp
+  - /src/assets/uploads/t-h-61.webp
+  - /src/assets/uploads/t-h-62.webp
+  - /src/assets/uploads/t-h-63.webp
+  - /src/assets/uploads/t-h-64.webp
+  - /src/assets/uploads/t-h-65.webp
+  - /src/assets/uploads/t-h-66.webp
+  - /src/assets/uploads/t-h-67.webp
+  - /src/assets/uploads/t-h-68.webp
+  - /src/assets/uploads/t-h-69.webp
+  - /src/assets/uploads/t-h-7.webp
+  - /src/assets/uploads/t-h-70.webp
+  - /src/assets/uploads/t-h-71.webp
+  - /src/assets/uploads/t-h-72.webp
+  - /src/assets/uploads/t-h-73.webp
+  - /src/assets/uploads/t-h-74.webp
+  - /src/assets/uploads/t-h-75.webp
+  - /src/assets/uploads/t-h-76.webp
+  - /src/assets/uploads/t-h-77.webp
+  - /src/assets/uploads/t-h-78.webp
+  - /src/assets/uploads/t-h-79.webp
+  - /src/assets/uploads/t-h-8.webp
+  - /src/assets/uploads/t-h-80.webp
+  - /src/assets/uploads/t-h-81.webp
+  - /src/assets/uploads/t-h-82.webp
+  - /src/assets/uploads/t-h-83.webp
+  - /src/assets/uploads/t-h-84.webp
+  - /src/assets/uploads/t-h-85.webp
+  - /src/assets/uploads/t-h-86.webp
+  - /src/assets/uploads/t-h-87.webp
+  - /src/assets/uploads/t-h-88.webp
+  - /src/assets/uploads/t-h-89.webp
+  - /src/assets/uploads/t-h-9.webp
+  - /src/assets/uploads/t-h-90.webp
+  - /src/assets/uploads/t-h-91.webp
+  - /src/assets/uploads/t-h-92.webp
+  - /src/assets/uploads/t-h-93.webp
+  - /src/assets/uploads/t-h-94.webp
+  - /src/assets/uploads/t-h-95.webp
+  - /src/assets/uploads/t-h-96.webp
+  - /src/assets/uploads/t-h-97.webp
+  - /src/assets/uploads/t-h-98.webp
+  - /src/assets/uploads/t-h-99.webp
+sortByName: true
 ---
 
 Vài dòng kể về buổi chụp (không bắt buộc).
