@@ -250,7 +250,7 @@ export function TopBar({ ai, ui, user, unread }: { ai: boolean; ui?: MenuPrefs; 
         </div>
       </div>
       <nav className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-5">
-        <div className="-mb-px flex min-w-0 overflow-x-auto overflow-y-hidden pb-px">{main.map(tab)}</div>
+        <div className="flex min-w-0 overflow-x-auto">{main.map(tab)}</div>
         {settings && tab(settings)}
       </nav>
     </header>
