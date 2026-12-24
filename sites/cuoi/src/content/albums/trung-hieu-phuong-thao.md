@@ -2,7 +2,7 @@
 title: Trung Hiếu & Phương Thảo
 date: 2026-12-17
 location: Bình Phước, Đồng Nai
-description: Album mẫu – thay bằng album thật của bạn.
+description: ''
 cover: /src/assets/uploads/t-h-99.webp
 featured: true
 images:
@@ -118,5 +118,3 @@ images:
   - /src/assets/uploads/t-h-99.webp
 sortByName: true
 ---
-
-Vài dòng kể về buổi chụp (không bắt buộc).

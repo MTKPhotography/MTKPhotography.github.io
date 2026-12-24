@@ -1,16 +1,22 @@
 ---
-import { getCollection, render } from "astro:content";
+import { render } from "astro:content";
 import BaseLayout from "@photo/theme/components/BaseLayout.astro";
 import Book from "@photo/theme/components/Book.astro";
 import CallToAction from "@photo/theme/components/CallToAction.astro";
 import Gallery from "@photo/theme/components/Gallery.astro";
 import { brand, nav, cta, formatDate, prettyName, site } from "../../lib/site";
+import { getAlbums } from "../../lib/albums";
 import { albumCover, albumImages, orderPaths } from "../../lib/images";
 
 export async function getStaticPaths() {
-  const albums = (await getCollection("albums")).sort((a, b) => +b.data.date - +a.data.date);
-  return albums.map((album, i) => ({ params: { slug: album.id }, props: { album, next: albums[i + 1] ?? albums[0] } }));
+  const albums = await getAlbums();
+  return [
+    ...albums.map((album, i) => ({ params: { slug: album.slug }, props: { album, next: albums[i + 1] ?? albums[0] } })),
+    // Album đã đổi tên: link theo tên file cũ tự chuyển sang link mới
+    ...albums.filter((a) => a.slug !== a.id).map((a) => ({ params: { slug: a.id }, props: { to: `/album/${a.slug}/` } })),
+  ];
 }
+if (Astro.props.to) return Astro.redirect(Astro.props.to, 301);
 const { album, next } = Astro.props;
 const { Content } = await render(album);
 const d = album.data;
@@ -21,7 +27,7 @@ const name = prettyName(d.title);
 const cover = albumCover(d);
 const bookPhotos = items.map((it, index) => ({ src: it.src, index })).filter((p) => p.src !== cover);
 ---
-<BaseLayout title={d.title} description={d.description ?? `Album cưới ${d.title}${d.location ? " tại " + d.location : ""}.`} brand={brand} nav={nav} cta={cta}>
+<BaseLayout title={d.title} description={d.description || `Album cưới ${d.title}${d.location ? " tại " + d.location : ""}.`} brand={brand} nav={nav} cta={cta}>
   <div class="wrap top"><a class="back" href="/album/">← Portfolio</a></div>
   <header class="wrap center head">
     <p class="eyebrow">{meta}</p>
@@ -32,7 +38,7 @@ const bookPhotos = items.map((it, index) => ({ src: it.src, index })).filter((p)
   <section class="wall"><Gallery items={items} title={name} /></section>
   {next && next.id !== album.id && (
     <nav class="wrap center foot" aria-label="Album tiếp theo">
-      <a href={`/album/${next.id}/`}><span class="label">album tiếp theo</span><h2>{prettyName(next.data.title)}</h2></a>
+      <a href={`/album/${next.slug}/`}><span class="label">album tiếp theo</span><h2>{prettyName(next.data.title)}</h2></a>
     </nav>
   )}
   <CallToAction zalo={site.zalo} cta={cta} />

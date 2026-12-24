@@ -2,7 +2,7 @@
 title: THÀNH VINH & THÚY NGA
 date: 2026-11-29
 location: Đồng Nai
-description: Album mẫu – thay bằng album thật của bạn.
+description: ''
 cover: /src/assets/uploads/mtk00637.webp
 featured: true
 images:
@@ -61,5 +61,3 @@ images:
   - /src/assets/uploads/mtk09737.webp
   - /src/assets/uploads/mtk09758.webp
 ---
-
-Vài dòng kể về buổi chụp (không bắt buộc).

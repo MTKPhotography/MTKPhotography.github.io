@@ -32,5 +32,3 @@ images:
   - /src/assets/uploads/reallygreatsite-4.webp
   - /src/assets/uploads/reallygreatsite-5.webp
 ---
-
-Vài dòng kể về buổi chụp (không bắt buộc).

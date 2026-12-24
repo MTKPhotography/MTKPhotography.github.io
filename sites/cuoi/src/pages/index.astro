@@ -7,9 +7,10 @@ import Marquee from "@photo/theme/components/Marquee.astro";
 import PostRows from "@photo/theme/components/PostRows.astro";
 import CallToAction from "@photo/theme/components/CallToAction.astro";
 import { brand, nav, cta, site, formatDate, localBusiness } from "../lib/site";
+import { getAlbums } from "../lib/albums";
 import { mustImg, img, albumCover } from "../lib/images";
 
-const albums = await getCollection("albums");
+const albums = await getAlbums();
 // Album được ghim lên trước, sau đó mới nhất trước.
 const shown = albums.sort((a, b) => Number(b.data.featured) - Number(a.data.featured) || +b.data.date - +a.data.date).slice(0, 8);
 const posts = (await getCollection("posts", (p) => !p.data.draft)).sort((a, b) => +b.data.date - +a.data.date).slice(0, 4);
@@ -30,7 +31,7 @@ const sample = site.heroImage.endsWith("/hero.jpg") ? img("d-n-423.webp") : null
       </div>
       <div class="cards">
         {shown.map((a, i) => (
-          <AlbumCard href={`/album/${a.id}/`} cover={albumCover(a.data)} title={a.data.title} index={i % 4}
+          <AlbumCard href={`/album/${a.slug}/`} cover={albumCover(a.data)} title={a.data.title} index={i % 4}
             meta={[a.data.location, formatDate(a.data.date)].filter(Boolean).join(", ")} />
         ))}
       </div>
