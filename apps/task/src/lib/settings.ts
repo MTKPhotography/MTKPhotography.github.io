@@ -48,7 +48,11 @@ export type StudioSetting = { name: string; address?: string; phone?: string; lo
 /** Bật/tắt từng loại thông báo trong CRM */
 export type NotifyPrefs = Record<string, boolean>;
 
+/** Các lần nhập lịch cũ từ file: mã file → giá cũ của show có sẵn đã được sửa giá, để hoàn tác được. */
+export type OldShowsLog = Record<string, { title: string; at: string; by: string; prices: Record<string, { from: number; to: number }> }>;
+
 type SettingMap = {
+  oldShows: OldShowsLog;
   books: BooksSetting;
   banks: BankAccount[];
   tax: TaxSetting;

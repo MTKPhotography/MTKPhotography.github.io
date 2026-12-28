@@ -52,7 +52,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
       <PageTitle title="Cài đặt" desc="Thông tin studio, thông báo, thành viên và tài khoản đăng nhập. Gói chụp, lịch làm việc ở mục Lịch chụp; tài khoản ngân hàng, VAT ở mục Tài chính." />
       {tabs.length > 1 && <Tabs active={section} tabs={tabs.map((t) => ({ key: t.key, label: t.label, href: `/cai-dat?section=${t.key}` }))} />}
       <div className="flex flex-col gap-10">
-        {section === "chung" && <GeneralTab />}
+        {section === "chung" && <GeneralTab owner={a.role === "owner"} />}
         {section === "hop-dong" && <ContractTab />}
         {section === "thong-bao" && <NotifyTab />}
         {section === "thanh-vien" && <MembersTab access={a} />}
@@ -98,7 +98,7 @@ async function ContractTab() {
 
 // ---------------- Chung ----------------
 
-async function GeneralTab() {
+async function GeneralTab({ owner }: { owner: boolean }) {
   const [studio, ui] = await Promise.all([getSetting("studio"), getSetting("ui")]);
   return (
     <>
@@ -141,6 +141,14 @@ async function GeneralTab() {
           </p>
           <a href="/api/backup" download className="btn btn-primary">Tải toàn bộ dữ liệu</a>
         </div>
+        {owner && (
+          <div className="card mt-3 flex flex-wrap items-center justify-between gap-3 p-4">
+            <p className="max-w-md text-sm text-muted">
+              Thêm lịch chụp và thu chi của những tháng trước từ một file danh sách. Trang tự dò show đã có để không ghi trùng, và cho xem trước khi thêm.
+            </p>
+            <Link href="/tai-chinh/nhap-lich-cu" className="btn btn-ghost">Nhập lịch cũ</Link>
+          </div>
+        )}
       </section>
     </>
   );

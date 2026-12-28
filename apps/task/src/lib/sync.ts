@@ -1,5 +1,5 @@
 import "server-only";
-import { eq } from "drizzle-orm";
+import { and, eq, isNull, like } from "drizzle-orm";
 import { getDb } from "@/db";
 import { bookings, milestones, people, taskGroups, tasks, teams, type Task } from "@/db/schema";
 import { newBookingCode } from "@/db/convert-v2";
@@ -87,6 +87,17 @@ export async function eventBodyFor(task: Task): Promise<GCalEventInput> {
   };
 }
 
+/** Các buổi chụp thuộc show nhập từ lịch cũ (trang Nhập lịch cũ) và chưa có trên Google Calendar. */
+async function importedTaskIds() {
+  const db = await getDb();
+  const rows = await db
+    .select({ id: tasks.id })
+    .from(tasks)
+    .innerJoin(bookings, eq(bookings.id, tasks.bookingId))
+    .where(and(like(bookings.legacyKey, "lich-cu:%"), isNull(tasks.gcalEventId)));
+  return new Set(rows.map((r) => r.id));
+}
+
 /**
  * Đồng bộ một task lên lịch: tạo / cập nhật / xoá sự kiện tương ứng.
  * Không bao giờ ném lỗi ra ngoài: lưu task vẫn thành công dù Google lỗi.
@@ -103,6 +114,9 @@ export async function pushTask(taskId: string): Promise<string | null> {
     if (!task.bookingId && !task.gcalEventId) return null;
     // Việc đã huỷ mà chưa có trên lịch thì không tạo mới.
     if (task.status === "cancelled" && !task.gcalEventId) return null;
+
+    // Show nhập từ lịch cũ chỉ nằm trong CRM, không tạo sự kiện mới.
+    if (!task.gcalEventId && (await importedTaskIds()).has(task.id)) return null;
 
     // Không có hạn -> không cần sự kiện trên lịch.
     if (!task.dueDate) {
@@ -276,7 +290,9 @@ export async function syncCalendar(): Promise<SyncResult> {
 
     // Đẩy những task có hạn nhưng chưa có trên lịch, hoặc sửa sau lần đồng bộ cuối.
     const pending = await db.select().from(tasks);
+    const imported = await importedTaskIds();
     for (const t of pending) {
+      if (imported.has(t.id)) continue;
       const needsPush =
         (t.dueDate && !t.gcalEventId && t.status !== "cancelled") ||
         (t.gcalEventId && (!t.gcalSyncedAt || t.updatedAt.getTime() > t.gcalSyncedAt.getTime() + 1000));
