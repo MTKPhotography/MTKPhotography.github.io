@@ -9,6 +9,8 @@ import { listCareDue } from "@/lib/v2/care";
 import { monthEnd } from "@/lib/dashboard";
 import { addDays, friendlyDate, MONTH_NAMES, todayYmd } from "@/lib/dates";
 import { formatVnd } from "@/lib/money";
+import { YearHome } from "@/components/v2/year-chart";
+import { yearData } from "@/lib/v2/finance";
 import { requireAccess } from "@/lib/v2/access";
 import { listBookingCards, listMilestones, listSessions } from "@/lib/v2/bookings";
 
@@ -54,7 +56,8 @@ export default async function Overview({ searchParams }: { searchParams: Promise
     db.select({ n: sql<number>`count(*)::int` }).from(clients).where(gte(clients.createdAt, new Date(`${month}-01T00:00:00+07:00`))),
     a.staff ? db.select().from(activityLog).orderBy(desc(activityLog.createdAt)).limit(8) : Promise.resolve([]),
   ]);
-  const careDue = a.staff && !mineOnly ? await listCareDue() : [];
+  // Tiền và biểu đồ cả năm: chỉ quản lý, ở chế độ xem cả studio
+  const [careDue, year] = a.staff && !mineOnly ? await Promise.all([listCareDue(), yearData()]) : [[], null];
 
   // Photographer: chỉ album của lịch chụp mình phụ trách
   let myAlbums = albumRows;
@@ -105,6 +108,8 @@ export default async function Overview({ searchParams }: { searchParams: Promise
         <Stat label="Album đang chọn / sửa" value={`${myAlbums.filter((x) => x.stage === "selecting").length} / ${myAlbums.filter((x) => x.stage === "editing").length}`} />
         <Stat label="Khách mới tháng này" value={Number(newClients[0]?.n ?? 0)} />
       </div>
+
+      {year && <YearHome data={year} now={month} />}
 
       {careDue.length > 0 && (
         <Link href="/khach-hang?muc=cham-soc" className="card flex flex-wrap items-center justify-between gap-2 p-4 text-sm hover:border-line-hover">

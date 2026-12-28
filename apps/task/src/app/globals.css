@@ -37,6 +37,10 @@
   --color-s5: #ee7fac;
   --color-s6: #6a4ce2;
 
+  /* Tiền nhận / tiền chi trên biểu đồ (đã kiểm tra dễ phân biệt cho người mù màu) */
+  --color-cash-in: #257de0;
+  --color-cash-out: #e0662a;
+
   --font-display: "Archivo Variable", "Be Vietnam Pro", system-ui, sans-serif;
   --font-serif: "Playfair Display", Georgia, serif;
   --font-sans: "Be Vietnam Pro", system-ui, sans-serif;
@@ -71,6 +75,8 @@
   --color-s4: #8b5cf6;
   --color-s5: #d97706;
   --color-s6: #ec4899;
+  --color-cash-in: #3b8ae6;
+  --color-cash-out: #e0703a;
 }
 
 /* ---- Tuỳ chỉnh trong Cài đặt → Giao diện: cỡ chữ và độ bo góc ---- */

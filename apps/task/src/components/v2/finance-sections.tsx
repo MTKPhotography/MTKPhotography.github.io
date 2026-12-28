@@ -149,10 +149,10 @@ export async function OverviewSection({ ym, sp }: { ym: string; sp: SP }) {
           <h2 className="font-semibold">12 tháng gần nhất</h2>
           <span className="flex gap-3 text-xs text-muted">
             <span className="flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-sm bg-ok" /> Thu
+              <span className="h-2.5 w-2.5 rounded-sm bg-cash-in" /> Thu
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-sm bg-danger" /> Chi
+              <span className="h-2.5 w-2.5 rounded-sm bg-cash-out" /> Chi
             </span>
           </span>
         </div>
@@ -161,8 +161,8 @@ export async function OverviewSection({ ym, sp }: { ym: string; sp: SP }) {
             <Link key={c.ym} href={`/tai-chinh?thang=${c.ym}`} className="group flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1" title={`${monthLabel(c.ym)}: thu ${formatVnd(c.in)}, chi ${formatVnd(c.out)}`}>
               <span className="hidden text-[0.6rem] text-muted tabular-nums group-hover:block">{short(c.in - c.out)}</span>
               <span className="flex w-full flex-1 items-end justify-center gap-0.5">
-                <span className="w-1/2 max-w-4 rounded-t bg-ok" style={{ height: `${(c.in / max) * 100}%` }} />
-                <span className="w-1/2 max-w-4 rounded-t bg-danger/80" style={{ height: `${(c.out / max) * 100}%` }} />
+                <span className="w-1/2 max-w-4 rounded-t bg-cash-in" style={{ height: `${(c.in / max) * 100}%` }} />
+                <span className="w-1/2 max-w-4 rounded-t bg-cash-out" style={{ height: `${(c.out / max) * 100}%` }} />
               </span>
               <span className={`text-[0.65rem] ${c.ym === ym ? "font-bold text-accent" : "text-muted"}`}>T{Number(c.ym.slice(5))}</span>
             </Link>

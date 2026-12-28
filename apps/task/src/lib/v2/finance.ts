@@ -6,6 +6,7 @@ import { addMonths, monthEnd } from "@/lib/dashboard";
 import { todayYmd } from "@/lib/dates";
 import { getSetting, type BankAccount } from "@/lib/settings";
 import { bookingTotals } from "./ledger";
+import type { MonthPoint, YearData } from "./year";
 
 export const SOURCE_LABEL: Record<string, string> = {
   booking: "Lịch chụp",
@@ -86,6 +87,40 @@ export async function financeOverview(ym: string) {
     chart,
     receivable: await receivables(ym),
   };
+}
+
+/**
+ * Số lịch chụp, tiền nhận và tiền chi của mọi tháng có số liệu, để xem cả năm.
+ * Tiền: giao dịch theo ngày thu/chi, không tính cọc giữ đồ (giống financeOverview).
+ * Lịch chụp: chưa huỷ, mỗi lịch tính một lần vào tháng của buổi đầu tiên, nên cộng 12 tháng đúng bằng cả năm.
+ */
+export async function yearData(): Promise<YearData> {
+  const db = await getDb();
+  const [money, shoots] = await Promise.all([
+    db
+      .select({ ym: sql<string>`to_char(${transactions.occurredOn}, 'YYYY-MM')`, direction: transactions.direction, total: sql<string>`coalesce(sum(${transactions.amount}),0)` })
+      .from(transactions)
+      .where(ne(transactions.source, "deposit_hold"))
+      .groupBy(sql`1`, transactions.direction),
+    db
+      .select({ id: bookings.id, first: sql<string | null>`to_char(min(${tasks.dueDate}), 'YYYY-MM')` })
+      .from(bookings)
+      .leftJoin(tasks, and(eq(tasks.bookingId, bookings.id), ne(tasks.status, "cancelled")))
+      .where(isNull(bookings.cancelledAt))
+      .groupBy(bookings.id),
+  ]);
+  const map = new Map<string, MonthPoint>();
+  const at = (ym: string) => {
+    if (!map.has(ym)) map.set(ym, { ym, shoots: 0, in: 0, out: 0 });
+    return map.get(ym)!;
+  };
+  for (const r of money) at(r.ym)[r.direction] += Number(r.total);
+  let undated = 0;
+  for (const r of shoots) {
+    if (r.first) at(r.first).shoots++;
+    else undated++;
+  }
+  return { months: [...map.values()].sort((a, b) => a.ym.localeCompare(b.ym)), undated };
 }
 
 export type Receivable = { id: string; title: string; clientName: string | null; due: string | null; total: number; paid: number; left: number };
