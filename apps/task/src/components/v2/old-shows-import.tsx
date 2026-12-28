@@ -61,6 +61,8 @@ export function PastImports({ list }: { list: { id: string; title: string; when:
 
 // ======================= Chọn file, xem trước, thêm =======================
 
+const WANTED = "Hãy bấm Chọn file và chọn file có tên bắt đầu bằng “lich-chup”, ví dụ lich-chup-2026.json.";
+
 type View = "all" | "need" | "match" | "new";
 
 export function OldShowsImport() {
@@ -82,17 +84,27 @@ export function OldShowsImport() {
     start(async () => {
       let json: unknown;
       try {
-        if (f.size > 2_000_000) throw new Error();
+        if (f.size > 50_000_000) throw new Error();
         json = JSON.parse(await f.text());
       } catch {
         setData(null);
-        return setError("Không đọc được file này. Hãy chọn đúng file .json được gửi cho bạn.");
+        return setError(`Bạn vừa chọn “${f.name}”. Trang không đọc được file này. ${WANTED}`);
+      }
+      // Kiểm tra loại file ngay trên máy, không gửi file sao lưu (có thông tin khách) lên máy chủ
+      const kind = json && typeof json === "object" ? (json as { kind?: unknown; app?: unknown }) : {};
+      if (kind.kind !== "mtk-lich-cu") {
+        setData(null);
+        return setError(
+          kind.app === "MTK CRM"
+            ? `Bạn vừa chọn “${f.name}”. Đây là file sao lưu, chỉ để cất giữ. ${WANTED}`
+            : `Bạn vừa chọn “${f.name}”. Đây không phải file danh sách lịch chụp. ${WANTED}`,
+        );
       }
       try {
         const r = await previewOldShowsAction(json);
         if (!r.preview) {
           setData(null);
-          return setError(r.error ?? "Không đọc được file này.");
+          return setError(`Bạn vừa chọn “${f.name}”. ${r.error ?? "Trang không đọc được file này."}`);
         }
         setData(r.preview);
         setChoices(Object.fromEntries(r.preview.lines.filter((l) => l.suggest).map((l) => [l.n, l.suggest!])));
@@ -153,7 +165,7 @@ export function OldShowsImport() {
             <a href="/api/backup" download className="font-semibold text-ink underline underline-offset-4">
               Tải toàn bộ dữ liệu
             </a>{" "}
-            để giữ một bản sao lưu trước, rồi chọn file .json.
+            để giữ một bản sao lưu trước. Sau đó bấm Chọn file và chọn file có tên bắt đầu bằng <b className="text-ink">lich-chup</b> (ví dụ lich-chup-2026.json), không chọn file sao lưu.
           </p>
         )}
         <input ref={input} id="old-file" type="file" accept=".json,application/json" className="peer sr-only" onChange={(e) => open(e.target.files?.[0])} disabled={pending} />

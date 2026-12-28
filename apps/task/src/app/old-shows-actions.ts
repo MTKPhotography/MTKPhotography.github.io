@@ -29,7 +29,10 @@ const Import = z.object({
 export async function previewOldShowsAction(file: unknown): Promise<{ preview?: Preview; error?: string }> {
   if (!(await owner())) return { error: DENY };
   const parsed = OldFileSchema.safeParse(file);
-  if (!parsed.success) return { error: BAD };
+  if (!parsed.success) {
+    const rows = [...new Set(parsed.error.issues.filter((i) => i.path[0] === "shows" && typeof i.path[1] === "number").map((i) => (i.path[1] as number) + 1))];
+    return { error: rows.length ? `Danh sách có dòng chưa đúng (dòng số ${rows.slice(0, 10).join(", ")}${rows.length > 10 ? "…" : ""}). Kiểm tra lại ngày và số tiền ở dòng đó.` : BAD };
+  }
   try {
     return { preview: await previewOldShows(parsed.data) };
   } catch (e) {
