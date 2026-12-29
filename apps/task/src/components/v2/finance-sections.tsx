@@ -24,9 +24,10 @@ import { MoneyField } from "@/components/v2/money-field";
 import { Avatar, Empty, Stat } from "@/components/ui/kit";
 import { addMonths } from "@/lib/dashboard";
 import { BANKS, bankName } from "@/lib/banks";
-import { friendlyDate, MONTH_NAMES, todayYmd } from "@/lib/dates";
+import { friendlyDate, MONTH_NAMES, todayYmd, weekdayLong } from "@/lib/dates";
 import { formatVnd } from "@/lib/money";
 import { getSetting } from "@/lib/settings";
+import { normalize } from "@/lib/text";
 import { financeOverview, getBanks, KIND_LABEL, listInvoices, listTransactions, payrollMonth, rulesFor, SOURCE_LABEL } from "@/lib/v2/finance";
 import { lockedThrough } from "@/lib/v2/ledger";
 
@@ -205,14 +206,14 @@ export async function OverviewSection({ ym, sp }: { ym: string; sp: SP }) {
             </form>
           </details>
         </div>
-        <AutoSubmitForm action="/tai-chinh" className="mb-3 flex flex-wrap gap-2">
+        <AutoSubmitForm action="/tai-chinh" className="mb-3 grid grid-cols-2 gap-2 md:flex">
           <input type="hidden" name="thang" value={ym} />
-          <select name="loai" defaultValue={sp.loai ?? ""} className="field w-auto">
+          <select name="loai" aria-label="Thu hay chi" defaultValue={sp.loai ?? ""} className="field md:w-auto">
             <option value="">Thu và chi</option>
             <option value="in">Chỉ khoản thu</option>
             <option value="out">Chỉ khoản chi</option>
           </select>
-          <select name="nguon" defaultValue={sp.nguon ?? ""} className="field w-auto">
+          <select name="nguon" aria-label="Nguồn tiền" defaultValue={sp.nguon ?? ""} className="field md:w-auto">
             <option value="">Mọi nguồn</option>
             {Object.entries(SOURCE_LABEL).map(([k, v]) => (
               <option key={k} value={k}>
@@ -220,62 +221,48 @@ export async function OverviewSection({ ym, sp }: { ym: string; sp: SP }) {
               </option>
             ))}
           </select>
-          <input name="q" defaultValue={sp.q ?? ""} placeholder="Tìm ghi chú, khách, lịch chụp" className="field max-w-xs flex-1" />
+          <input name="q" defaultValue={sp.q ?? ""} aria-label="Tìm giao dịch" placeholder="Tìm ghi chú, khách, lịch chụp" className="field col-span-2 md:max-w-xs md:flex-1" />
         </AutoSubmitForm>
         {txs.length === 0 ? (
           <Empty title="Chưa có giao dịch trong tháng">Khoản thu được ghi khi bạn đánh dấu cọc / thanh toán ở lịch chụp hoặc kéo thẻ sang Đã giao. Khoản chi gồm chi phí và lương đã trả.</Empty>
         ) : (
-          <div className="card overflow-x-auto">
-            <table className="w-full min-w-[40rem] text-sm">
-              <thead className="text-left text-xs text-muted">
-                <tr className="border-b border-line">
-                  <th className="px-4 py-3 font-medium">Ngày</th>
-                  <th className="px-4 py-3 font-medium">Loại</th>
-                  <th className="px-4 py-3 font-medium">Nội dung</th>
-                  <th className="px-4 py-3 text-right font-medium">Số tiền</th>
-                  <th className="w-8" />
-                </tr>
-              </thead>
-              <tbody>
-                {txs.map(({ t, bookingTitle, clientName, personName, rentalCode }) => {
-                  const signed = t.direction === "out" ? -t.amount : t.amount;
-                  const what = bookingTitle ?? (rentalCode ? `Đơn thuê ${rentalCode}` : null) ?? t.note ?? t.category ?? "—";
-                  return (
-                    <tr key={t.id} className={`border-b border-line last:border-0 ${t.reversed ? "text-muted line-through" : ""}`}>
-                      <td className="px-4 py-2.5 whitespace-nowrap tabular-nums">{t.occurredOn.slice(8)}/{t.occurredOn.slice(5, 7)}</td>
+          <>
+            <TxList rows={txs} />
+            <div className="card hidden overflow-x-auto md:block">
+              <table className="w-full min-w-[40rem] text-sm">
+                <thead className="text-left text-xs text-muted">
+                  <tr className="border-b border-line">
+                    <th className="px-4 py-3 font-medium">Ngày</th>
+                    <th className="px-4 py-3 font-medium">Loại</th>
+                    <th className="px-4 py-3 font-medium">Nội dung</th>
+                    <th className="px-4 py-3 text-right font-medium">Số tiền</th>
+                    <th className="w-8" />
+                  </tr>
+                </thead>
+                <tbody>
+                  {txs.map((r) => (
+                    <tr key={r.t.id} className={`border-b border-line last:border-0 ${r.t.reversed ? "text-muted line-through" : ""}`}>
+                      <td className="px-4 py-2.5 whitespace-nowrap tabular-nums">{dayMonth(r.t.occurredOn)}</td>
                       <td className="px-4 py-2.5 whitespace-nowrap">
-                        {SOURCE_LABEL[t.source] ?? t.source}
-                        <span className="block text-xs text-muted">{KIND_LABEL[t.kind] ?? ""}</span>
+                        {SOURCE_LABEL[r.t.source] ?? r.t.source}
+                        <span className="block text-xs text-muted">{KIND_LABEL[r.t.kind] ?? ""}</span>
                       </td>
                       <td className="px-4 py-2.5">
-                        {t.bookingId ? (
-                          <Link href={`/lich-chup/${t.bookingId}`} className="hover:underline">
-                            {what}
-                          </Link>
-                        ) : (
-                          what
-                        )}
-                        <span className="block text-xs text-muted">{[clientName, personName, t.category, bookingTitle ? t.note : null].filter(Boolean).join(" · ")}</span>
+                        <TxTitle r={r} />
+                        <span className="block text-xs text-muted">{txDetails(r).join(" · ")}</span>
                       </td>
-                      <td className={`px-4 py-2.5 text-right whitespace-nowrap tabular-nums ${signed < 0 ? "text-danger" : "text-ok"}`}>
-                        {signed > 0 ? "+" : ""}
-                        {formatVnd(signed)}
+                      <td className="px-4 py-2.5 text-right">
+                        <TxAmount r={r} />
                       </td>
                       <td className="pr-2">
-                        {!t.reversed && t.kind !== "reversal" && t.kind !== "salary" && (
-                          <form action={cancelTransactionAction.bind(null, t.id)}>
-                            <ConfirmButton message="Huỷ khoản này? Nếu tháng đã khoá sổ, CRM ghi một khoản đảo vào hôm nay." className="rounded-full px-1.5 text-muted hover:text-danger">
-                              ×
-                            </ConfirmButton>
-                          </form>
-                        )}
+                        <TxCancel r={r} className="px-1.5" />
                       </td>
                     </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </section>
 
@@ -675,6 +662,93 @@ export async function PeopleSection() {
           ))}
         </div>
       )}
+    </div>
+  );
+}
+
+// ======================= Giao dịch: dùng chung cho danh sách (điện thoại) và bảng (máy tính) =======================
+
+type TxRow = Awaited<ReturnType<typeof listTransactions>>[number];
+
+const dayMonth = (ymd: string) => `${ymd.slice(8)}/${ymd.slice(5, 7)}`;
+const txTitle = (r: TxRow) => r.bookingTitle ?? (r.rentalCode ? `Đơn thuê ${r.rentalCode}` : null) ?? r.t.note ?? r.t.category ?? "—";
+
+/** Dòng phụ: chỉ những gì tên khoản chưa nói. */
+function txDetails(r: TxRow) {
+  const title = txTitle(r);
+  const has = (s: string) => normalize(title).includes(normalize(s));
+  // Câu CRM tự ghi khi kéo thẻ sang Đã giao, trùng với loại khoản "Đã giao"
+  const note = r.t.kind === "delivered" ? null : r.t.note;
+  return [r.clientName, r.personName, r.t.category, note].filter((x): x is string => Boolean(x) && !has(x as string));
+}
+
+/** Loại khoản, viết gọn trên điện thoại. */
+function txKind(r: TxRow) {
+  const kind = r.t.kind === "delivered" ? "Đã giao" : KIND_LABEL[r.t.kind];
+  const source = r.t.source === "booking" ? null : (SOURCE_LABEL[r.t.source] ?? r.t.source);
+  return [...new Set([source, kind].filter((x): x is string => Boolean(x)))];
+}
+
+function TxTitle({ r }: { r: TxRow }) {
+  return r.t.bookingId ? (
+    <Link href={`/lich-chup/${r.t.bookingId}`} className="hover:underline">
+      {txTitle(r)}
+    </Link>
+  ) : (
+    <>{txTitle(r)}</>
+  );
+}
+
+function TxAmount({ r }: { r: TxRow }) {
+  const signed = r.t.direction === "out" ? -r.t.amount : r.t.amount;
+  return (
+    <span className={`whitespace-nowrap tabular-nums ${signed < 0 ? "text-danger" : "text-ok"}`}>
+      {signed > 0 ? "+" : ""}
+      {formatVnd(signed)}
+    </span>
+  );
+}
+
+function TxCancel({ r, className }: { r: TxRow; className: string }) {
+  if (r.t.reversed || r.t.kind === "reversal" || r.t.kind === "salary") return null;
+  return (
+    <form action={cancelTransactionAction.bind(null, r.t.id)}>
+      <ConfirmButton label={`Huỷ khoản ${txTitle(r)}`} message="Huỷ khoản này? Nếu tháng đã khoá sổ, CRM ghi một khoản đảo vào hôm nay." className={`rounded-full text-muted hover:text-danger ${className}`}>
+        ×
+      </ConfirmButton>
+    </form>
+  );
+}
+
+function TxList({ rows }: { rows: TxRow[] }) {
+  const days = [...new Set(rows.map((r) => r.t.occurredOn))];
+  return (
+    <div className="card overflow-hidden md:hidden">
+      {days.map((d) => (
+        <section key={d}>
+          <h3 className="border-b border-line bg-bg-alt px-4 py-2 text-xs font-semibold text-muted">
+            {weekdayLong(d)} {dayMonth(d)}
+          </h3>
+          <ul>
+            {rows
+              .filter((r) => r.t.occurredOn === d)
+              .map((r) => (
+                <li key={r.t.id} className={`flex items-start gap-3 border-b border-line py-2.5 pl-4 text-sm ${r.t.reversed ? "text-muted line-through" : ""}`}>
+                  <div className="min-w-0 flex-1 break-words">
+                    <TxTitle r={r} />
+                    <span className="block text-xs text-muted">{[...txKind(r), ...txDetails(r)].join(" · ")}</span>
+                  </div>
+                  <span className="shrink-0 font-semibold">
+                    <TxAmount r={r} />
+                  </span>
+                  <span className="-my-2.5 -ml-3 w-10 shrink-0">
+                    <TxCancel r={r} className="flex h-11 w-10 items-center justify-center text-lg" />
+                  </span>
+                </li>
+              ))}
+          </ul>
+        </section>
+      ))}
     </div>
   );
 }
