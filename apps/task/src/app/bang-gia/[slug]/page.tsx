@@ -1,16 +1,21 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import { cache } from "react";
 import { notFound } from "next/navigation";
+import { PriceSheetView } from "@/components/price-sheet";
 import { crmOrigin, getPriceListBySlug } from "@/lib/price-lists";
 
-/** Trang bảng giá khách xem (không cần đăng nhập): /bang-gia/dinh-hon. Luôn nền tối, không theo chế độ ngày/đêm của CRM. */
+/** Trang bảng giá khách xem (không cần đăng nhập): /bang-gia/dinh-hon. Kiểu cũ nền tối, dạng trang nền giấy sáng; không theo chế độ ngày/đêm của CRM. */
 export const dynamic = "force-dynamic";
+
+/** Một lần mở trang chỉ hỏi dữ liệu một lần, dù phần đầu trang và nội dung cùng cần. */
+const load = cache(getPriceListBySlug);
 
 type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const [row, origin] = await Promise.all([getPriceListBySlug(slug), crmOrigin()]);
-  const title = row ? `Bảng giá ${row.name} · MTK Fotography` : "Bảng giá · MTK Fotography";
+  const [row, origin] = await Promise.all([load(slug), crmOrigin()]);
+  const title = row ? `${row.sheet ? "" : "Bảng giá "}${row.name} · MTK Fotography` : "Bảng giá · MTK Fotography";
   const description = row?.intro?.slice(0, 160) || "Bảng giá dịch vụ chụp ảnh của MTK Fotography.";
   return {
     title: { absolute: title },
@@ -29,7 +34,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-/** Mục "Cần biết" cuối mọi bảng giá (cố định, không sửa trong CRM). */
+export async function generateViewport({ params }: Props): Promise<Viewport> {
+  const row = await load((await params).slug);
+  return row?.sheet ? { themeColor: "#f6f5f4", colorScheme: "light" } : {};
+}
+
+/** Mục "Cần biết" cuối bảng giá kiểu cũ (cố định, không sửa trong CRM). */
 const TERMS = [
   { title: "Đặt cọc", text: "Cọc 50% để giữ lịch, 50% còn lại thanh toán sau ngày chụp." },
   { title: "Di chuyển", text: "Ngoài nội thành tính phí theo khoảng cách, cộng chi phí thực tế." },
@@ -39,8 +49,9 @@ const lines = (s: string) => s.split("\n").map((l) => l.trim()).filter(Boolean);
 
 export default async function PublicPriceListPage({ params }: Props) {
   const { slug } = await params;
-  const row = await getPriceListBySlug(slug);
+  const row = await load(slug);
   if (!row) notFound();
+  if (row.sheet) return <PriceSheetView sheet={row.sheet} intro={row.intro} page />;
   const packages = row.packages;
 
   return (

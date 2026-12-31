@@ -397,6 +397,26 @@ export type PricePackage = {
   featured?: boolean;
 };
 
+/** Một khối trong bảng giá dạng trang: gói chụp, danh sách phí, hoặc một ghi chú. Mọi ô là chữ, để trống thì khách không thấy. */
+export type SheetBlock = {
+  name: string;
+  price: string;
+  /** Dòng nhỏ dưới tên gói ("TỐI ĐA 5 GIỜ, 1 SỰ KIỆN"), hoặc nhãn trên danh sách phí ("CÁC TÙY CHỌN") */
+  sub: string;
+  /** Nhãn dưới giá, vd "Được chọn nhiều" */
+  tag: string;
+  items: string[];
+};
+export type SheetSection = {
+  /** packages: các gói; fees: danh sách phí chia 2 cột (chỉ dùng khối đầu); terms: các ghi chú nhỏ */
+  kind: "packages" | "fees" | "terms";
+  title: string;
+  note: string;
+  blocks: SheetBlock[];
+};
+/** Bảng giá dạng trang (nền giấy, nhiều phần). Bảng giá kiểu cũ không có cột này. */
+export type PriceSheet = { brand: string; heading: string; sections: SheetSection[] };
+
 /** Bảng giá gửi khách: Đính hôn, Tiệc báo hỷ, Ngày cưới... Khách xem ở /bang-gia/{slug}. */
 export const priceLists = pgTable("price_lists", {
   id: serial("id").primaryKey(),
@@ -404,6 +424,8 @@ export const priceLists = pgTable("price_lists", {
   slug: text("slug").notNull().unique(),
   intro: text("intro").notNull().default(""),
   packages: jsonb("packages").$type<PricePackage[]>().notNull().default([]),
+  /** Có giá trị = bảng giá dạng trang; trống = kiểu cũ, dùng packages và notes. */
+  sheet: jsonb("sheet").$type<PriceSheet>(),
   notes: text("notes").notNull().default(""),
   published: boolean("published").notNull().default(false),
   sortOrder: integer("sort_order").notNull().default(0),

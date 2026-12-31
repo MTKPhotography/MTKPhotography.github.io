@@ -1,0 +1,310 @@
+/* Bảng giá dạng trang: nền giấy sáng, không theo chế độ ngày/đêm của CRM.
+   Đo theo bề rộng của chính bảng giá (container) nên trang khách và khung sửa trong CRM ra cùng một bố cục. */
+.sheet {
+  --ink: hsl(20 14.3% 4.1%);
+  --soft: hsl(20 9% 38%);
+  --hair: hsl(20 14.3% 4.1% / 0.12);
+  --light: hsl(40 20% 97%);
+  --grey: hsl(38 16% 93%);
+  container-type: inline-size;
+  color-scheme: light;
+  color: var(--ink);
+  background: var(--light) url("./price-sheet-paper.webp") 0 0 / 256px 256px;
+  background-blend-mode: multiply;
+  font-family: "Hanken Grotesk Variable", "Segoe UI", sans-serif;
+  font-size: 15px;
+  line-height: 1.6;
+  font-weight: 400;
+  text-align: left;
+}
+.page {
+  min-height: 100dvh;
+}
+.sheet h1,
+.sheet h2,
+.sheet h3 {
+  margin: 0;
+  font-family: "Imbue Variable", "Times New Roman", serif;
+  font-weight: 400;
+  font-stretch: normal;
+  letter-spacing: normal;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+.sheet p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.wrap {
+  max-width: 1152px;
+  margin: 0 auto;
+}
+.head {
+  padding: 72px 20px 64px;
+  border-bottom: 1px solid var(--hair);
+}
+.brand {
+  letter-spacing: 0.04em;
+}
+.sheet .head h1 {
+  margin-top: 16px;
+  font-size: 88px;
+  line-height: 1.2;
+}
+.sheet .intro {
+  margin-top: 16px;
+  max-width: 44ch;
+  font-size: 17px;
+  color: var(--soft);
+  white-space: pre-line;
+}
+.section {
+  position: relative;
+  padding: 64px 20px 32px;
+}
+.section:nth-of-type(even) {
+  background: var(--grey) url("./price-sheet-paper.webp") 0 0 / 256px 256px;
+  background-blend-mode: multiply;
+}
+.fees,
+.terms {
+  padding-bottom: 72px;
+}
+.cols {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 28px 48px;
+}
+.left {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+.num {
+  margin-bottom: 8px;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+}
+.left h2 {
+  font-size: 52px;
+  line-height: 1.22;
+  text-wrap: balance;
+}
+.left h2.small {
+  font-size: 38px;
+}
+.sheet .note {
+  margin-top: 8px;
+  max-width: 28ch;
+  color: var(--soft);
+}
+.right {
+  flex: 3 1 580px;
+  min-width: 0;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+  column-gap: 36px;
+}
+.terms .grid {
+  row-gap: 32px;
+}
+.pkg {
+  min-width: 0;
+  padding-bottom: 40px;
+  border-top: 1px solid var(--ink);
+}
+.pkgHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 14px 0 16px;
+}
+.pkgHead > div:first-child {
+  min-width: 0;
+}
+.pkgHead h3 {
+  font-size: 32px;
+  line-height: 1.25;
+}
+.sheet .sub {
+  margin-top: 6px;
+  font-size: 13px;
+  line-height: 1.5;
+  letter-spacing: 0.04em;
+  color: var(--soft);
+}
+.money {
+  flex-shrink: 0;
+  max-width: 60%;
+  text-align: right;
+}
+.price {
+  font-size: 18px;
+  line-height: 40px;
+}
+.tag {
+  font-size: 12px;
+  line-height: 1.4;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.items {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.items li {
+  position: relative;
+  padding: 12px 0;
+  border-top: 1px solid var(--hair);
+  overflow-wrap: anywhere;
+}
+.feeBox {
+  border-top: 1px solid var(--ink);
+}
+.sheet .feeLabel {
+  margin: 0;
+  padding: 14px 0 16px;
+}
+.term {
+  min-width: 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--ink);
+}
+.term h3 {
+  font-size: 26px;
+  line-height: 1.3;
+}
+.term p {
+  position: relative;
+  margin-top: 8px;
+}
+/* Danh sách phí: đủ rộng thì chia 2 cột, đọc hết cột trái rồi sang cột phải, dòng ngang hàng thẳng nhau */
+@container (min-width: 640px) {
+  .feeItems {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 36px;
+  }
+  .feeItems li {
+    grid-column: var(--c);
+    grid-row: var(--r);
+  }
+}
+
+/* ---- Chỉ dùng ở trang sửa ---- */
+.edit {
+  overflow: clip;
+  border-radius: 14px;
+}
+.cell {
+  display: inline-grid;
+  width: 100%;
+  min-width: 0;
+  border-radius: 4px;
+  cursor: text;
+}
+.cell > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  text-align: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.cell > span {
+  visibility: hidden;
+}
+.cell > textarea {
+  display: block;
+  width: 100%;
+  height: 100%;
+  resize: none;
+  overflow: hidden;
+  border: 0;
+  outline: 0;
+  color: inherit;
+  background: transparent;
+}
+.cell > textarea::placeholder {
+  color: hsl(20 9% 38% / 0.75);
+  text-transform: none;
+}
+.cell:hover {
+  box-shadow: 0 0 0 3px hsl(35 40% 80% / 0.35);
+}
+.cell:focus-within {
+  background: #fff;
+  box-shadow: 0 0 0 4px #fff, 0 0 0 6px hsl(33 45% 45%);
+}
+.edit .money {
+  width: 42%;
+}
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+  font-size: 13px;
+  line-height: 1.3;
+}
+.bar > span {
+  margin-right: 4px;
+  color: var(--soft);
+}
+.tool {
+  min-width: 40px;
+  min-height: 40px;
+  padding: 6px 12px;
+  border: 1px solid hsl(20 14.3% 4.1% / 0.25);
+  border-radius: 999px;
+  color: var(--ink);
+  background: #fff;
+  font-size: 13px;
+  line-height: 1.3;
+  cursor: pointer;
+}
+.tool:hover:not(:disabled) {
+  border-color: var(--ink);
+}
+.tool:focus-visible {
+  outline: 2px solid hsl(33 45% 45%);
+  outline-offset: 2px;
+}
+.tool:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.del {
+  color: #a33a2c;
+}
+/* Nút của dòng đang sửa: nổi phía trên nên bấm sang dòng khác trang không nhảy */
+.float {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% - 6px);
+  z-index: 5;
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 2px 12px hsl(20 14.3% 4.1% / 0.22);
+}
+.addAll {
+  padding: 28px 20px;
+  border-top: 1px dashed hsl(20 14.3% 4.1% / 0.3);
+}
+/* iPhone tự phóng to trang khi gõ vào ô chữ nhỏ hơn 16px */
+@media (pointer: coarse) {
+  .edit .cell {
+    font-size: max(16px, 1em);
+  }
+}

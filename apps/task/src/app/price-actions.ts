@@ -1,13 +1,13 @@
 "use server";
 
-import { eq } from "drizzle-orm";
+import { and, eq, isNotNull } from "drizzle-orm";
 import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { getDb } from "@/db";
 import { requireAccess } from "@/lib/v2/access";
-import { priceLists } from "@/db/schema";
+import { priceLists, type PriceSheet } from "@/db/schema";
 import { slugify, uniqueSlug } from "@/lib/price-lists";
 
 async function flash(message: string) {
@@ -57,6 +57,51 @@ export async function savePriceListAction(raw: unknown): Promise<PriceListAction
   await flash(`Đã lưu bảng giá ${v.name}`);
   revalidatePath("/", "layout");
   redirect("/bao-gia");
+}
+
+const lineList = z.array(z.string().max(2000)).max(100).transform((a) => a.map((s) => s.trim()).filter(Boolean));
+const BlockSchema = z.object({ name: str, price: str, sub: str, tag: str, items: lineList });
+const SheetSchema = z.object({
+  id: z.number().int().positive(),
+  name: str.pipe(z.string().min(1, "Nhập tên bảng giá")),
+  slug: str,
+  intro: str,
+  sheet: z.object({
+    brand: str,
+    heading: str,
+    sections: z
+      .array(z.object({ kind: z.enum(["packages", "fees", "terms"]), title: str, note: str, blocks: z.array(BlockSchema).max(30) }))
+      .max(30),
+  }),
+});
+
+export type SavedSheet = { name: string; slug: string; intro: string; sheet: PriceSheet };
+
+/** Lưu bảng giá dạng trang. Ô để trống được bỏ đi; trả lại bản đã lưu để trang sửa hiện đúng như khách thấy. */
+export async function savePriceSheetAction(raw: unknown): Promise<{ error: string } | { saved: SavedSheet }> {
+  await requireAccess({ staff: true });
+  const parsed = SheetSchema.safeParse(raw);
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Dữ liệu chưa hợp lệ" };
+  const v = parsed.data;
+  const sections = v.sheet.sections
+    .map((s) => ({ ...s, blocks: s.blocks.filter((b) => b.name || b.price || b.items.length) }))
+    .filter((s) => s.title || s.blocks.length);
+  if (sections.some((s) => s.kind === "packages" && s.blocks.some((b) => !b.name))) return { error: "Gói nào cũng cần có tên" };
+  const saved: SavedSheet = {
+    name: v.name,
+    slug: await uniqueSlug(slugify(v.slug || v.name), v.id),
+    intro: v.intro,
+    sheet: { ...v.sheet, sections },
+  };
+  const db = await getDb();
+  const updated = await db
+    .update(priceLists)
+    .set({ ...saved, updatedAt: new Date() })
+    .where(and(eq(priceLists.id, v.id), isNotNull(priceLists.sheet)))
+    .returning({ id: priceLists.id });
+  if (!updated.length) return { error: "Không tìm thấy bảng giá này" };
+  revalidatePath("/", "layout");
+  return { saved };
 }
 
 export async function createPriceListAction(fd: FormData) {
