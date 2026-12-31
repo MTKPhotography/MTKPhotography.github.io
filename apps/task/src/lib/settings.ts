@@ -45,7 +45,7 @@ export type BankAccount = BankSetting & { id: string; isDefault: boolean };
 /** Thuế VAT: rate (%), included = giá đã gồm VAT, taxCode in trên hoá đơn */
 export type TaxSetting = { rate: number; included: boolean; taxCode?: string };
 export type StudioSetting = { name: string; address?: string; phone?: string; logo?: string };
-/** Bật/tắt từng loại thông báo trong CRM */
+/** Bật/tắt từng loại thông báo trong MTK Manager */
 export type NotifyPrefs = Record<string, boolean>;
 
 /** Các lần nhập lịch cũ từ file: mã file → giá cũ của show có sẵn đã được sửa giá, để hoàn tác được. */

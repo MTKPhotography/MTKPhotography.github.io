@@ -10,7 +10,7 @@ import { todayYmd } from "@/lib/dates";
 
 /**
  * Khách bấm "Gửi studio" trên trang xem ảnh. Lưu danh sách ảnh đã chọn, tạo (hoặc cập nhật)
- * một việc cần làm trên Tổng quan, chuyển album sang bước Studio sửa và báo chuông trong CRM.
+ * một việc cần làm trên Tổng quan, chuyển album sang bước Studio sửa và báo chuông trong MTK Manager.
  */
 
 export function OPTIONS(req: NextRequest) {

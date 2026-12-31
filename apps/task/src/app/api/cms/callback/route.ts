@@ -5,7 +5,7 @@ import { CMS_STATE_COOKIE, cmsCallbackUrl, cmsClient, cmsResultPage } from "@/li
 /** Bước 2: GitHub trả về đây, đổi mã lấy khoá rồi chuyển cho trang /admin. */
 export async function GET(req: NextRequest) {
   const client = cmsClient();
-  if (!client) return cmsResultPage({ error: "CRM chưa cấu hình đăng nhập GitHub." });
+  if (!client) return cmsResultPage({ error: "MTK Manager chưa cấu hình đăng nhập GitHub." });
   const store = await cookies();
   const expected = store.get(CMS_STATE_COOKIE)?.value;
   store.delete(CMS_STATE_COOKIE);

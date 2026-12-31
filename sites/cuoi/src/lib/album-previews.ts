@@ -1,11 +1,11 @@
 /**
- * Danh sách album đang mở, lấy từ MTK CRM lúc build website, để mỗi album có một trang riêng
+ * Danh sách album đang mở, lấy từ MTK Manager lúc build website, để mỗi album có một trang riêng
  * /xem-anh/MTK-XXXXXX/ với tên album + ảnh bìa (Messenger, Zalo đọc khi gửi link).
  *
  * Cần 2 biến môi trường lúc build (GitHub Actions lấy từ Secrets):
  *   MTK_CRM_URL      vd. https://crm.mtkphotography.io.vn (bỏ trống thì dùng taskUrl trong site.json)
  *   MTK_CRON_SECRET  trùng với CRON_SECRET trên Vercel
- * Thiếu secret hoặc CRM lỗi thì trả danh sách rỗng: website vẫn build, chỉ không có trang riêng.
+ * Thiếu secret hoặc MTK Manager lỗi thì trả danh sách rỗng: website vẫn build, chỉ không có trang riêng.
  */
 import path from "node:path";
 import sharp from "sharp";
@@ -43,12 +43,12 @@ async function load(): Promise<Result> {
     console.log(`[xem-anh] ${albums.length} album có trang riêng.`);
     return { hash: String(data.hash || ""), albums };
   } catch (e) {
-    console.warn("[xem-anh] Không lấy được danh sách album từ CRM:", (e as Error).message);
+    console.warn("[xem-anh] Không lấy được danh sách album từ MTK Manager:", (e as Error).message);
     return { hash: "", albums: [] };
   }
 }
 
-/** Gọi CRM một lần cho cả lần build. */
+/** Gọi MTK Manager một lần cho cả lần build. */
 export function albumPreviews(): Promise<Result> {
   cached ??= load();
   return cached;

@@ -16,7 +16,7 @@ export const NOTIFY_TYPES = {
 } as const;
 export type NotifyType = keyof typeof NOTIFY_TYPES;
 
-/** Tạo thông báo trong CRM (nếu loại này đang bật). personId trống = gửi Chủ / Quản trị. */
+/** Tạo thông báo trong MTK Manager (nếu loại này đang bật). personId trống = gửi Chủ / Quản trị. */
 export async function notify(type: NotifyType, title: string, href?: string | null, personId?: number | null) {
   const prefs = (await getSetting("notify")) ?? {};
   if (prefs[type] === false) return;
@@ -52,7 +52,7 @@ let lastReminderRun = 0;
 
 /**
  * Tạo thông báo nhắc lịch chụp: trước 24 giờ và trước 2 giờ. Gửi Chủ/Quản trị và người phụ trách.
- * Gọi khi mở CRM; mỗi máy chủ chạy tối đa 5 phút/lần. Không tạo trùng (so theo đường dẫn + người nhận).
+ * Gọi khi mở MTK Manager; mỗi máy chủ chạy tối đa 5 phút/lần. Không tạo trùng (so theo đường dẫn + người nhận).
  */
 export async function runReminders() {
   const nowMs = Date.now();

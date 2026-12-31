@@ -1,6 +1,6 @@
 ---
 /**
- * Form đặt lịch. Có `endpoint` (MTK CRM) thì gửi thẳng vào app quản lý công việc;
+ * Form đặt lịch. Có `endpoint` (MTK Manager) thì gửi thẳng vào app quản lý công việc;
  * chưa có thì chép nội dung để khách dán vào Zalo.
  */
 import { sendIcon } from "./icons";
@@ -180,7 +180,7 @@ const tel = phone.replace(/[^\d+]/g, "");
     const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
     const currentPkg = () => packages.find((p) => planSelect.value === `pkg:${p.id}`) ?? null;
 
-    // Lấy gói chụp từ MTK CRM (gói bật "Hiện trên trang đặt lịch"). Không có thì giữ danh sách dịch vụ cũ.
+    // Lấy gói chụp từ MTK Manager (gói bật "Hiện trên trang đặt lịch"). Không có thì giữ danh sách dịch vụ cũ.
     if (api) {
       fetch(api + "/api/public/booking-options")
         .then((r) => (r.ok ? r.json() : null))
@@ -340,7 +340,7 @@ const tel = phone.replace(/[^\d+]/g, "");
       };
 
       if (!endpoint) {
-        // Chưa nối MTK CRM: chép nội dung để dán vào Zalo.
+        // Chưa nối MTK Manager: chép nội dung để dán vào Zalo.
         const lines = [
           "Chào studio, mình muốn đặt lịch:",
           `- Tên: ${data.name}`,

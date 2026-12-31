@@ -1,6 +1,6 @@
-name: MTK CRM - đồng bộ Google Calendar
+name: MTK Manager - đồng bộ Google Calendar
 
-# Gọi MTK CRM mỗi 15 phút để lấy lịch mới từ Google Calendar, kể cả khi bạn không mở app,
+# Gọi MTK Manager mỗi 15 phút để lấy lịch mới từ Google Calendar, kể cả khi bạn không mở app,
 # và build lại website khi có album mới (để link album gửi khách hiện tên + ảnh bìa).
 # Cần 2 secret trong GitHub (Settings -> Secrets and variables -> Actions):
 #   MTK_CRM_URL      ví dụ https://crm.mtkphotography.io.vn
@@ -41,9 +41,9 @@ jobs:
             echo "Chưa cấu hình MTK_CRM_URL / MTK_CRON_SECRET, bỏ qua."
             exit 0
           fi
-          crm=$(curl -fsS --max-time 90 -H "Authorization: Bearer $SECRET" "$URL/api/cron/album-previews" | jq -r '.hash // empty') || { echo "Không đọc được CRM, để lần sau."; exit 0; }
+          crm=$(curl -fsS --max-time 90 -H "Authorization: Bearer $SECRET" "$URL/api/cron/album-previews" | jq -r '.hash // empty') || { echo "Không đọc được MTK Manager, để lần sau."; exit 0; }
           live=$(curl -fsS --max-time 30 "$SITE/xem-anh/previews.txt?t=$(date +%s)" | tr -d '[:space:]') || live=""
-          echo "CRM: ${crm:-?}  website: ${live:-?}"
+          echo "MTK Manager: ${crm:-?}  website: ${live:-?}"
           if [ -z "$crm" ] || [ "$crm" = "$live" ]; then
             echo "Website đã cập nhật đủ album."
             exit 0

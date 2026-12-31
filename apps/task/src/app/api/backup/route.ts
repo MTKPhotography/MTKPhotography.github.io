@@ -29,7 +29,7 @@ const TABLES = [
   schema.partnerLineItems,
   schema.expenses,
   schema.priceLists,
-  // Bản CRM mới
+  // Bản MTK Manager mới
   schema.clients,
   schema.clientContacts,
   schema.milestones,
@@ -54,7 +54,7 @@ const TABLES = [
   schema.careLogs,
 ];
 
-/** Tải toàn bộ dữ liệu CRM thành một file JSON (để giữ trên máy trước khi cập nhật lớn). */
+/** Tải toàn bộ dữ liệu MTK Manager thành một file JSON (để giữ trên máy trước khi cập nhật lớn). */
 export async function GET() {
   const user = await getUser();
   const access = user ? await getAccess() : null;
@@ -67,11 +67,11 @@ export async function GET() {
     data[name] = name === "settings" ? rows.filter((r) => !SECRET_SETTINGS.has(String(r.key))) : rows;
   }
   const counts = Object.fromEntries(Object.entries(data).map(([k, v]) => [k, v.length]));
-  const body = JSON.stringify({ app: "MTK CRM", exportedAt: new Date().toISOString(), counts, data }, null, 2);
+  const body = JSON.stringify({ app: "MTK Manager", exportedAt: new Date().toISOString(), counts, data }, null, 2);
   return new NextResponse(body, {
     headers: {
       "Content-Type": "application/json; charset=utf-8",
-      "Content-Disposition": `attachment; filename="mtk-crm-sao-luu-${todayYmd()}.json"`,
+      "Content-Disposition": `attachment; filename="mtk-manager-sao-luu-${todayYmd()}.json"`,
       "Cache-Control": "no-store",
     },
   });

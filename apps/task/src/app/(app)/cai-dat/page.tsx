@@ -160,7 +160,7 @@ async function NotifyTab() {
   const prefs = (await getSetting("notify")) ?? {};
   return (
     <section>
-      <SectionTitle>Thông báo trong CRM</SectionTitle>
+      <SectionTitle>Thông báo trong MTK Manager</SectionTitle>
       <p className="-mt-1 mb-3 text-sm text-muted">Thông báo hiện ở biểu tượng chuông trên thanh trên cùng. Không gửi email hay Zalo nên không tốn phí. Tắt loại nào thì loại đó không tạo thông báo mới.</p>
       <form action={saveNotifyAction} className="card divide-y divide-line">
         {Object.entries(NOTIFY_TYPES).map(([k, label]) => (
@@ -187,7 +187,7 @@ async function MembersTab({ access }: { access: Access }) {
     <section>
       <SectionTitle count={list.length}>Thành viên</SectionTitle>
       <div className="-mt-1 mb-4 flex flex-col gap-1 text-sm text-muted">
-        <p>Nhập email Google của người đó: họ bấm “Đăng nhập bằng Google” trên trang đăng nhập CRM là vào được. Để trống email = không đăng nhập.</p>
+        <p>Nhập email Google của người đó: họ bấm “Đăng nhập bằng Google” trên trang đăng nhập MTK Manager là vào được. Để trống email = không đăng nhập.</p>
         <p>
           <strong className="text-fg">Chủ / Quản trị</strong> xem và sửa mọi thứ. <strong className="text-fg">Photographer</strong> chỉ thấy lịch chụp được giao và lương của mình.
         </p>
@@ -342,7 +342,7 @@ async function LogTab() {
     <>
       <section>
         <SectionTitle count={rows.length}>Nhật ký hoạt động</SectionTitle>
-        <p className="-mt-1 mb-3 text-sm text-muted">Ai đã làm gì trong CRM (200 dòng gần nhất).</p>
+        <p className="-mt-1 mb-3 text-sm text-muted">Ai đã làm gì trong MTK Manager (200 dòng gần nhất).</p>
         {rows.length === 0 ? (
           <Empty title="Chưa có hoạt động nào">Các thao tác như thêm lịch chụp, thu tiền, khoá sổ sẽ được ghi ở đây.</Empty>
         ) : (
@@ -421,7 +421,7 @@ async function AccountTab({ access }: { access: Access }) {
           </form>
         </div>
         <p className="mt-3 text-xs text-muted">
-          Cài app lên máy: mở trang này bằng Chrome/Edge, bấm biểu tượng cài đặt trên thanh địa chỉ (hoặc menu ⋮ → “Cài đặt MTK CRM”). Trên iPhone: Safari → Chia sẻ → “Thêm vào MH chính”.
+          Cài app lên máy: mở trang này bằng Chrome/Edge, bấm biểu tượng cài đặt trên thanh địa chỉ (hoặc menu ⋮ → “Cài đặt MTK Manager”). Trên iPhone: Safari → Chia sẻ → “Thêm vào MH chính”.
         </p>
       </section>
       {access.staff && <GoogleCalendarSection />}
@@ -462,7 +462,7 @@ async function GoogleCalendarSection() {
         ) : !connected ? (
           <div className="flex flex-wrap items-center gap-4">
             <IconGoogleCal size={28} className="text-accent" />
-            <p className="flex-1 text-sm">Kết nối để đẩy các buổi chụp lên Google Calendar và lấy lịch hẹn từ Google Calendar về CRM.</p>
+            <p className="flex-1 text-sm">Kết nối để đẩy các buổi chụp lên Google Calendar và lấy lịch hẹn từ Google Calendar về MTK Manager.</p>
             <a href="/api/auth/google?connect=1" className="btn btn-primary">Kết nối Google Calendar</a>
           </div>
         ) : (

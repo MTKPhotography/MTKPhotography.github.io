@@ -95,7 +95,7 @@ export function OldShowsImport() {
       if (kind.kind !== "mtk-lich-cu") {
         setData(null);
         return setError(
-          kind.app === "MTK CRM"
+          ["MTK Manager", "MTK CRM"].includes(String(kind.app))
             ? `Bạn vừa chọn “${f.name}”. Đây là file sao lưu, chỉ để cất giữ. ${WANTED}`
             : `Bạn vừa chọn “${f.name}”. Đây không phải file danh sách lịch chụp. ${WANTED}`,
         );
@@ -181,7 +181,7 @@ export function OldShowsImport() {
       )}
       {done && (
         <section role="status" className="card flex flex-col gap-3 p-5">
-          <h2 className="text-lg font-semibold text-ok">Đã thêm vào CRM</h2>
+          <h2 className="text-lg font-semibold text-ok">Đã thêm vào MTK Manager</h2>
           <p className="text-sm">
             {done.create} show mới, bổ sung tiền cho {done.update} show có sẵn. Tiền nhận {formatVnd(done.in)}, chi phí {formatVnd(done.out)}.
           </p>
@@ -197,7 +197,7 @@ export function OldShowsImport() {
             <div className="card flex flex-col gap-1.5 p-4 text-sm">
               {need > 0 && (
                 <p className="font-semibold text-danger">
-                  {need} dòng cùng ngày với show đang có trong CRM nhưng tên khác nhau. Bạn chọn giúp: là show đó, hay là show mới.
+                  {need} dòng cùng ngày với show đang có trong MTK Manager nhưng tên khác nhau. Bạn chọn giúp: là show đó, hay là show mới.
                 </p>
               )}
               {already > 0 && <p>{already} dòng đã được nhập trước đây nên không thêm lại.</p>}
@@ -213,7 +213,7 @@ export function OldShowsImport() {
                 [
                   ["all", "Tất cả", data.file.shows.length],
                   ["need", "Cần chọn", need],
-                  ["match", "Đã có trong CRM", data.file.shows.filter((s) => kind(s.n) === "match").length],
+                  ["match", "Đã có trong MTK Manager", data.file.shows.filter((s) => kind(s.n) === "match").length],
                   ["new", "Show mới", data.file.shows.filter((s) => kind(s.n) === "new").length],
                 ] as [View, string, number][]
               ).map(([k, label, n]) => (
@@ -243,7 +243,7 @@ export function OldShowsImport() {
             </div>
             {ask ? (
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-sm font-semibold">Thêm thật vào CRM?</span>
+                <span className="text-sm font-semibold">Thêm thật vào MTK Manager?</span>
                 <button type="button" disabled={pending} onClick={save} className="btn btn-primary">
                   {pending ? "Đang thêm…" : "Đúng, thêm vào"}
                 </button>
@@ -253,7 +253,7 @@ export function OldShowsImport() {
               </div>
             ) : (
               <button type="button" disabled={pending || need > 0 || nothing} onClick={() => setAsk(true)} className="btn btn-primary">
-                {need > 0 ? `Còn ${need} dòng cần chọn` : nothing ? "Không có gì để thêm" : "Thêm vào CRM"}
+                {need > 0 ? `Còn ${need} dòng cần chọn` : nothing ? "Không có gì để thêm" : "Thêm vào MTK Manager"}
               </button>
             )}
           </section>
@@ -279,7 +279,7 @@ function Row({ s, line, crm, choice, taken, onChange }: { s: OldShow; line: Prev
       <>
         <span className={more ? "" : "text-ok"}>{more ? `Thêm ${more}` : "Đã ghi đủ, không thêm tiền"}</span>
         <span className="block text-muted">
-          Trong CRM: đã thu {formatVnd(picked.paid)}, đã chi {formatVnd(picked.spent)}
+          Trong MTK Manager: đã thu {formatVnd(picked.paid)}, đã chi {formatVnd(picked.spent)}
           {picked.total > 0 && picked.total !== s.in && `, giá ${formatVnd(picked.total)} (giữ nguyên)`}
         </span>
         {picked.unpaidWage > 0 && a.out.length > 0 && <span className="block text-danger">Show này còn lương chưa trả {formatVnd(picked.unpaidWage)} ở Bảng lương, coi chừng ghi chi hai lần.</span>}
@@ -384,7 +384,7 @@ function Others({ list }: { list: CrmShow[] }) {
   if (!list.length) return null;
   return (
     <section className="card p-4 sm:p-5">
-      <h2 className="font-semibold">Show trong CRM không có trong danh sách</h2>
+      <h2 className="font-semibold">Show trong MTK Manager không có trong danh sách</h2>
       <p className="mt-1 text-sm text-muted">
         {missing.length ? `${missing.length} show chưa ghi tiền nhận. Bấm vào show để xem và tự ghi.` : "Các show này đều đã ghi tiền nhận."} Nếu là show trong danh sách nhưng khác ngày, bạn chọn “Bỏ qua” ở dòng đó để khỏi bị hai show.
       </p>

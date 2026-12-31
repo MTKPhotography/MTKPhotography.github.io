@@ -2,9 +2,9 @@
  * Trang xem ảnh cho khách (/xem-anh/?k=MTK-XXXXXX).
  * Giao diện và cách dùng giữ theo trang chia sẻ ảnh cũ của studio (anh.mtkphotography.io.vn).
  * Khác bản cũ ở chỗ lấy dữ liệu:
- *  - thông tin album (thư mục Drive, hạn lưu trữ, số ảnh được chọn...) hỏi MTK CRM;
+ *  - thông tin album (thư mục Drive, hạn lưu trữ, số ảnh được chọn...) hỏi MTK Manager;
  *  - danh sách ảnh và ảnh đọc thẳng từ Google Drive bằng khoá API của studio;
- *  - trái tim = chọn ảnh, bấm "Gửi studio" để danh sách về CRM.
+ *  - trái tim = chọn ảnh, bấm "Gửi studio" để danh sách về MTK Manager.
  */
 "use strict";
 
@@ -743,7 +743,7 @@ function startZip(list, q = "o") {
 }
 
 /* ---------- lần đầu mở album: hướng dẫn ngắn ---------- */
-// Lưu ý về dữ liệu: hiện mỗi lần mở link (mỗi phiên xem). Số ngày lấy theo album trong CRM.
+// Lưu ý về dữ liệu: hiện mỗi lần mở link (mỗi phiên xem). Số ngày lấy theo album trong MTK Manager.
 function showWelcome() {
   const key = "mtk-note:" + album.code;
   try { if (sessionStorage.getItem(key)) return; } catch (e) {}

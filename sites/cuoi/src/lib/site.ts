@@ -19,8 +19,8 @@ export const nav: NavItem[] = [
   { label: "Portfolio", href: "/album/" },
   { label: "Blog", href: "/bai-viet/" },
   { label: "Album", href: "/chon-anh/" }, // khách nhập mã để xem và chọn ảnh
-  // Lối vào app quản lý khách hàng (MTK CRM) cho studio
-  ...(site.taskUrl ? [{ label: "CRM", href: "/crm/" }] : []),
+  // Lối vào app quản lý khách hàng (MTK Manager) cho studio
+  ...(site.taskUrl ? [{ label: "Manager", href: "/crm/" }] : []),
 ];
 
 /** Nút nổi bật trên menu */

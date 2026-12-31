@@ -29,7 +29,7 @@ export const OldFileSchema = z.object({
 export type OldFile = z.infer<typeof OldFileSchema>;
 export type OldShow = OldFile["shows"][number];
 
-/** Một lịch chụp đang có trong CRM. */
+/** Một lịch chụp đang có trong MTK Manager. */
 export type CrmShow = {
   id: string;
   title: string;

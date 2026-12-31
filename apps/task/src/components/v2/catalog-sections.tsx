@@ -256,7 +256,7 @@ export async function AvailabilitySection() {
   return (
     <div className="flex flex-col gap-5">
       <p className="text-sm text-muted">
-        Giờ làm hằng tuần của từng người. Dùng để cảnh báo &quot;Không ai rảnh&quot; khi tạo lịch chụp và để website chỉ cho khách chọn giờ còn trống. Chưa đặt lịch cho ai thì CRM không cảnh báo.
+        Giờ làm hằng tuần của từng người. Dùng để cảnh báo &quot;Không ai rảnh&quot; khi tạo lịch chụp và để website chỉ cho khách chọn giờ còn trống. Chưa đặt lịch cho ai thì MTK Manager không cảnh báo.
       </p>
       {staff.map((p) => {
         const mine = rows.filter((r) => r.personId === p.id);

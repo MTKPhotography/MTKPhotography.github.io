@@ -13,7 +13,7 @@ export default async function NotificationsPage() {
   const unread = rows.filter((r) => !r.readAt).length;
   return (
     <div className="mx-auto max-w-3xl">
-      <PageTitle title="Thông báo" desc="Thông báo chỉ hiện trong CRM: yêu cầu đặt lịch mới, khách gửi ảnh đã chọn, buổi chụp được giao, lương.">
+      <PageTitle title="Thông báo" desc="Thông báo chỉ hiện trong MTK Manager: yêu cầu đặt lịch mới, khách gửi ảnh đã chọn, buổi chụp được giao, lương.">
         {unread > 0 && (
           <form action={markAllReadAction}>
             <button className="btn btn-ghost">Đánh dấu đã đọc tất cả</button>

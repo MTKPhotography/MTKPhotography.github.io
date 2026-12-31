@@ -41,7 +41,7 @@ export async function GET(req: NextRequest) {
   const [txs, invs, rec, pay, staff] = await Promise.all([listTransactions(ym), listInvoices(ym), receivables(ym), payrollMonth(ym), db.select().from(people)]);
 
   const wb = new ExcelJS.Workbook();
-  wb.creator = "MTK CRM";
+  wb.creator = "MTK Manager";
   sheet(
     wb,
     "Giao dịch",

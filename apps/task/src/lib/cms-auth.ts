@@ -4,7 +4,7 @@ import { appUrl } from "@/lib/google";
 
 /**
  * Đăng nhập GitHub cho trang quản trị website (mtkphotography.io.vn/admin, dùng Sveltia CMS).
- * CRM đứng giữa để giữ bí mật của GitHub OAuth App, website tĩnh không giữ được.
+ * MTK Manager đứng giữa để giữ bí mật của GitHub OAuth App, website tĩnh không giữ được.
  */
 export const CMS_STATE_COOKIE = "mtk_cms_state";
 

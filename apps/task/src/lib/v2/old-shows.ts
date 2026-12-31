@@ -18,7 +18,7 @@ const writeLog = (db: Tx, value: OldShowsLog) => db.insert(settings).values({ ke
 
 export const importLog = async () => (await readSetting<OldShowsLog>(await getDb(), "oldShows")) ?? {};
 
-/** Trạng thái hiện tại của CRM so với file. Mọi truy vấn dùng `db` truyền vào để chạy được trong transaction. */
+/** Trạng thái hiện tại của MTK Manager so với file. Mọi truy vấn dùng `db` truyền vào để chạy được trong transaction. */
 async function analyse(db: Tx, file: OldFile): Promise<Omit<Preview, "months">> {
   const prefix = keyPrefix(file.id);
   const rows = await db
@@ -90,12 +90,12 @@ export async function importOldShows(file: OldFile, choices: Choices, expect: To
       const l = lines.get(s.n)!;
       if (l.state !== "open" || c === "skip" || c === "new") continue;
       if (!c) throw new StaleError(`Dòng ${s.n} (${s.title}) chưa được chọn.`);
-      if (!l.candidates.includes(c)) throw new StaleError("Lịch chụp trong CRM vừa thay đổi. Chọn lại file để xem số mới.");
+      if (!l.candidates.includes(c)) throw new StaleError("Lịch chụp trong MTK Manager vừa thay đổi. Chọn lại file để xem số mới.");
       if (used.has(c)) throw new StaleError(`Hai dòng cùng chọn một show: ${crm.get(c)!.title}.`);
       used.add(c);
     }
     const now = planTotals(p, choices);
-    if ((Object.keys(now) as (keyof Totals)[]).some((k) => now[k] !== expect[k])) throw new StaleError("Số liệu trong CRM vừa thay đổi. Chọn lại file để xem số mới.");
+    if ((Object.keys(now) as (keyof Totals)[]).some((k) => now[k] !== expect[k])) throw new StaleError("Số liệu trong MTK Manager vừa thay đổi. Chọn lại file để xem số mới.");
 
     const ms = await tx.select().from(milestones).orderBy(milestones.sortOrder, milestones.id);
     const delivered = (ms.find((m) => m.isDelivered) ?? ms[ms.length - 1])?.id ?? null;

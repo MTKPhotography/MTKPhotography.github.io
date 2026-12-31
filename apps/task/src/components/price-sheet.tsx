@@ -16,7 +16,7 @@ export type SheetEdit = {
 
 const two = (n: number) => String(n).padStart(2, "0");
 
-/** Bố cục bảng giá dạng trang, dùng chung cho trang khách xem và trang sửa trong CRM. */
+/** Bố cục bảng giá dạng trang, dùng chung cho trang khách xem và trang sửa trong MTK Manager. */
 export function PriceSheetView({ sheet, intro, edit, page }: { sheet: PriceSheet; intro: string; edit?: SheetEdit; page?: boolean }) {
   const t = (path: string, value: string, hint: string): ReactNode => (edit ? edit.text(path, value, hint) : value);
   const show = (value: string) => Boolean(edit || value);

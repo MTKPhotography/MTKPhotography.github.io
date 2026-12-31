@@ -44,7 +44,7 @@ async function Requests({ status }: { status: "pending" | "accepted" | "declined
       <Tabs active={status} tabs={REQ_TABS.map((t) => ({ key: t.key, label: t.label, href: `/lich-chup?section=yeu-cau&tt=${t.key}` }))} />
       {rows.length === 0 ? (
         <Empty title={status === "pending" ? "Chưa có yêu cầu nào đang chờ" : "Chưa có yêu cầu nào"}>
-          Khi khách gửi form đặt lịch trên website MTK, yêu cầu sẽ hiện ở đây. Bấm Chấp nhận thì CRM tạo khách hàng và lịch chụp ở cột đầu tiên của Kanban.
+          Khi khách gửi form đặt lịch trên website MTK, yêu cầu sẽ hiện ở đây. Bấm Chấp nhận thì MTK Manager tạo khách hàng và lịch chụp ở cột đầu tiên của Kanban.
         </Empty>
       ) : (
         <ul className="flex flex-col gap-3">

@@ -37,7 +37,7 @@ export async function previewOldShowsAction(file: unknown): Promise<{ preview?: 
     return { preview: await previewOldShows(parsed.data) };
   } catch (e) {
     logError(e);
-    return { error: "Chưa đọc được dữ liệu CRM. Bạn thử lại sau ít phút." };
+    return { error: "Chưa đọc được dữ liệu MTK Manager. Bạn thử lại sau ít phút." };
   }
 }
 
@@ -55,7 +55,7 @@ export async function importOldShowsAction(payload: { file: unknown; choices: Ch
   } catch (e) {
     if (e instanceof StaleError) return { error: e.message };
     logError(e);
-    return { error: "Có lỗi nên chưa thêm khoản nào vào CRM. Bạn chọn lại file rồi thử lại." };
+    return { error: "Có lỗi nên chưa thêm khoản nào vào MTK Manager. Bạn chọn lại file rồi thử lại." };
   }
 }
 

@@ -1,5 +1,5 @@
-/* Bảng giá dạng trang: nền giấy sáng, không theo chế độ ngày/đêm của CRM.
-   Đo theo bề rộng của chính bảng giá (container) nên trang khách và khung sửa trong CRM ra cùng một bố cục. */
+/* Bảng giá dạng trang: nền giấy sáng, không theo chế độ ngày/đêm của MTK Manager.
+   Đo theo bề rộng của chính bảng giá (container) nên trang khách và khung sửa trong MTK Manager ra cùng một bố cục. */
 .sheet {
   --ink: hsl(20 14.3% 4.1%);
   --soft: hsl(20 9% 38%);

@@ -1,4 +1,4 @@
-/* Service worker của MTK CRM: cho phép cài app và hiện trang báo mất mạng. */
+/* Service worker của MTK Manager: cho phép cài app và hiện trang báo mất mạng. */
 const CACHE = "mtk-crm-v2";
 const OFFLINE_URL = "/offline";
 

@@ -1,4 +1,4 @@
-/** Tuỳ chỉnh giao diện & menu, lưu chung trong CRM (mọi máy giống nhau). Dùng được cả ở trình duyệt. */
+/** Tuỳ chỉnh giao diện & menu, lưu chung trong MTK Manager (mọi máy giống nhau). Dùng được cả ở trình duyệt. */
 export type ThemeMode = "dark" | "light" | "system";
 export type FontSize = "sm" | "md" | "lg";
 export type RadiusMode = "round" | "square";
@@ -34,7 +34,7 @@ export const DEFAULT_UI: UiPrefs = {
 const pick = <T extends string>(v: unknown, allowed: readonly T[], fallback: T): T =>
   typeof v === "string" && (allowed as readonly string[]).includes(v) ? (v as T) : fallback;
 
-/** Làm sạch dữ liệu đã lưu: bỏ mục lạ, thêm mục mới (nếu sau này CRM có thêm trang) vào cuối. */
+/** Làm sạch dữ liệu đã lưu: bỏ mục lạ, thêm mục mới (nếu sau này MTK Manager có thêm trang) vào cuối. */
 export function normalizeUi(raw: unknown): UiPrefs {
   let r = (raw && typeof raw === "object" ? raw : {}) as Partial<UiPrefs>;
   // Menu lưu từ bản cũ (trang đã đổi hết): giữ giao diện, đặt lại menu về mặc định.

@@ -285,7 +285,7 @@ export default async function BookingDetailPage({ params }: { params: Promise<{ 
                         <span className={`tabular-nums ${t.amount < 0 || t.direction === "out" ? "text-danger" : ""}`}>{formatVnd(t.direction === "out" ? -t.amount : t.amount)}</span>
                         {!t.reversed && t.kind !== "reversal" && (
                           <form action={cancelTransactionAction.bind(null, t.id)}>
-                            <ConfirmButton message="Huỷ khoản tiền này? Nếu tháng đã khoá sổ, CRM sẽ ghi một khoản đảo vào hôm nay." className="rounded-full px-1.5 text-muted hover:text-danger">
+                            <ConfirmButton message="Huỷ khoản tiền này? Nếu tháng đã khoá sổ, MTK Manager sẽ ghi một khoản đảo vào hôm nay." className="rounded-full px-1.5 text-muted hover:text-danger">
                               ×
                             </ConfirmButton>
                           </form>

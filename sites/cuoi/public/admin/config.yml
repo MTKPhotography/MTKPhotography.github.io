@@ -3,7 +3,7 @@ backend:
   name: github
   repo: MTKPhotography/MTKPhotography.github.io
   branch: main
-  # Đăng nhập GitHub qua MTK CRM (CRM giữ bí mật của GitHub OAuth App).
+  # Đăng nhập GitHub qua MTK Manager (MTK Manager giữ bí mật của GitHub OAuth App).
   base_url: https://crm.mtkphotography.io.vn
   auth_endpoint: api/cms/auth
 
@@ -79,4 +79,4 @@ collections:
           - { name: heroTitle, label: "Tiêu đề lớn (xuống dòng bằng Enter)", widget: text }
           - { name: heroText, label: "Đoạn giới thiệu ngắn", widget: text }
           - { name: footerQuote, label: "Câu chào ở chân trang", widget: string }
-          - { name: taskUrl, label: "Địa chỉ MTK CRM (để form Đặt lịch gửi thẳng vào app). Để trống = khách gửi qua Zalo", widget: string, required: false }
+          - { name: taskUrl, label: "Địa chỉ MTK Manager (để form Đặt lịch gửi thẳng vào app). Để trống = khách gửi qua Zalo", widget: string, required: false }

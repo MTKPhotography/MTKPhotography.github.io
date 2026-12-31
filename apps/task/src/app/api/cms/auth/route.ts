@@ -5,7 +5,7 @@ import { CMS_STATE_COOKIE, cmsCallbackUrl, cmsClient, cmsResultPage } from "@/li
 /** Bước 1: trang /admin mở cửa sổ này, chuyển sang GitHub để đăng nhập. */
 export async function GET() {
   const client = cmsClient();
-  if (!client) return cmsResultPage({ error: "CRM chưa có GITHUB_OAUTH_CLIENT_ID / GITHUB_OAUTH_CLIENT_SECRET." });
+  if (!client) return cmsResultPage({ error: "MTK Manager chưa có GITHUB_OAUTH_CLIENT_ID / GITHUB_OAUTH_CLIENT_SECRET." });
   const state = crypto.randomUUID();
   (await cookies()).set(CMS_STATE_COOKIE, state, {
     httpOnly: true,

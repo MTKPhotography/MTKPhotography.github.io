@@ -62,7 +62,7 @@ export async function eventBodyFor(task: Task): Promise<GCalEventInput> {
   if (bk) lines.push(`Mã lịch chụp: ${bk.code}`);
   if (group) lines.push(`Nhóm: ${group.name}`);
   if (task.description) lines.push("", task.description);
-  lines.push("", "— MTK CRM");
+  lines.push("", "— MTK Manager");
 
   const date = task.dueDate!;
   let start: GCalEventInput["start"];
@@ -115,7 +115,7 @@ export async function pushTask(taskId: string): Promise<string | null> {
     // Việc đã huỷ mà chưa có trên lịch thì không tạo mới.
     if (task.status === "cancelled" && !task.gcalEventId) return null;
 
-    // Show nhập từ lịch cũ chỉ nằm trong CRM, không tạo sự kiện mới.
+    // Show nhập từ lịch cũ chỉ nằm trong MTK Manager, không tạo sự kiện mới.
     if (!task.gcalEventId && (await importedTaskIds()).has(task.id)) return null;
 
     // Không có hạn -> không cần sự kiện trên lịch.

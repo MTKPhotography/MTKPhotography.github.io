@@ -320,7 +320,7 @@ export async function moveBooking(id: string, milestoneId: number, orderedIds: s
 
 /**
  * Lương buổi chụp: khi lịch chụp đã qua cột thứ 3 (Đã chụp) trở đi, có người phụ trách và tiền công,
- * tạo 1 khoản lương chưa trả. Lùi lại / huỷ / bỏ người phụ trách: xoá khoản chưa trả do CRM tự tạo.
+ * tạo 1 khoản lương chưa trả. Lùi lại / huỷ / bỏ người phụ trách: xoá khoản chưa trả do MTK Manager tự tạo.
  * Lương chuyển từ CRM cũ (theo buổi / theo việc) giữ nguyên.
  */
 export async function syncBookingPayroll(id: string) {

@@ -60,7 +60,7 @@ export function AlbumForm({ album, options, preset }: { album?: Album | null; op
 
       <div className="grid gap-5 sm:grid-cols-2">
         <div>
-          <label className="label" htmlFor="clientId">Khách hàng (trong CRM)</label>
+          <label className="label" htmlFor="clientId">Khách hàng (trong MTK Manager)</label>
           <select id="clientId" name="clientId" defaultValue={val("clientId", src.clientId)} className="field">
             <option value="">Chưa gắn</option>
             {options.clients.map((c) => (

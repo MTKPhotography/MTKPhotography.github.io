@@ -271,7 +271,7 @@ export async function OverviewSection({ ym, sp }: { ym: string; sp: SP }) {
           <h2 className="font-semibold">Khoá sổ</h2>
           <p className="text-muted">
             {locked ? `Đã khoá đến hết ${monthLabel(locked)}. ` : "Chưa khoá tháng nào. "}
-            Tháng đã khoá không sửa / xoá được khoản tiền; ghi nhầm thì CRM ghi khoản đảo vào hôm nay. Không mở khoá lại được.
+            Tháng đã khoá không sửa / xoá được khoản tiền; ghi nhầm thì MTK Manager ghi khoản đảo vào hôm nay. Không mở khoá lại được.
           </p>
         </div>
         {lockable.length > 0 && (
@@ -312,7 +312,7 @@ export async function InvoicesSection({ ym, sp, base }: { ym: string; sp: SP; ba
         {vat > 0 && ` · VAT ${formatVnd(vat)}`}
       </p>
       {rows.length === 0 ? (
-        <Empty title="Chưa có hoá đơn trong tháng">Mỗi khoản thu của lịch chụp / đơn thuê được CRM tự lập hoá đơn, đánh số HD-YYMM-xxxx.</Empty>
+        <Empty title="Chưa có hoá đơn trong tháng">Mỗi khoản thu của lịch chụp / đơn thuê được MTK Manager tự lập hoá đơn, đánh số HD-YYMM-xxxx.</Empty>
       ) : (
         <div className="card overflow-x-auto">
           <table className="w-full min-w-[40rem] text-sm">
@@ -618,7 +618,7 @@ export async function PeopleSection() {
   const hidden = list.filter((p) => !p.active);
   return (
     <div className="flex flex-col gap-4">
-      <p className="text-sm text-muted">Người phụ trách buổi chụp và mức lương. Đăng nhập CRM bằng Google và phân quyền nằm ở Cài đặt › Thành viên.</p>
+      <p className="text-sm text-muted">Người phụ trách buổi chụp và mức lương. Đăng nhập MTK Manager bằng Google và phân quyền nằm ở Cài đặt › Thành viên.</p>
       <details className="card p-4">
         <summary className="cursor-pointer font-semibold">+ Thêm người</summary>
         <div className="mt-4">
@@ -677,7 +677,7 @@ const txTitle = (r: TxRow) => r.bookingTitle ?? (r.rentalCode ? `Đơn thuê ${r
 function txDetails(r: TxRow) {
   const title = txTitle(r);
   const has = (s: string) => normalize(title).includes(normalize(s));
-  // Câu CRM tự ghi khi kéo thẻ sang Đã giao, trùng với loại khoản "Đã giao"
+  // Câu MTK Manager tự ghi khi kéo thẻ sang Đã giao, trùng với loại khoản "Đã giao"
   const note = r.t.kind === "delivered" ? null : r.t.note;
   return [r.clientName, r.personName, r.t.category, note].filter((x): x is string => Boolean(x) && !has(x as string));
 }
@@ -713,7 +713,7 @@ function TxCancel({ r, className }: { r: TxRow; className: string }) {
   if (r.t.reversed || r.t.kind === "reversal" || r.t.kind === "salary") return null;
   return (
     <form action={cancelTransactionAction.bind(null, r.t.id)}>
-      <ConfirmButton label={`Huỷ khoản ${txTitle(r)}`} message="Huỷ khoản này? Nếu tháng đã khoá sổ, CRM ghi một khoản đảo vào hôm nay." className={`rounded-full text-muted hover:text-danger ${className}`}>
+      <ConfirmButton label={`Huỷ khoản ${txTitle(r)}`} message="Huỷ khoản này? Nếu tháng đã khoá sổ, MTK Manager ghi một khoản đảo vào hôm nay." className={`rounded-full text-muted hover:text-danger ${className}`}>
         ×
       </ConfirmButton>
     </form>

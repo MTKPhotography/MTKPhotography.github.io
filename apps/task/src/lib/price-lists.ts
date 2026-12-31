@@ -39,7 +39,7 @@ export async function uniqueSlug(base: string, exceptId?: number): Promise<strin
   return slug;
 }
 
-/** Địa chỉ CRM đang chạy (vd: https://crm.mtkphotography.io.vn), lấy từ yêu cầu hiện tại. */
+/** Địa chỉ MTK Manager đang chạy (vd: https://crm.mtkphotography.io.vn), lấy từ yêu cầu hiện tại. */
 export async function crmOrigin(): Promise<string> {
   const h = await headers();
   const host = h.get("x-forwarded-host") ?? h.get("host") ?? "crm.mtkphotography.io.vn";

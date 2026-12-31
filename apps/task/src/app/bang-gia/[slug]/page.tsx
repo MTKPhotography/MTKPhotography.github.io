@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { PriceSheetView } from "@/components/price-sheet";
 import { crmOrigin, getPriceListBySlug } from "@/lib/price-lists";
 
-/** Trang bảng giá khách xem (không cần đăng nhập): /bang-gia/dinh-hon. Kiểu cũ nền tối, dạng trang nền giấy sáng; không theo chế độ ngày/đêm của CRM. */
+/** Trang bảng giá khách xem (không cần đăng nhập): /bang-gia/dinh-hon. Kiểu cũ nền tối, dạng trang nền giấy sáng; không theo chế độ ngày/đêm của MTK Manager. */
 export const dynamic = "force-dynamic";
 
 /** Một lần mở trang chỉ hỏi dữ liệu một lần, dù phần đầu trang và nội dung cùng cần. */
@@ -39,7 +39,7 @@ export async function generateViewport({ params }: Props): Promise<Viewport> {
   return row?.sheet ? { themeColor: "#f6f5f4", colorScheme: "light" } : {};
 }
 
-/** Mục "Cần biết" cuối bảng giá kiểu cũ (cố định, không sửa trong CRM). */
+/** Mục "Cần biết" cuối bảng giá kiểu cũ (cố định, không sửa trong MTK Manager). */
 const TERMS = [
   { title: "Đặt cọc", text: "Cọc 50% để giữ lịch, 50% còn lại thanh toán sau ngày chụp." },
   { title: "Di chuyển", text: "Ngoài nội thành tính phí theo khoảng cách, cộng chi phí thực tế." },

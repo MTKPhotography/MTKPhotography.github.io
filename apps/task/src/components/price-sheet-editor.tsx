@@ -240,7 +240,7 @@ export function PriceSheetEditor({ id, origin, initial }: { id: number; origin: 
         </form>
       </section>
 
-      {/* Chừa chỗ bên phải trên điện thoại cho nút tròn + của CRM */}
+      {/* Chừa chỗ bên phải trên điện thoại cho nút tròn + của MTK Manager */}
       <div className="card sticky bottom-20 z-20 flex flex-wrap items-center gap-2 p-3 pr-20 max-sm:gap-1.5 shadow-lg lg:bottom-4 lg:pr-3">
         <button type="button" className="btn btn-primary max-sm:px-3 max-sm:text-sm" onClick={save} disabled={saving || !dirty}>
           {saving ? "Đang lưu…" : dirty ? "Lưu" : "Đã lưu"}

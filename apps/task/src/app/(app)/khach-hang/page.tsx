@@ -259,7 +259,7 @@ async function CareTab({ due }: { due: Awaited<ReturnType<typeof listCareDue>> }
           {tet ? ` Đang trong đợt Tết ${tet.year} (Tết ngày ${tet.date.split("-").reverse().join("/")}).` : nextTet ? ` Đợt Tết ${nextTet[0]} bắt đầu 45 ngày trước ${nextTet[1].split("-").reverse().join("/")}.` : ""}
         </p>
         {due.length === 0 ? (
-          <Empty title="Chưa có khách nào cần chăm sóc lại">Khi một cặp cưới qua mốc 6 tháng, 1 năm hoặc đến dịp Tết, khách sẽ hiện ở đây và CRM gửi thông báo cho bạn.</Empty>
+          <Empty title="Chưa có khách nào cần chăm sóc lại">Khi một cặp cưới qua mốc 6 tháng, 1 năm hoặc đến dịp Tết, khách sẽ hiện ở đây và MTK Manager gửi thông báo cho bạn.</Empty>
         ) : (
           <ul className="flex flex-col gap-3">
             {due.map((d) => {

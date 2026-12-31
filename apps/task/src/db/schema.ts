@@ -27,14 +27,14 @@ export const taskGroups = pgTable("task_groups", {
 export const ACCESS_ROLES = ["owner", "admin", "photographer"] as const;
 export type AccessRole = (typeof ACCESS_ROLES)[number];
 
-/** Thành viên / người phụ trách. Có email thì đăng nhập CRM bằng Google được. */
+/** Thành viên / người phụ trách. Có email thì đăng nhập MTK Manager bằng Google được. */
 export const people = pgTable("people", {
   id: serial("id").primaryKey(),
   name: text("name").notNull(),
   role: text("role"),
   phone: text("phone"),
   active: boolean("active").notNull().default(true),
-  /** Email Google để đăng nhập CRM (để trống = không đăng nhập) */
+  /** Email Google để đăng nhập MTK Manager (để trống = không đăng nhập) */
   email: text("email").unique(),
   /** owner = Chủ, admin = Quản trị, photographer = chỉ thấy lịch của mình */
   accessRole: text("access_role").$type<AccessRole>().notNull().default("photographer"),

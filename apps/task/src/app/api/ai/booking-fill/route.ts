@@ -11,7 +11,7 @@ const IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp", "image/gif
 const MAX_IMAGES = 8;
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 
-/** Kết quả đã khớp với dữ liệu CRM, để form Tạo lịch chụp điền thẳng vào. */
+/** Kết quả đã khớp với dữ liệu MTK Manager, để form Tạo lịch chụp điền thẳng vào. */
 export type BookingFill = {
   summary: string;
   title: string;

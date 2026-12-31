@@ -4,10 +4,10 @@ import { uiBootScript } from "@/lib/ui-prefs";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: { default: "MTK CRM", template: "%s · MTK CRM" },
+  title: { default: "MTK Manager", template: "%s · MTK Manager" },
   description: "Quản lý công việc studio MTK Fotography",
-  applicationName: "MTK CRM",
-  appleWebApp: { capable: true, title: "MTK CRM", statusBarStyle: "black-translucent" },
+  applicationName: "MTK Manager",
+  appleWebApp: { capable: true, title: "MTK Manager", statusBarStyle: "black-translucent" },
   robots: { index: false, follow: false },
 };
 

@@ -71,7 +71,7 @@ export function Logo() {
   return (
     <Link href="/" className="flex items-baseline gap-2">
       <span className="h-display text-xl">MTK</span>
-      <span className="h-display text-[0.7rem] tracking-[0.2em] text-muted">CRM</span>
+      <span className="h-display text-[0.7rem] tracking-[0.2em] text-muted max-[359px]:tracking-[0.06em]">Manager</span>
     </Link>
   );
 }
@@ -101,7 +101,7 @@ function useTheme() {
     } catch {
       /* chế độ riêng tư: vẫn đổi được, chỉ không nhớ */
     }
-    // Lưu lên CRM để mọi máy cùng đổi theo.
+    // Lưu lên MTK Manager để mọi máy cùng đổi theo.
     setThemePref(next).catch(() => {});
   };
   const mode = useSyncExternalStore(

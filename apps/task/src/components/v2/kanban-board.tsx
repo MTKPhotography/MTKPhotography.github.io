@@ -353,7 +353,7 @@ export function KanbanBoard({ milestones, cards: initial, canCreate }: { milesto
     persist(id, col, list, startCol);
   };
 
-  /** Lưu vị trí mới lên CRM và báo kết quả. */
+  /** Lưu vị trí mới lên MTK Manager và báo kết quả. */
   const persist = (id: string, col: number, list: BoardCard[], fromCol: number | null) => {
     const target = milestones.find((m) => m.id === col);
     start(async () => {

@@ -182,7 +182,7 @@ export function PriceListForm({ initial, origin }: { initial: PriceListInitial; 
           <input type="checkbox" className="size-4 accent-accent" checked={published} onChange={(e) => setPublished(e.target.checked)} />
           Sẵn sàng gửi khách
         </label>
-        <p className="-mt-2 text-xs text-muted">Chỉ là nhãn nhắc bạn trong CRM. Link vẫn mở được dù chưa đánh dấu.</p>
+        <p className="-mt-2 text-xs text-muted">Chỉ là nhãn nhắc bạn trong MTK Manager. Link vẫn mở được dù chưa đánh dấu.</p>
       </section>
 
       {error && <p className="rounded-xl bg-danger-bg px-3 py-2 text-sm text-danger">{error}</p>}

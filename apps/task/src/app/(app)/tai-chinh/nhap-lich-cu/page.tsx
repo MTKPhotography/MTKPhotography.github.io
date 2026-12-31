@@ -16,7 +16,7 @@ export default async function OldShowsPage() {
   const past = Object.entries(log).map(([id, v]) => ({ id, title: v.title, when: formatDateTime(v.at), by: v.by }));
   return (
     <div className="flex flex-col gap-5">
-      <PageTitle title="Nhập lịch cũ" desc="Thêm lịch chụp và thu chi của những tháng trước từ file danh sách. Chưa có gì được lưu cho tới khi bạn bấm Thêm vào CRM." />
+      <PageTitle title="Nhập lịch cũ" desc="Thêm lịch chụp và thu chi của những tháng trước từ file danh sách. Chưa có gì được lưu cho tới khi bạn bấm Thêm vào MTK Manager." />
       <PastImports list={past} />
       <OldShowsImport />
     </div>

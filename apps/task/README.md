@@ -1,11 +1,11 @@
-# MTK CRM
+# MTK Manager
 
 App quản lý công việc của studio MTK Fotography. Một người dùng, cài được thành app trên máy tính và điện thoại.
 
 - Mỗi việc có: tên, **nhóm việc**, **hạn** (ngày, có thể kèm giờ và thời lượng), **địa chỉ**, **số điện thoại**, khách hàng, **người phụ trách**, trạng thái, mức độ, ghi chú.
 - **Đồng bộ 2 chiều với Google Calendar**: sự kiện trên lịch thành công việc; việc có hạn được đẩy lên lịch. Xoá sự kiện trên lịch thì việc chuyển sang "Đã huỷ" (không mất thông tin khách).
 - **Nhập nhanh bằng AI**: dán hội thoại Zalo/Messenger hoặc ảnh chụp màn hình, Claude đọc và điền sẵn công việc. Bạn kiểm tra rồi mới lưu.
-- **Album giao ảnh**: dán link thư mục Google Drive, app tạo mã và link gửi khách. Khách xem, tải ảnh và chọn ảnh trên website (`/xem-anh/?k=MTK-XXXXXX`); danh sách ảnh chọn về thẳng CRM kèm nút copy cho Lightroom.
+- **Album giao ảnh**: dán link thư mục Google Drive, app tạo mã và link gửi khách. Khách xem, tải ảnh và chọn ảnh trên website (`/xem-anh/?k=MTK-XXXXXX`); danh sách ảnh chọn về thẳng MTK Manager kèm nút copy cho Lightroom.
 - Xem theo: Tổng quan (quá hạn / hôm nay / 7 ngày tới), Danh sách có bộ lọc, Bảng theo trạng thái, Lịch tháng/tuần.
 
 ## Chạy thử trên máy
@@ -27,7 +27,7 @@ Mở http://localhost:3000 → bấm "Vào thử". Dữ liệu lưu trong thư m
 3. Đây là `DATABASE_URL`. Bảng sẽ được tạo tự động khi deploy.
 
 ### 2. Đăng nhập Google + quyền Calendar: Google Cloud
-1. console.cloud.google.com → tạo project "MTK CRM".
+1. console.cloud.google.com → tạo project "MTK Manager".
 2. **APIs & Services → Library** → bật **Google Calendar API**.
 3. **OAuth consent screen**: loại *External*, điền tên app, email; thêm email của bạn vào **Test users**. (Chỉ mình bạn dùng nên để chế độ Testing là được. Lưu ý: ở chế độ Testing Google bắt đăng nhập lại mỗi 7 ngày; muốn hết hạn chế này thì bấm *Publish app*.)
 4. **Credentials → Create credentials → OAuth client ID** → *Web application*.

@@ -95,7 +95,7 @@ export async function saveMemberAction(fd: FormData) {
   }
   await db.update(people).set({ email, accessRole: role }).where(eq(people.id, id));
   await logActivity(a.name, "Sửa thành viên", `${p.name} · ${role}`, "/cai-dat?section=thanh-vien");
-  await done(email ? `Đã lưu. ${p.name} đăng nhập bằng Google với email này.` : `Đã lưu. ${p.name} không đăng nhập CRM.`);
+  await done(email ? `Đã lưu. ${p.name} đăng nhập bằng Google với email này.` : `Đã lưu. ${p.name} không đăng nhập MTK Manager.`);
 }
 
 // ---------------- Team ----------------

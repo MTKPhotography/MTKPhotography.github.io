@@ -11,7 +11,7 @@ import { freeSlots } from "@/lib/v2/public-booking";
 
 /**
  * Form "Đặt lịch" trên website gửi vào đây. Mỗi lần gửi thành một Yêu cầu booking (Lịch chụp › Yêu cầu booking)
- * và một thông báo trong CRM. Studio bấm Chấp nhận thì CRM tạo khách hàng + lịch chụp ở milestone đầu tiên.
+ * và một thông báo trong MTK Manager. Studio bấm Chấp nhận thì MTK Manager tạo khách hàng + lịch chụp ở milestone đầu tiên.
  */
 export function OPTIONS(req: NextRequest) {
   return new NextResponse(null, { status: 204, headers: cors(req) });
