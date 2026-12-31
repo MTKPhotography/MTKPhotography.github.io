@@ -4,7 +4,8 @@ import { PageHeader } from "@/components/page-header";
 import { PriceListForm } from "@/components/price-list-form";
 import { PriceSheetEditor } from "@/components/price-sheet-editor";
 import { requireAccess } from "@/lib/v2/access";
-import { crmOrigin, getPriceList } from "@/lib/price-lists";
+import { siteOrigin } from "@/lib/album";
+import { getPriceList, listPriceLists } from "@/lib/price-lists";
 
 export const metadata: Metadata = { title: "Sửa bảng giá" };
 
@@ -13,12 +14,12 @@ export default async function EditPriceListPage({ params }: { params: Promise<{ 
   const { id } = await params;
   const row = await getPriceList(Number(id));
   if (!row) notFound();
-  const origin = await crmOrigin();
   if (row.sheet) {
+    const others = (await listPriceLists()).filter((r) => r.id !== row.id).map((r) => r.slug);
     return (
       <div>
         <PageHeader eyebrow="Báo giá" title={row.name} />
-        <PriceSheetEditor id={row.id} origin={origin} initial={{ name: row.name, slug: row.slug, intro: row.intro, sheet: row.sheet }} />
+        <PriceSheetEditor id={row.id} site={siteOrigin()} otherSlugs={others} initial={{ name: row.name, slug: row.slug, intro: row.intro, sheet: row.sheet }} />
       </div>
     );
   }
@@ -26,7 +27,7 @@ export default async function EditPriceListPage({ params }: { params: Promise<{ 
     <div className="max-w-3xl">
       <PageHeader eyebrow="Báo giá" title={row.name} />
       <PriceListForm
-        origin={origin}
+        site={siteOrigin()}
         initial={{
           id: row.id,
           name: row.name,

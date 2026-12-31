@@ -1,14 +1,18 @@
 ---
 import BaseLayout from "@photo/theme/components/BaseLayout.astro";
-import { brand, nav, cta } from "../lib/site";
+import { brand, nav, cta, site } from "../lib/site";
+const app = (site.taskUrl || "").replace(/\/$/, "");
 ---
 <BaseLayout title="Không tìm thấy trang" brand={brand} nav={nav} cta={cta}>
-  <script is:inline>
+  <script is:inline define:vars={{ app }}>
     // Link album mới gửi khách khi website chưa kịp tạo trang riêng (/xem-anh/MTK-XXXXXX/):
     // chuyển sang trang xem ảnh chung để khách vẫn xem được ảnh ngay.
     (function () {
       var m = location.pathname.match(/^\/xem-anh\/(MTK-[A-Za-z0-9]{4,12})\/?$/i);
       if (m) location.replace("/xem-anh/?k=" + encodeURIComponent(m[1].toUpperCase()) + location.hash);
+      // Link báo giá mới (/gia/2027/) cũng vậy: mở thẳng trang báo giá.
+      var g = location.pathname.match(/^\/gia\/([a-z0-9-]{1,80})\/?$/i);
+      if (g && app) location.replace(app + "/bang-gia/" + g[1].toLowerCase());
     })();
   </script>
   <section class="wrap section center">

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { deletePriceListAction, savePriceSheetAction, type SavedSheet } from "@/app/price-actions";
 import { ConfirmButton } from "@/components/confirm-button";
 import { CopyButton } from "@/components/copy-button";
+import { priceLink } from "@/lib/price-link";
 import { PriceSheetView } from "@/components/price-sheet";
 import type { PriceSheet, SheetBlock, SheetSection } from "@/db/schema";
 import css from "./price-sheet.module.css";
@@ -32,7 +33,7 @@ function write(v: SavedSheet, path: string, value: string) {
 }
 
 /** Sửa bảng giá dạng trang ngay trên trang: bấm vào chữ nào gõ chữ đó, bố cục giống hệt trang khách xem. */
-export function PriceSheetEditor({ id, origin, initial }: { id: number; origin: string; initial: SavedSheet }) {
+export function PriceSheetEditor({ id, site, otherSlugs, initial }: { id: number; site: string; otherSlugs: string[]; initial: SavedSheet }) {
   const [v, setV] = useState(initial);
   const [saved, setSaved] = useState(initial);
   const [active, setActive] = useState("");
@@ -110,7 +111,7 @@ export function PriceSheetEditor({ id, origin, initial }: { id: number; origin: 
     </button>
   );
 
-  const link = `${origin}/bang-gia/${saved.slug}`;
+  const link = priceLink(site, saved.slug, otherSlugs);
 
   return (
     <div className="space-y-5" ref={root}>

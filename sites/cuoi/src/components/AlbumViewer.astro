@@ -37,7 +37,7 @@ const logo = brand.logoLight ? await getImage({ src: brand.logoLight, height: 84
 const logoDark = brand.logo ? await getImage({ src: brand.logo, height: 84 }) : null;
 const contact = site.phone ? `Liên hệ: ${site.phone} (gọi hoặc Zalo)` : "";
 ---
-<!doctype<!doctype html>
+<!doctype html>
 <html lang="vi">
   <head>
     <meta charset="utf-8" />
@@ -76,8 +76,19 @@ const contact = site.phone ? `Liên hệ: ${site.phone} (gọi hoặc Zalo)` : "
     <link rel="preconnect" href="https://lh3.googleusercontent.com" />
   </head>
   <body data-code={code} data-api={api} data-name={brand.name} data-logo={logo?.src ?? ""} data-logo-dark={logoDark?.src ?? ""} data-contact={contact}>
+    <!-- Trang bìa: hiện khi album tải xong, bấm "Xem ảnh" mới vào album -->
+    <section class="cv hidden" id="cover" aria-label="Bìa album">
+      <img class="cv-img" id="cvImg" alt="" />
+      <div class="cv-in">
+        <div id="cvBrand"></div>
+        <div class="cv-b">
+          <h1 class="cv-t serif" id="cvTitle"></h1>
+          <p class="cv-s" id="cvSub"></p>
+          <button class="cv-go" id="cvGo">Xem ảnh</button>
+        </div>
+      </div>
+    </section>
     <header class="hero" id="hero">
-      <img class="hero-img" id="heroImg" alt="" hidden />
       <div class="hero-in wrap">
         <div id="brand"></div>
         <div class="hero-txt">
@@ -153,20 +164,31 @@ const contact = site.phone ? `Liên hệ: ${site.phone} (gọi hoặc Zalo)` : "
   /* ---------- trang album ---------- */
   .hero{position:relative;text-align:center}
   .hero-in{position:relative;z-index:2;padding-top:44px;padding-bottom:20px}
-  .hero-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 35%;opacity:0;transition:opacity .6s}
-  .hero-img.ld{opacity:1}
-  .hero.has-cover{min-height:min(82vh,760px);display:flex;overflow:hidden;background:#0b0a0a}
-  .hero.has-cover::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(to bottom,rgba(0,0,0,.5) 0%,rgba(0,0,0,0) 26%,rgba(0,0,0,.2) 48%,rgba(0,0,0,.58) 84%,rgba(0,0,0,.45) 93%,var(--bg) 100%)}
-  .hero.has-cover .hero-in{width:100%;display:flex;flex-direction:column;justify-content:space-between;padding-bottom:26px}
-  .hero.has-cover .brand{color:#fff;text-shadow:0 1px 12px rgba(0,0,0,.5)}
-  .hero.has-cover h1.title{color:#fff;text-shadow:0 2px 24px rgba(0,0,0,.45)}
-  .hero.has-cover .subline,.hero.has-cover .note{color:#ece7dc;text-shadow:0 1px 10px rgba(0,0,0,.5)}
-  @media(max-width:640px){.hero.has-cover{min-height:74vh}}
   .brand{display:inline-flex;align-items:center;gap:10px;margin-bottom:26px;color:var(--ink);text-decoration:none;letter-spacing:.14em;text-transform:uppercase;font-size:13px;font-weight:600}
   .brand img{height:42px;width:auto;display:block}
   .brand .lg-l{display:none}
-  .hero.has-cover .brand .lg-l{display:block;filter:drop-shadow(0 1px 8px rgba(0,0,0,.45))}
-  .hero.has-cover .brand .lg-d{display:none}
+  /* ---------- trang bìa ---------- */
+  .cv{position:fixed;inset:0;z-index:90;background:#0b0a0a;color:#fff;overflow:hidden;transition:opacity .35s}
+  .cv.out{opacity:0;pointer-events:none}
+  .cv-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 35%;opacity:0;transition:opacity .6s}
+  .cv-img.ld{opacity:1}
+  .cv::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,.42) 0%,rgba(0,0,0,0) 24%,rgba(0,0,0,0) 45%,rgba(0,0,0,.5) 74%,rgba(0,0,0,.72) 100%)}
+  .cv-in{position:relative;z-index:1;height:100%;overflow-y:auto;display:flex;flex-direction:column;justify-content:space-between;gap:24px;padding:max(28px,env(safe-area-inset-top)) 24px max(32px,env(safe-area-inset-bottom))}
+  .cv .brand{margin:0;color:#fff;text-shadow:0 1px 12px rgba(0,0,0,.5)}
+  .cv .brand .lg-l{display:block;filter:drop-shadow(0 1px 8px rgba(0,0,0,.45))}
+  .cv .brand .lg-d{display:none}
+  .cv-b{width:min(420px,100%)}
+  .cv-t{margin:0;font-weight:600;font-size:clamp(40px,11vw,68px);line-height:1.05;letter-spacing:-.01em;overflow-wrap:anywhere;text-wrap:balance;text-shadow:0 2px 20px rgba(0,0,0,.4)}
+  .cv-s{margin:12px 0 0;font-size:16px;text-shadow:0 1px 10px rgba(0,0,0,.55)}
+  .cv-go{display:block;width:100%;margin-top:26px;border:0;border-radius:14px;background:#fff;color:#1c1a17;font-size:17px;font-weight:600;padding:16px 20px;transition:transform .08s,background .15s}
+  .cv-go:hover{background:#f3efe7}
+  .cv-go:active{transform:scale(.99)}
+  .cv-go:focus-visible{outline:2px solid #fff;outline-offset:3px}
+  @media(min-width:900px){.cv-in{padding:44px 56px 56px}}
+  @media(prefers-reduced-motion:reduce){.cv,.cv-img{transition:none}}
+  /* đang ở trang bìa: album phía sau không cuộn, không bấm hay tab tới được */
+  body.covered{overflow:hidden}
+  body.covered>*:not(.cv):not(.toast){visibility:hidden}
   @media(max-width:640px){.brand img{height:34px}}
   .eyebrow{margin:0 0 6px;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);font-weight:600}
   h1.title{margin:0;font-weight:600;font-size:clamp(34px,6vw,64px);line-height:1.05;letter-spacing:-.01em;overflow-wrap:anywhere}
@@ -309,7 +331,6 @@ const contact = site.phone ? `Liên hệ: ${site.phone} (gọi hoặc Zalo)` : "
   /* dòng chữ nghiêng trên tên khách, tên khách in hoa */
   #eyebrow{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-weight:500;text-transform:none;letter-spacing:.02em;font-size:clamp(18px,2.6vw,24px);margin-bottom:10px}
   #title{letter-spacing:.04em;font-size:clamp(28px,5.2vw,56px)}
-  .hero.has-cover #eyebrow{color:#f0d9a8;text-shadow:0 1px 10px rgba(0,0,0,.6)}
   /* lời cảm ơn cuối trang */
   .thx{text-align:center;padding:80px 20px 10px}
   .thx .h{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-weight:500;font-size:clamp(32px,5vw,48px);line-height:1.15}

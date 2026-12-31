@@ -20,7 +20,7 @@ export type PriceListInitial = {
 
 const emptyPackage = (): PackageDraft => ({ name: "", price: "", items: "", note: "", featured: false });
 
-export function PriceListForm({ initial, origin }: { initial: PriceListInitial; origin: string }) {
+export function PriceListForm({ initial, site }: { initial: PriceListInitial; site: string }) {
   const [name, setName] = useState(initial.name);
   const [slug, setSlug] = useState(initial.slug);
   const [intro, setIntro] = useState(initial.intro);
@@ -77,7 +77,7 @@ export function PriceListForm({ initial, origin }: { initial: PriceListInitial; 
         <label className="block">
           <span className="label">Đuôi link gửi khách</span>
           <div className="flex items-center gap-1 text-sm">
-            <span className="shrink-0 text-muted">{origin.replace(/^https?:\/\//, "")}/bang-gia/</span>
+            <span className="shrink-0 text-muted">{site.replace(/^https?:\/\//, "")}/gia/</span>
             <input className="field" value={slug} onChange={(e) => setSlug(e.target.value)} placeholder="dinh-hon" />
           </div>
           {slugChanged && (

@@ -4,11 +4,14 @@ import { NextResponse, type NextRequest } from "next/server";
 import { getDb } from "@/db";
 import { albums, type Album } from "@/db/schema";
 import { isAlbumOpen } from "@/lib/album";
+import { shortPriceCode } from "@/lib/price-link";
+import { listPriceLists, priceListDescription, priceListTitle } from "@/lib/price-lists";
 import { listPhotos, photoUrl, type DrivePhoto } from "@/lib/drive-photos";
 
 /**
  * Website gọi lúc build (và GitHub Actions gọi mỗi 15 phút) để tạo trang riêng cho từng album:
  * /xem-anh/MTK-XXXXXX/ có sẵn tên album + ảnh bìa, để gửi link qua Messenger/Zalo hiện đẹp.
+ * Kèm danh sách báo giá (tên + đuôi link, không có giá tiền) để tạo trang /gia/... cũng có khung xem trước.
  * Chỉ trả khi có Authorization: Bearer CRON_SECRET.
  */
 export const maxDuration = 60;
@@ -59,10 +62,13 @@ export async function GET(req: NextRequest) {
   const key = process.env.GOOGLE_API_KEY;
   const out: Awaited<ReturnType<typeof preview>>[] = [];
   for (let i = 0; i < rows.length; i += 6) out.push(...(await Promise.all(rows.slice(i, i + 6).map((a) => preview(a, key)))));
-  // Mã tóm tắt: đổi khi có album mới/đổi tên/đổi ảnh bìa → website build lại. Không chứa link ảnh (link Drive đổi theo thời gian).
+  const lists = await listPriceLists();
+  const slugs = lists.map((p) => p.slug);
+  const prices = lists.map((p) => ({ code: shortPriceCode(p.slug, slugs), slug: p.slug, title: priceListTitle(p), description: priceListDescription(p) }));
+  // Mã tóm tắt: đổi khi có album, báo giá mới/đổi tên/đổi ảnh bìa → website build lại. Không chứa link ảnh (link Drive đổi theo thời gian).
   const hash = createHash("sha256")
-    .update(JSON.stringify(out.map((a) => [a.code, a.title, a.description, a.locked, a.coverId])))
+    .update(JSON.stringify([out.map((a) => [a.code, a.title, a.description, a.locked, a.coverId]), prices]))
     .digest("hex")
     .slice(0, 16);
-  return NextResponse.json({ hash, albums: out }, { headers: { "Cache-Control": "no-store" } });
+  return NextResponse.json({ hash, albums: out, prices }, { headers: { "Cache-Control": "no-store" } });
 }

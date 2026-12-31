@@ -1,9 +1,10 @@
 import "server-only";
-import { asc, eq } from "drizzle-orm";
+import { asc, inArray, eq } from "drizzle-orm";
 import { headers } from "next/headers";
 import { getDb } from "@/db";
 import { priceLists, type PriceList } from "@/db/schema";
 import { asciiText } from "@/lib/money";
+import { slugCandidates } from "@/lib/price-link";
 
 /** "Tiệc báo hỷ" -> "tiec-bao-hy" (dùng làm đuôi link gửi khách). */
 export function slugify(s: string): string {
@@ -22,10 +23,11 @@ export async function getPriceList(id: number): Promise<PriceList | null> {
   return row ?? null;
 }
 
+/** Nhận cả đuôi đầy đủ (bao-gia-2027) lẫn đuôi ngắn (2027). Trùng đúng chữ thì ưu tiên. */
 export async function getPriceListBySlug(slug: string): Promise<PriceList | null> {
   const db = await getDb();
-  const [row] = await db.select().from(priceLists).where(eq(priceLists.slug, slug));
-  return row ?? null;
+  const rows = await db.select().from(priceLists).where(inArray(priceLists.slug, slugCandidates(slug)));
+  return rows.find((r) => r.slug === slug) ?? rows[0] ?? null;
 }
 
 /** Đuôi link chưa ai dùng: "dinh-hon", "dinh-hon-2"... (bỏ qua chính bảng giá đang sửa). */
@@ -47,6 +49,10 @@ export async function crmOrigin(): Promise<string> {
   return `${proto}://${host}`;
 }
 
-export function priceListPath(slug: string) {
-  return `/bang-gia/${slug}`;
+/** Tiêu đề hiện khi gửi link, dùng cho cả trang của app lẫn trang /gia/ trên website. */
+export function priceListTitle(row: Pick<PriceList, "name" | "sheet">) {
+  return `${row.sheet ? "" : "Bảng giá "}${row.name} · MTK Fotography`;
+}
+export function priceListDescription(row: Pick<PriceList, "intro"> | null) {
+  return row?.intro?.slice(0, 160) || "Bảng giá dịch vụ chụp ảnh của MTK Fotography.";
 }

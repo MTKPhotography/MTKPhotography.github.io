@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { cache } from "react";
 import { notFound } from "next/navigation";
 import { PriceSheetView } from "@/components/price-sheet";
-import { crmOrigin, getPriceListBySlug } from "@/lib/price-lists";
+import { crmOrigin, getPriceListBySlug, priceListDescription, priceListTitle } from "@/lib/price-lists";
 
 /** Trang bảng giá khách xem (không cần đăng nhập): /bang-gia/dinh-hon. Kiểu cũ nền tối, dạng trang nền giấy sáng; không theo chế độ ngày/đêm của MTK Manager. */
 export const dynamic = "force-dynamic";
@@ -15,8 +15,8 @@ type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const [row, origin] = await Promise.all([load(slug), crmOrigin()]);
-  const title = row ? `${row.sheet ? "" : "Bảng giá "}${row.name} · MTK Fotography` : "Bảng giá · MTK Fotography";
-  const description = row?.intro?.slice(0, 160) || "Bảng giá dịch vụ chụp ảnh của MTK Fotography.";
+  const title = row ? priceListTitle(row) : "Bảng giá · MTK Fotography";
+  const description = priceListDescription(row);
   return {
     title: { absolute: title },
     description,
@@ -27,10 +27,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       type: "website",
       siteName: "MTK Fotography",
       url: `${origin}/bang-gia/${slug}`,
-      // Ảnh xem trước khi gửi link qua Messenger, Zalo: logo MTK trên nền tối
-      images: [{ url: `${origin}/og-bang-gia.jpg`, width: 1200, height: 630, alt: title }],
+      // Ảnh xem trước khi gửi link qua Messenger, Zalo: logo MTK trên nền giấy sáng
+      images: [{ url: `${origin}/og-bao-gia.jpg`, width: 1200, height: 630, alt: title }],
     },
-    twitter: { card: "summary_large_image", title, description, images: [`${origin}/og-bang-gia.jpg`] },
+    twitter: { card: "summary_large_image", title, description, images: [`${origin}/og-bao-gia.jpg`] },
   };
 }
 

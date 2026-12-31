@@ -50,7 +50,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const B = document.body.dataset;
 const API = B.api || "";
 const BRAND = { name: B.name || "", logo: B.logo || "", logoDark: B.logoDark || B.logo || "", contact: B.contact || "" };
-/** Logo sáng hiện trên ảnh bìa, logo tối hiện trên nền trắng (CSS chọn). */
+/** Logo sáng hiện trên trang bìa, logo tối hiện trên nền trắng (CSS chọn). */
 function brandBlock() {
   const a = el("a", { class: "brand", href: "/" });
   if (BRAND.logo) a.append(el("img", { class: "lg-l", src: BRAND.logo, alt: BRAND.name }), el("img", { class: "lg-d", src: BRAND.logoDark, alt: BRAND.name }));
@@ -810,10 +810,40 @@ function openGuide(ios, page) {
   $("box").classList.add("notice", "guide"); $("modal").classList.add("blur");
 }
 
+/* ---------- trang bìa: tên khách, ngày, số ảnh, nút Xem ảnh ---------- */
+/** Ảnh bìa: file tên "cover"/"bia"; không có thì ảnh dọc đầu tiên cho màn hình đứng, ảnh ngang đầu tiên cho màn hình ngang. */
+function pickCover() {
+  const tall = window.innerHeight > window.innerWidth;
+  return photos.find((p) => /^(cover|bia|anh-bia)\b/i.test(p.name))
+    || photos.find((p) => p.w && p.h && (tall ? p.h / p.w >= 1.2 : p.w / p.h >= 1.2))
+    || photos[0];
+}
+/** Hiện bìa, gọi `enter` sau khi khách bấm Xem ảnh. */
+function showCover(enter) {
+  const box = $("cover"), img = $("cvImg"), theme = document.querySelector('meta[name="theme-color"]'), light = theme.content;
+  $("cvBrand").replaceChildren(brandBlock());
+  $("cvTitle").textContent = album.title;
+  $("cvSub").textContent = [shootDateText(), `${photos.length} ảnh`].filter(Boolean).join(" · ");
+  const c = pickCover();
+  img.addEventListener("load", () => img.classList.add("ld"), { once: true });
+  imgFallback(img, c, 2048);
+  img.src = U(c, "t");
+  const big = new Image(); big.onload = () => { img.src = big.src; }; big.src = U(c, "m");
+  theme.content = "#0b0a0a";
+  document.body.classList.add("covered"); box.classList.remove("hidden");
+  $("cvGo").onclick = () => {
+    $("cvGo").onclick = null;
+    theme.content = light;
+    window.scrollTo(0, 0);
+    document.body.classList.remove("covered"); box.classList.add("out");
+    setTimeout(() => box.remove(), 400);
+    enter();
+  };
+}
+
 /* ---------- khởi động ---------- */
 function showMessage(title, text) {
   $("brand").replaceChildren(brandBlock());
-  $("hero").classList.remove("has-cover"); $("heroImg").hidden = true;
   $("title").textContent = title; $("sub").textContent = text; $("eyebrow").textContent = "";
   $("main").replaceChildren(); $("toolbar").classList.add("hidden");
   $("main").append(el("div", { class: "empty" }, el("a", { class: "btn", href: "/chon-anh/" }, "Nhập mã album khác")));
@@ -855,15 +885,6 @@ async function boot() {
   for (const p of photos) if (pick.has(p.name)) favs.add(p.id);
 
   document.title = album.title + (BRAND.name ? " · " + BRAND.name : "");
-  // Ảnh bìa: file tên bắt đầu bằng "cover"/"bia", không có thì ảnh ngang đầu tiên
-  const cover = photos.find((p) => /^(cover|bia|anh-bia)\b/i.test(p.name)) || photos.find((p) => p.w && p.h && p.w / p.h >= 1.2) || photos[0];
-  if (cover) {
-    const hero = $("hero"), hi = $("heroImg");
-    hero.classList.add("has-cover"); hi.hidden = false;
-    hi.addEventListener("load", () => hi.classList.add("ld"), { once: true });
-    hi.src = U(cover, "t");
-    const big = new Image(); big.onload = () => { hi.src = big.src; }; big.src = U(cover, "m");
-  }
   const eb = eyebrowText(); $("eyebrow").textContent = eb; $("eyebrow").classList.toggle("hidden", !eb);
   const sd = shootDateText(); $("sub").textContent = sd; $("sub").classList.toggle("hidden", !sd);
   if (album.note) { $("note").textContent = album.note; $("note").classList.remove("hidden"); }
@@ -879,8 +900,8 @@ async function boot() {
   $("toolbar").classList.remove("hidden");
   splitByCamera();
   renderGroups(); renderTabs(); renderGrid(); renderThanks();
-  if (photos.length) showWelcome();
-  inAppHint();
+  if (photos.length) showCover(() => { showWelcome(); inAppHint(); });
+  else inAppHint();
 }
 /* ---------- thanh công cụ tự ẩn khi cuộn xuống, hiện lại khi cuộn lên ---------- */
 (function () {

@@ -3,13 +3,16 @@ import Link from "next/link";
 import { PageHeader } from "@/components/page-header";
 import { CopyButton } from "@/components/copy-button";
 import { requireAccess } from "@/lib/v2/access";
-import { crmOrigin, listPriceLists, priceListPath } from "@/lib/price-lists";
+import { siteOrigin } from "@/lib/album";
+import { priceLink } from "@/lib/price-link";
+import { listPriceLists } from "@/lib/price-lists";
 
 export const metadata: Metadata = { title: "Báo giá" };
 
 export default async function PriceListsPage() {
   await requireAccess({ staff: true });
-  const [rows, origin] = await Promise.all([listPriceLists(), crmOrigin()]);
+  const rows = await listPriceLists();
+  const slugs = rows.map((r) => r.slug);
 
   return (
     <div className="max-w-4xl">
@@ -22,7 +25,7 @@ export default async function PriceListsPage() {
             <Link href={`/bao-gia/${r.id}`} className="min-w-0 flex-1 truncate text-base font-semibold hover:underline">
               {r.name}
             </Link>
-            <CopyButton text={origin + priceListPath(r.slug)} label="Copy link" className="btn btn-primary btn-sm shrink-0" />
+            <CopyButton text={priceLink(siteOrigin(), r.slug, slugs)} label="Copy link" className="btn btn-primary btn-sm shrink-0" />
           </div>
         ))}
       </div>

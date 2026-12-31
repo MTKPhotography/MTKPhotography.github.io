@@ -20,9 +20,13 @@ export type AlbumPreview = {
   coverUrl: string | null;
 };
 
-type Result = { hash: string; albums: AlbumPreview[] };
+/** Báo giá có trang riêng /gia/<code>/; slug là đuôi link đầy đủ trong app. */
+export type PricePreview = { code: string; slug: string; title: string; description: string };
+
+type Result = { hash: string; albums: AlbumPreview[]; prices: PricePreview[] };
 
 const CODE_RE = /^MTK-[A-Z0-9]{4,12}$/;
+const SLUG_RE = /^[a-z0-9-]{1,80}$/;
 let cached: Promise<Result> | null = null;
 
 async function load(): Promise<Result> {
@@ -30,7 +34,7 @@ async function load(): Promise<Result> {
   const base = (process.env.MTK_CRM_URL || site.taskUrl || "").replace(/\/$/, "");
   if (!secret || !base) {
     console.warn("[xem-anh] Chưa có MTK_CRON_SECRET / MTK_CRM_URL: bỏ qua trang riêng từng album.");
-    return { hash: "", albums: [] };
+    return { hash: "", albums: [], prices: [] };
   }
   try {
     const res = await fetch(`${base}/api/cron/album-previews`, {
@@ -40,11 +44,12 @@ async function load(): Promise<Result> {
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = (await res.json()) as Result;
     const albums = (data.albums || []).filter((a) => a && CODE_RE.test(a.code));
-    console.log(`[xem-anh] ${albums.length} album có trang riêng.`);
-    return { hash: String(data.hash || ""), albums };
+    const prices = (data.prices || []).filter((p) => p && SLUG_RE.test(p.code) && SLUG_RE.test(p.slug));
+    console.log(`[xem-anh] ${albums.length} album, ${prices.length} báo giá có trang riêng.`);
+    return { hash: String(data.hash || ""), albums, prices };
   } catch (e) {
     console.warn("[xem-anh] Không lấy được danh sách album từ MTK Manager:", (e as Error).message);
-    return { hash: "", albums: [] };
+    return { hash: "", albums: [], prices: [] };
   }
 }
 

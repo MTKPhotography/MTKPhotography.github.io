@@ -43,6 +43,11 @@ export function isAlbumOpen(a: Pick<Album, "createdAt" | "keepDays" | "active">)
   return a.active && albumExpiresAt(a).getTime() > Date.now();
 }
 
+/** Địa chỉ website cho khách, ví dụ https://mtkphotography.io.vn */
+export function siteOrigin() {
+  return (process.env.SITE_ORIGINS ?? "https://mtkphotography.io.vn").split(",")[0].trim().replace(/\/$/, "");
+}
+
 /**
  * Địa chỉ trang xem ảnh trên website để gửi khách: /xem-anh/MTK-XXXXXX/
  * Trang này có sẵn tên album + ảnh bìa nên gửi qua Messenger, Zalo sẽ hiện khung xem trước.
@@ -50,14 +55,12 @@ export function isAlbumOpen(a: Pick<Album, "createdAt" | "keepDays" | "active">)
  * (website tự chuyển sang /xem-anh/?k=MTK-XXXXXX), chỉ chưa có ảnh bìa. Link cũ dạng ?k= vẫn dùng được.
  */
 export function albumLink(code: string) {
-  const site = (process.env.SITE_ORIGINS ?? "https://mtkphotography.io.vn").split(",")[0].trim().replace(/\/$/, "");
-  return `${site}/xem-anh/${encodeURIComponent(code)}/`;
+  return `${siteOrigin()}/xem-anh/${encodeURIComponent(code)}/`;
 }
 
 /** Link dạng cũ /xem-anh/?k=MTK-XXXXXX: luôn mở được, nhưng khung xem trước chỉ có logo studio. */
 export function albumLinkLegacy(code: string) {
-  const site = (process.env.SITE_ORIGINS ?? "https://mtkphotography.io.vn").split(",")[0].trim().replace(/\/$/, "");
-  return `${site}/xem-anh/?k=${encodeURIComponent(code)}`;
+  return `${siteOrigin()}/xem-anh/?k=${encodeURIComponent(code)}`;
 }
 
 /** Website đã có trang riêng (có ảnh bìa) cho album này chưa. "unknown" khi không kiểm tra được. */
